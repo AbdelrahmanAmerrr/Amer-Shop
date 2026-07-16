@@ -286,7 +286,7 @@ table th{background:var(--ivory-2); font-weight:700;}
   <div class="wrap">
     <div class="brand">Amer Shop</div>
     <p>ألعاب أطفال · إكسسوارات حريمي · إكسسوارات رجالي</p>
-    <div class="social-row" style="justify-content:center; margin-top:14px;" id="footerSocial"></div>
+
     <p style="margin-top:16px; opacity:.6;">© <span id="year"></span> Amer Shop. جميع الحقوق محفوظة.</p>
   </div>
 </footer>
@@ -346,6 +346,7 @@ table th{background:var(--ivory-2); font-weight:700;}
       <button data-tab="products" class="tab-btn">🧸 المنتجات</button>
       <button data-tab="categories" class="tab-btn">🗂️ الأقسام</button>
       <button data-tab="orders" class="tab-btn">📦 الطلبات</button>
+      <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
     </aside>
     <div class="admin-main">
@@ -385,8 +386,10 @@ table th{background:var(--ivory-2); font-weight:700;}
       <label><input type="checkbox" id="prodFeatured"> منتج مميز</label>
     </div>
     <div class="field">
-      <label>صور المنتج (روابط URL مفصولة بفاصلة)</label>
-      <textarea id="prodImages" placeholder="https://...jpg, https://...jpg"></textarea>
+      <label>صور المنتج</label>
+      <input type="file" id="prodImageFile" accept="image/*" multiple>
+      <div class="img-upload-row" id="prodImagePreview"></div>
+      <div id="prodUploadStatus" style="font-size:12.5px; color:var(--ink-soft); margin-top:6px;"></div>
     </div>
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="prodSaveBtn">حفظ المنتج</button>
   </div>
@@ -422,6 +425,30 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+const storage = firebase.storage();
+
+/* ضغط الصورة قبل الرفع: تصغيرها لحد أقصى 1200px وتحويلها JPEG بجودة 0.75 لتقليل الحجم والتكلفة */
+function compressImage(file, maxDim=1200, quality=0.75){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; };
+    reader.onerror = reject;
+    img.onload = () => {
+      let {width, height} = img;
+      if(width > maxDim || height > maxDim){
+        if(width > height){ height = Math.round(height * maxDim/width); width = maxDim; }
+        else{ width = Math.round(width * maxDim/height); height = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+    };
+    img.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 /* ---------- 2) Helpers ---------- */
 function esc(str){
@@ -567,6 +594,10 @@ async function renderHome(){
             <li>📞 ${esc(SETTINGS.whatsapp || 'أضف رقم التواصل من لوحة التحكم')}</li>
             <li>📍 ${esc(SETTINGS.address || 'أضف العنوان من لوحة التحكم')}</li>
           </ul>
+          <div class="social-row">
+            ${SETTINGS.facebook ? `<a class="icon-btn" href="${esc(SETTINGS.facebook)}" target="_blank">📘</a>` : ''}
+            ${SETTINGS.instagram ? `<a class="icon-btn" href="${esc(SETTINGS.instagram)}" target="_blank">📷</a>` : ''}
+          </div>
         </div>
         <div style="text-align:center;">
           <div style="font-size:70px;">🎁</div>
@@ -624,6 +655,8 @@ async function renderProducts(params){
   let search = '';
   let sort = 'newest';
   let maxPrice = '';
+  let visibleCount = 12;
+  const PAGE_SIZE = 12;
 
   function draw(){
     let list = [...PRODUCTS];
@@ -635,9 +668,17 @@ async function renderProducts(params){
     if(sort==='price_desc') list.sort((a,b)=>(b.price||0)-(a.price||0));
     if(sort==='views') list.sort((a,b)=>(b.views||0)-(a.views||0));
 
+    const visible = list.slice(0, visibleCount);
     document.getElementById('resultsGrid').innerHTML = list.length
-      ? list.map(productCard).join('')
+      ? visible.map(productCard).join('')
       : `<div class="state-msg" style="grid-column:1/-1"><div class="big">🔍</div>لا توجد منتجات مطابقة</div>`;
+
+    const loadMoreWrap = document.getElementById('loadMoreWrap');
+    loadMoreWrap.innerHTML = visibleCount < list.length
+      ? `<button class="btn-pill btn-outline" id="loadMoreBtn">عرض المزيد (${list.length - visibleCount} متبقي)</button>`
+      : '';
+    const lm = document.getElementById('loadMoreBtn');
+    if(lm) lm.onclick = ()=>{ visibleCount += PAGE_SIZE; draw(); };
 
     document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
   }
@@ -660,14 +701,19 @@ async function renderProducts(params){
         ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(c.name)}</button>`).join('')}
       </div>
       <div class="grid" id="resultsGrid"></div>
+      <div style="text-align:center; margin-top:22px;" id="loadMoreWrap"></div>
     </div>
   `;
   draw();
-  document.getElementById('searchInput').oninput = e=>{search=e.target.value.trim(); draw();};
-  document.getElementById('sortSelect').onchange = e=>{sort=e.target.value; draw();};
-  document.getElementById('maxPriceInput').oninput = e=>{maxPrice=e.target.value; draw();};
+  let searchTimer;
+  document.getElementById('searchInput').oninput = e=>{
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(()=>{ search=e.target.value.trim(); visibleCount=PAGE_SIZE; draw(); }, 250);
+  };
+  document.getElementById('sortSelect').onchange = e=>{sort=e.target.value; visibleCount=PAGE_SIZE; draw();};
+  document.getElementById('maxPriceInput').oninput = e=>{maxPrice=e.target.value; visibleCount=PAGE_SIZE; draw();};
   document.querySelectorAll('.chip').forEach(c=>{
-    c.onclick = ()=>{ cat = c.dataset.cat; draw(); };
+    c.onclick = ()=>{ cat = c.dataset.cat; visibleCount=PAGE_SIZE; draw(); };
   });
 }
 
@@ -866,7 +912,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   };
 });
 
-const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات'};
+const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', settings:'الإعدادات'};
 async function loadAdminTab(tab){
   document.getElementById('adminTabTitle').textContent = TAB_TITLES[tab];
   const content = document.getElementById('adminContent');
@@ -875,6 +921,35 @@ async function loadAdminTab(tab){
   if(tab==='products') return renderAdminProducts();
   if(tab==='categories') return renderAdminCategories();
   if(tab==='orders') return renderAdminOrders();
+  if(tab==='settings') return renderAdminSettings();
+}
+
+async function renderAdminSettings(){
+  await loadSettings();
+  document.getElementById('adminContent').innerHTML = `
+    <div style="max-width:480px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:20px;">
+      <div class="field"><label>اسم المتجر</label><input type="text" id="setStoreName" value="${esc(SETTINGS.storeName||'')}"></div>
+      <div class="field"><label>رقم واتساب (بالصيغة الدولية، مثال: 201xxxxxxxxx)</label><input type="text" id="setWhatsapp" value="${esc(SETTINGS.whatsapp||'')}"></div>
+      <div class="field"><label>العنوان</label><input type="text" id="setAddress" value="${esc(SETTINGS.address||'')}"></div>
+      <div class="field"><label>رابط فيسبوك (اختياري)</label><input type="text" id="setFacebook" value="${esc(SETTINGS.facebook||'')}"></div>
+      <div class="field"><label>رابط انستجرام (اختياري)</label><input type="text" id="setInstagram" value="${esc(SETTINGS.instagram||'')}"></div>
+      <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="setSaveBtn">حفظ الإعدادات</button>
+    </div>
+  `;
+  document.getElementById('setSaveBtn').onclick = async ()=>{
+    const data = {
+      storeName: document.getElementById('setStoreName').value.trim(),
+      whatsapp: document.getElementById('setWhatsapp').value.trim(),
+      address: document.getElementById('setAddress').value.trim(),
+      facebook: document.getElementById('setFacebook').value.trim(),
+      instagram: document.getElementById('setInstagram').value.trim(),
+    };
+    try{
+      await db.collection('settings').doc('main').set(data, {merge:true});
+      SETTINGS = {...SETTINGS, ...data};
+      toast('تم حفظ الإعدادات');
+    }catch(e){ toast('حدث خطأ أثناء الحفظ'); }
+  };
 }
 
 async function renderDashboard(){
@@ -929,6 +1004,17 @@ async function renderAdminProducts(){
   });
 }
 
+let currentProdImages = [];
+function renderImagePreview(){
+  document.getElementById('prodImagePreview').innerHTML = currentProdImages.map((url,i)=>`
+    <div style="position:relative;">
+      <img src="${esc(url)}">
+      <button data-rm-img="${i}" style="position:absolute; top:-6px; left:-6px; width:20px; height:20px; background:#C0392B; color:#fff; border-radius:50%; font-size:11px; line-height:1;">✕</button>
+    </div>`).join('');
+  document.querySelectorAll('[data-rm-img]').forEach(b=>{
+    b.onclick = ()=>{ currentProdImages.splice(Number(b.dataset.rmImg),1); renderImagePreview(); };
+  });
+}
 function openProductModal(p){
   document.getElementById('prodModalTitle').textContent = p ? 'تعديل منتج' : 'إضافة منتج';
   document.getElementById('prodId').value = p ? p.id : '';
@@ -941,9 +1027,35 @@ function openProductModal(p){
   document.getElementById('prodQty').value = p ? (p.quantity??'') : '';
   document.getElementById('prodStatus').value = p ? p.status : 'available';
   document.getElementById('prodFeatured').checked = p ? !!p.featured : false;
-  document.getElementById('prodImages').value = p ? (p.images||[]).join(', ') : '';
+  document.getElementById('prodImageFile').value = '';
+  document.getElementById('prodUploadStatus').textContent = '';
+  currentProdImages = p ? [...(p.images||[])] : [];
+  renderImagePreview();
   openModal('productModal');
 }
+document.getElementById('prodImageFile').onchange = async (e)=>{
+  const files = Array.from(e.target.files||[]);
+  if(!files.length) return;
+  const statusEl = document.getElementById('prodUploadStatus');
+  const productKey = document.getElementById('prodId').value || ('tmp_'+Date.now());
+  for(let i=0;i<files.length;i++){
+    statusEl.textContent = `جارِ رفع الصورة ${i+1} من ${files.length}...`;
+    try{
+      const blob = await compressImage(files[i]);
+      const path = `products/${productKey}/${Date.now()}_${i}.jpg`;
+      const ref = storage.ref().child(path);
+      await ref.put(blob, {contentType:'image/jpeg'});
+      const url = await ref.getDownloadURL();
+      currentProdImages.push(url);
+      renderImagePreview();
+    }catch(err){
+      statusEl.textContent = 'فشل رفع إحدى الصور، حاول مرة أخرى';
+      toast('حدث خطأ أثناء رفع صورة');
+    }
+  }
+  statusEl.textContent = 'تم رفع الصور ✔';
+  e.target.value = '';
+};
 document.getElementById('prodSaveBtn').onclick = async ()=>{
   const id = document.getElementById('prodId').value;
   const data = {
@@ -955,7 +1067,7 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     quantity: Number(document.getElementById('prodQty').value)||0,
     status: document.getElementById('prodStatus').value,
     featured: document.getElementById('prodFeatured').checked,
-    images: document.getElementById('prodImages').value.split(',').map(s=>s.trim()).filter(Boolean),
+    images: currentProdImages,
     keywords: document.getElementById('prodName').value.trim(),
     archived: false,
   };

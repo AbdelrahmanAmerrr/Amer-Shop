@@ -7,10 +7,7 @@
 <meta name="description" content="Amer Shop - ألعاب أطفال، إكسسوارات حريمي، إكسسوارات رجالي">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ===================== Design Tokens ===================== */
 :root{
@@ -286,7 +283,6 @@ table th{background:var(--ivory-2); font-weight:700;}
   <div class="wrap">
     <div class="brand">Amer Shop</div>
     <p>ألعاب أطفال · إكسسوارات حريمي · إكسسوارات رجالي</p>
-
     <p style="margin-top:16px; opacity:.6;">© <span id="year"></span> Amer Shop. جميع الحقوق محفوظة.</p>
   </div>
 </footer>
@@ -409,25 +405,15 @@ table th{background:var(--ivory-2); font-weight:700;}
 
 <script>
 /* =========================================================================
-   AMER SHOP — MVP (Phase 1)
-   Firebase v8 compat SDK, vanilla JS, single-file architecture
+   AMER SHOP — MVP (Phase 1+2) — Supabase Edition
    ========================================================================= */
 
-/* ---------- 1) FIREBASE CONFIG — استبدل القيم دي ببيانات مشروعك ---------- */
-const firebaseConfig = {
-  apiKey: "AIzaSyBqMMasmhDgYPN_8kmWW7NuQ-S_MPsnKdo",
-  authDomain: "shop-manager-be282.firebaseapp.com",
-  projectId: "shop-manager-be282",
-  storageBucket: "shop-manager-be282.firebasestorage.app",
-  messagingSenderId: "571235389975",
-  appId: "1:571235389975:web:882849c2c0283101150252"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const storage = firebase.storage();
+/* ---------- 1) SUPABASE CONFIG ---------- */
+const SUPABASE_URL = "https://mcvfblcvczqhqhovwzik.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jdmZibGN2Y3pxaHFob3Z3emlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyMjEwNDYsImV4cCI6MjA5OTc5NzA0Nn0.7S9uKKcU4tZtN2PXO7XJmVXjhV1MhOG7_3tsdMQoE0w";
+const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* ضغط الصورة قبل الرفع: تصغيرها لحد أقصى 1200px وتحويلها JPEG بجودة 0.75 لتقليل الحجم والتكلفة */
+/* ضغط الصورة قبل الرفع */
 function compressImage(file, maxDim=1200, quality=0.75){
   return new Promise((resolve, reject)=>{
     const img = new Image();
@@ -468,6 +454,7 @@ document.addEventListener('click', e=>{
   if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
 });
 function fmtPrice(n){ return Number(n||0).toLocaleString('ar-EG') + ' ج.م'; }
+function fmtDate(iso){ return iso ? new Date(iso).toLocaleDateString('ar-EG') : '—'; }
 function genOrderNumber(){ return Math.floor(100000 + Math.random()*899999); }
 const CAT_LABELS = {toys:'ألعاب أطفال', women:'إكسسوارات حريمي', men:'إكسسوارات رجالي'};
 const CAT_CLASS = {toys:'toys', women:'women', men:'men'};
@@ -502,32 +489,23 @@ document.getElementById('mobileMenu').addEventListener('click', e=>{
 /* ---------- 5) Data cache ---------- */
 let CATEGORIES = [];
 let PRODUCTS = [];
-let SETTINGS = {whatsapp:'', storeName:'Amer Shop'};
+let SETTINGS = {whatsapp:'', store_name:'Amer Shop'};
 
 async function loadCategories(){
-  try{
-    const snap = await db.collection('categories').orderBy('order','asc').get();
-    CATEGORIES = snap.docs.map(d=>({id:d.id, ...d.data()}));
-  }catch(e){ CATEGORIES = []; }
-  if(CATEGORIES.length===0){
-    CATEGORIES = [
-      {id:'toys', key:'toys', name:'ألعاب أطفال', order:1},
-      {id:'women', key:'women', name:'إكسسوارات حريمي', order:2},
-      {id:'men', key:'men', name:'إكسسوارات رجالي', order:3},
-    ];
-  }
+  const {data, error} = await supa.from('categories').select('*').order('order_index', {ascending:true});
+  CATEGORIES = (!error && data && data.length) ? data : [
+    {id:'toys', key:'toys', name:'ألعاب أطفال', order_index:1},
+    {id:'women', key:'women', name:'إكسسوارات حريمي', order_index:2},
+    {id:'men', key:'men', name:'إكسسوارات رجالي', order_index:3},
+  ];
 }
 async function loadProducts(){
-  try{
-    const snap = await db.collection('products').where('archived','==', false).get();
-    PRODUCTS = snap.docs.map(d=>({id:d.id, ...d.data()}));
-  }catch(e){ PRODUCTS = []; }
+  const {data, error} = await supa.from('products').select('*').eq('archived', false);
+  PRODUCTS = (!error && data) ? data : [];
 }
 async function loadSettings(){
-  try{
-    const doc = await db.collection('settings').doc('main').get();
-    if(doc.exists) SETTINGS = {...SETTINGS, ...doc.data()};
-  }catch(e){}
+  const {data} = await supa.from('settings').select('*').eq('id','main').single();
+  if(data) SETTINGS = {...SETTINGS, ...data};
 }
 
 /* ---------- 6) Router ---------- */
@@ -565,7 +543,7 @@ async function renderHome(){
     </div>`;
   }).join('');
 
-  const latest = [...PRODUCTS].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,8);
+  const latest = [...PRODUCTS].sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0)).slice(0,8);
   const featured = PRODUCTS.filter(p=>p.featured).slice(0,8);
   const mostViewed = [...PRODUCTS].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,8);
 
@@ -626,7 +604,7 @@ function sectionRow(title, items, link){
 
 function productCard(p){
   const img = (p.images && p.images[0]) || '';
-  const hasDiscount = p.oldPrice && p.oldPrice > p.price;
+  const hasDiscount = p.old_price && p.old_price > p.price;
   const statusBadge = p.status==='out' ? '<span class="badge out">نفد المخزون</span>' :
                        p.status==='reserved' ? '<span class="badge out">محجوز</span>' :
                        hasDiscount ? `<span class="badge discount">خصم</span>` : '';
@@ -640,7 +618,7 @@ function productCard(p){
       <h4>${esc(p.name)}</h4>
       <div class="price-row">
         <span class="price">${fmtPrice(p.price)}</span>
-        ${hasDiscount ? `<span class="price-old">${fmtPrice(p.oldPrice)}</span>` : ''}
+        ${hasDiscount ? `<span class="price-old">${fmtPrice(p.old_price)}</span>` : ''}
       </div>
       <div class="btn">عرض التفاصيل</div>
     </div>
@@ -663,7 +641,7 @@ async function renderProducts(params){
     if(cat) list = list.filter(p=>p.category===cat);
     if(search) list = list.filter(p=> (p.name||'').includes(search) || (p.keywords||'').includes(search));
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
-    if(sort==='newest') list.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    if(sort==='newest') list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
     if(sort==='price_asc') list.sort((a,b)=>(a.price||0)-(b.price||0));
     if(sort==='price_desc') list.sort((a,b)=>(b.price||0)-(a.price||0));
     if(sort==='views') list.sort((a,b)=>(b.views||0)-(a.views||0));
@@ -724,17 +702,18 @@ async function renderProductDetail(id){
   if(!CATEGORIES.length) await loadCategories();
   await loadSettings();
 
-  const p = PRODUCTS.find(x=>x.id===id) || (await (async()=>{
-    const d = await db.collection('products').doc(id).get();
-    return d.exists ? {id:d.id, ...d.data()} : null;
-  })());
+  let p = PRODUCTS.find(x=>x.id===id);
+  if(!p){
+    const {data} = await supa.from('products').select('*').eq('id', id).single();
+    p = data;
+  }
   if(!p){ viewEl.innerHTML = `<div class="wrap state-msg">المنتج غير موجود</div>`; return; }
 
-  db.collection('products').doc(id).update({views: firebase.firestore.FieldValue.increment(1)}).catch(()=>{});
+  supa.from('products').update({views: (p.views||0)+1}).eq('id', id).then(()=>{}).catch(()=>{});
 
   const images = (p.images && p.images.length) ? p.images : [''];
   const catName = CAT_LABELS[p.category] || p.category;
-  const hasDiscount = p.oldPrice && p.oldPrice > p.price;
+  const hasDiscount = p.old_price && p.old_price > p.price;
   const similar = PRODUCTS.filter(x=>x.category===p.category && x.id!==p.id).slice(0,4);
   const waNum = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
 
@@ -749,7 +728,7 @@ async function renderProductDetail(id){
         <h1>${esc(p.name)}</h1>
         <div class="pd-price-row">
           <span class="pd-price">${fmtPrice(p.price)}</span>
-          ${hasDiscount ? `<span class="price-old" style="font-size:16px">${fmtPrice(p.oldPrice)}</span>`:''}
+          ${hasDiscount ? `<span class="price-old" style="font-size:16px">${fmtPrice(p.old_price)}</span>`:''}
         </div>
         <p class="pd-desc">${esc(p.description||'')}</p>
         <div class="pd-qty">الكمية المتوفرة: ${p.status==='out' ? '0 (غير متوفر)' : (p.quantity ?? '—')}</div>
@@ -805,15 +784,15 @@ document.getElementById('bkSubmit').onclick = async ()=>{
   const btn = document.getElementById('bkSubmit');
   btn.textContent='جارِ الإرسال...'; btn.disabled=true;
   try{
-    await db.collection('orders').add({
-      orderNumber,
-      productId: currentBookingProduct.id,
-      productName: currentBookingProduct.name,
-      customerName: name,
+    const {error} = await supa.from('orders').insert({
+      order_number: orderNumber,
+      product_id: currentBookingProduct.id,
+      product_name: currentBookingProduct.name,
+      customer_name: name,
       phone, quantity: qty, notes,
-      status:'new',
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      status:'new'
     });
+    if(error) throw error;
     localStorage.setItem('as_last_phone', phone);
     document.getElementById('bookForm').classList.add('hidden');
     document.getElementById('bookConfirm').classList.remove('hidden');
@@ -840,17 +819,17 @@ async function renderMyOrders(){
     const ph = document.getElementById('lookupPhone').value.trim();
     if(!ph) return;
     document.getElementById('ordersList').innerHTML = `<div class="state-msg">جارِ البحث...</div>`;
-    const snap = await db.collection('orders').where('phone','==',ph).get();
-    const orders = snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    const {data, error} = await supa.from('orders').select('*').eq('phone', ph).order('created_at', {ascending:false});
+    const orders = (!error && data) ? data : [];
     document.getElementById('ordersList').innerHTML = orders.length ? `
       <div class="table-wrap"><table>
         <tr><th>رقم الطلب</th><th>المنتج</th><th>الكمية</th><th>التاريخ</th><th>الحالة</th><th></th></tr>
         ${orders.map(o=>`
           <tr>
-            <td>#${o.orderNumber}</td>
-            <td>${esc(o.productName)}</td>
+            <td>#${o.order_number}</td>
+            <td>${esc(o.product_name)}</td>
             <td>${o.quantity}</td>
-            <td>${o.createdAt ? new Date(o.createdAt.seconds*1000).toLocaleDateString('ar-EG') : '—'}</td>
+            <td>${fmtDate(o.created_at)}</td>
             <td><span class="status-pill ${STATUS_CLASS[o.status]}">${STATUS_LABELS[o.status]}</span></td>
             <td>${o.status==='new' ? `<button class="row-actions act-del" style="padding:6px 10px;border-radius:7px;" data-cancel="${o.id}">إلغاء</button>` : ''}</td>
           </tr>`).join('')}
@@ -858,7 +837,7 @@ async function renderMyOrders(){
     ` : `<div class="state-msg">لا توجد طلبات بهذا الرقم</div>`;
     document.querySelectorAll('[data-cancel]').forEach(b=>{
       b.onclick = async ()=>{
-        await db.collection('orders').doc(b.dataset.cancel).update({status:'cancelled'});
+        await supa.from('orders').update({status:'cancelled'}).eq('id', b.dataset.cancel);
         toast('تم إلغاء الطلب'); lookup();
       };
     });
@@ -873,16 +852,24 @@ async function renderMyOrders(){
 function showAdmin(){
   document.getElementById('app').classList.add('hidden');
   document.getElementById('adminApp').classList.remove('hidden');
-  auth.onAuthStateChanged(user=>{
-    if(user){
-      document.getElementById('adminLoginScreen').classList.add('hidden');
-      document.getElementById('adminPanel').classList.remove('hidden');
-      loadAdminTab('dashboard');
-    }else{
-      document.getElementById('adminLoginScreen').classList.remove('hidden');
-      document.getElementById('adminPanel').classList.add('hidden');
-    }
+  checkAdminSession();
+  supa.auth.onAuthStateChange((event, session)=>{
+    toggleAdminUI(!!session);
   });
+}
+async function checkAdminSession(){
+  const {data} = await supa.auth.getSession();
+  toggleAdminUI(!!data.session);
+}
+function toggleAdminUI(loggedIn){
+  if(loggedIn){
+    document.getElementById('adminLoginScreen').classList.add('hidden');
+    document.getElementById('adminPanel').classList.remove('hidden');
+    loadAdminTab('dashboard');
+  }else{
+    document.getElementById('adminLoginScreen').classList.remove('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+  }
 }
 window.addEventListener('hashchange', ()=>{
   if(location.hash.replace('#','')!=='/admin'){
@@ -896,13 +883,11 @@ document.getElementById('adLoginBtn').onclick = async ()=>{
   const pass = document.getElementById('adPass').value;
   const errEl = document.getElementById('adLoginErr');
   errEl.textContent='';
-  try{
-    await auth.signInWithEmailAndPassword(email, pass);
-  }catch(e){
-    errEl.textContent = 'بيانات الدخول غير صحيحة';
-  }
+  const {error} = await supa.auth.signInWithPassword({email, password: pass});
+  if(error){ errEl.textContent = 'بيانات الدخول غير صحيحة'; return; }
+  toggleAdminUI(true);
 };
-document.getElementById('adLogoutBtn').onclick = ()=> auth.signOut();
+document.getElementById('adLogoutBtn').onclick = async ()=>{ await supa.auth.signOut(); toggleAdminUI(false); };
 
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.onclick = ()=>{
@@ -924,38 +909,10 @@ async function loadAdminTab(tab){
   if(tab==='settings') return renderAdminSettings();
 }
 
-async function renderAdminSettings(){
-  await loadSettings();
-  document.getElementById('adminContent').innerHTML = `
-    <div style="max-width:480px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:20px;">
-      <div class="field"><label>اسم المتجر</label><input type="text" id="setStoreName" value="${esc(SETTINGS.storeName||'')}"></div>
-      <div class="field"><label>رقم واتساب (بالصيغة الدولية، مثال: 201xxxxxxxxx)</label><input type="text" id="setWhatsapp" value="${esc(SETTINGS.whatsapp||'')}"></div>
-      <div class="field"><label>العنوان</label><input type="text" id="setAddress" value="${esc(SETTINGS.address||'')}"></div>
-      <div class="field"><label>رابط فيسبوك (اختياري)</label><input type="text" id="setFacebook" value="${esc(SETTINGS.facebook||'')}"></div>
-      <div class="field"><label>رابط انستجرام (اختياري)</label><input type="text" id="setInstagram" value="${esc(SETTINGS.instagram||'')}"></div>
-      <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="setSaveBtn">حفظ الإعدادات</button>
-    </div>
-  `;
-  document.getElementById('setSaveBtn').onclick = async ()=>{
-    const data = {
-      storeName: document.getElementById('setStoreName').value.trim(),
-      whatsapp: document.getElementById('setWhatsapp').value.trim(),
-      address: document.getElementById('setAddress').value.trim(),
-      facebook: document.getElementById('setFacebook').value.trim(),
-      instagram: document.getElementById('setInstagram').value.trim(),
-    };
-    try{
-      await db.collection('settings').doc('main').set(data, {merge:true});
-      SETTINGS = {...SETTINGS, ...data};
-      toast('تم حفظ الإعدادات');
-    }catch(e){ toast('حدث خطأ أثناء الحفظ'); }
-  };
-}
-
 async function renderDashboard(){
   await Promise.all([loadProducts(), loadCategories()]);
-  const ordersSnap = await db.collection('orders').get();
-  const orders = ordersSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const {data: ordersData} = await supa.from('orders').select('*');
+  const orders = ordersData || [];
   const newOrders = orders.filter(o=>o.status==='new').length;
   const lowStock = PRODUCTS.filter(p=> (p.quantity??0) <= 3 && p.status!=='out').slice(0,6);
   const mostViewed = [...PRODUCTS].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);
@@ -999,7 +956,7 @@ async function renderAdminProducts(){
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openProductModal(PRODUCTS.find(p=>p.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
     if(!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
-    await db.collection('products').doc(b.dataset.del).delete();
+    await supa.from('products').delete().eq('id', b.dataset.del);
     toast('تم حذف المنتج'); renderAdminProducts();
   });
 }
@@ -1023,7 +980,7 @@ function openProductModal(p){
   document.getElementById('prodCat').innerHTML = CATEGORIES.map(c=>`<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
   document.getElementById('prodCat').value = p ? p.category : (CATEGORIES[0]?.key||'');
   document.getElementById('prodPrice').value = p ? p.price : '';
-  document.getElementById('prodOldPrice').value = p ? (p.oldPrice||'') : '';
+  document.getElementById('prodOldPrice').value = p ? (p.old_price||'') : '';
   document.getElementById('prodQty').value = p ? (p.quantity??'') : '';
   document.getElementById('prodStatus').value = p ? p.status : 'available';
   document.getElementById('prodFeatured').checked = p ? !!p.featured : false;
@@ -1042,11 +999,11 @@ document.getElementById('prodImageFile').onchange = async (e)=>{
     statusEl.textContent = `جارِ رفع الصورة ${i+1} من ${files.length}...`;
     try{
       const blob = await compressImage(files[i]);
-      const path = `products/${productKey}/${Date.now()}_${i}.jpg`;
-      const ref = storage.ref().child(path);
-      await ref.put(blob, {contentType:'image/jpeg'});
-      const url = await ref.getDownloadURL();
-      currentProdImages.push(url);
+      const path = `${productKey}/${Date.now()}_${i}.jpg`;
+      const {error: upErr} = await supa.storage.from('products').upload(path, blob, {contentType:'image/jpeg', upsert:true});
+      if(upErr) throw upErr;
+      const {data} = supa.storage.from('products').getPublicUrl(path);
+      currentProdImages.push(data.publicUrl);
       renderImagePreview();
     }catch(err){
       statusEl.textContent = 'فشل رفع إحدى الصور، حاول مرة أخرى';
@@ -1063,7 +1020,7 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     description: document.getElementById('prodDesc').value.trim(),
     category: document.getElementById('prodCat').value,
     price: Number(document.getElementById('prodPrice').value)||0,
-    oldPrice: Number(document.getElementById('prodOldPrice').value)||0,
+    old_price: Number(document.getElementById('prodOldPrice').value)||0,
     quantity: Number(document.getElementById('prodQty').value)||0,
     status: document.getElementById('prodStatus').value,
     featured: document.getElementById('prodFeatured').checked,
@@ -1073,13 +1030,14 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
   };
   if(!data.name || !data.category){ toast('أدخل اسم المنتج والقسم'); return; }
   try{
+    let error;
     if(id){
-      await db.collection('products').doc(id).update(data);
+      ({error} = await supa.from('products').update(data).eq('id', id));
     }else{
       data.views = 0;
-      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection('products').add(data);
+      ({error} = await supa.from('products').insert(data));
     }
+    if(error) throw error;
     toast('تم حفظ المنتج');
     closeModal('productModal');
     renderAdminProducts();
@@ -1107,7 +1065,7 @@ async function renderAdminCategories(){
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openCatModal(CATEGORIES.find(c=>c.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
     if(!confirm('حذف هذا القسم؟')) return;
-    await db.collection('categories').doc(b.dataset.del).delete();
+    await supa.from('categories').delete().eq('id', b.dataset.del);
     toast('تم حذف القسم'); renderAdminCategories();
   });
 }
@@ -1123,29 +1081,31 @@ document.getElementById('catSaveBtn').onclick = async ()=>{
   const key = document.getElementById('catKey').value.trim();
   if(!name || !key){ toast('أدخل الاسم والمفتاح'); return; }
   try{
+    let error;
     if(id){
-      await db.collection('categories').doc(id).update({name, key});
+      ({error} = await supa.from('categories').update({name, key}).eq('id', id));
     }else{
-      await db.collection('categories').add({name, key, order: CATEGORIES.length+1});
+      ({error} = await supa.from('categories').insert({name, key, order_index: CATEGORIES.length+1}));
     }
+    if(error) throw error;
     toast('تم الحفظ'); closeModal('catModal'); renderAdminCategories();
   }catch(e){ toast('حدث خطأ'); }
 };
 
 async function renderAdminOrders(){
-  const snap = await db.collection('orders').get();
-  const orders = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  const {data} = await supa.from('orders').select('*').order('created_at', {ascending:false});
+  const orders = data || [];
   document.getElementById('adminContent').innerHTML = `
     <div class="table-wrap"><table>
       <tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>المنتج</th><th>الكمية</th><th>التاريخ</th><th>الحالة</th></tr>
       ${orders.map(o=>`
         <tr>
-          <td>#${o.orderNumber}</td>
-          <td>${esc(o.customerName)}</td>
+          <td>#${o.order_number}</td>
+          <td>${esc(o.customer_name)}</td>
           <td>${esc(o.phone)}</td>
-          <td>${esc(o.productName)}</td>
+          <td>${esc(o.product_name)}</td>
           <td>${o.quantity}</td>
-          <td>${o.createdAt ? new Date(o.createdAt.seconds*1000).toLocaleDateString('ar-EG') : '—'}</td>
+          <td>${fmtDate(o.created_at)}</td>
           <td>
             <select class="select-status" data-order="${o.id}">
               ${Object.keys(STATUS_LABELS).map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
@@ -1156,10 +1116,40 @@ async function renderAdminOrders(){
   `;
   document.querySelectorAll('[data-order]').forEach(sel=>{
     sel.onchange = async ()=>{
-      await db.collection('orders').doc(sel.dataset.order).update({status: sel.value});
+      await supa.from('orders').update({status: sel.value}).eq('id', sel.dataset.order);
       toast('تم تحديث حالة الطلب');
     };
   });
+}
+
+async function renderAdminSettings(){
+  await loadSettings();
+  document.getElementById('adminContent').innerHTML = `
+    <div style="max-width:480px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:20px;">
+      <div class="field"><label>اسم المتجر</label><input type="text" id="setStoreName" value="${esc(SETTINGS.store_name||'')}"></div>
+      <div class="field"><label>رقم واتساب (بالصيغة الدولية، مثال: 201xxxxxxxxx)</label><input type="text" id="setWhatsapp" value="${esc(SETTINGS.whatsapp||'')}"></div>
+      <div class="field"><label>العنوان</label><input type="text" id="setAddress" value="${esc(SETTINGS.address||'')}"></div>
+      <div class="field"><label>رابط فيسبوك (اختياري)</label><input type="text" id="setFacebook" value="${esc(SETTINGS.facebook||'')}"></div>
+      <div class="field"><label>رابط انستجرام (اختياري)</label><input type="text" id="setInstagram" value="${esc(SETTINGS.instagram||'')}"></div>
+      <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="setSaveBtn">حفظ الإعدادات</button>
+    </div>
+  `;
+  document.getElementById('setSaveBtn').onclick = async ()=>{
+    const data = {
+      id: 'main',
+      store_name: document.getElementById('setStoreName').value.trim(),
+      whatsapp: document.getElementById('setWhatsapp').value.trim(),
+      address: document.getElementById('setAddress').value.trim(),
+      facebook: document.getElementById('setFacebook').value.trim(),
+      instagram: document.getElementById('setInstagram').value.trim(),
+    };
+    try{
+      const {error} = await supa.from('settings').upsert(data);
+      if(error) throw error;
+      SETTINGS = {...SETTINGS, ...data};
+      toast('تم حفظ الإعدادات');
+    }catch(e){ toast('حدث خطأ أثناء الحفظ'); }
+  };
 }
 
 /* ---------- 12) Boot ---------- */

@@ -413,13 +413,11 @@ const SUPABASE_URL = "https://mcvfblcvczqhqhovwzik.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jdmZibGN2Y3pxaHFob3Z3emlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyMjEwNDYsImV4cCI6MjA5OTc5NzA0Nn0.7S9uKKcU4tZtN2PXO7XJmVXjhV1MhOG7_3tsdMQoE0w";
 const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* ضغط الصورة قبل الرفع */
+/* ضغط الصورة قبل الرفع — استخدام createObjectURL أسرع بكتير من قراءة base64 لصور الآيفون عالية الدقة */
 function compressImage(file, maxDim=1200, quality=0.75){
   return new Promise((resolve, reject)=>{
+    const objectUrl = URL.createObjectURL(file);
     const img = new Image();
-    const reader = new FileReader();
-    reader.onload = e => { img.src = e.target.result; };
-    reader.onerror = reject;
     img.onload = () => {
       let {width, height} = img;
       if(width > maxDim || height > maxDim){
@@ -429,11 +427,18 @@ function compressImage(file, maxDim=1200, quality=0.75){
       const canvas = document.createElement('canvas');
       canvas.width = width; canvas.height = height;
       canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-      canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+      URL.revokeObjectURL(objectUrl);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('فشل تحويل الصورة')), 'image/jpeg', quality);
     };
-    img.onerror = reject;
-    reader.readAsDataURL(file);
+    img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('تعذّرت قراءة ملف الصورة (الصيغة قد تكون غير مدعومة)')); };
+    img.src = objectUrl;
   });
+}
+function withTimeout(promise, ms, message){
+  return Promise.race([
+    promise,
+    new Promise((_,reject)=> setTimeout(()=> reject(new Error(message)), ms))
+  ]);
 }
 
 /* ---------- 2) Helpers ---------- */
@@ -998,16 +1003,20 @@ document.getElementById('prodImageFile').onchange = async (e)=>{
   for(let i=0;i<files.length;i++){
     statusEl.textContent = `جارِ رفع الصورة ${i+1} من ${files.length}...`;
     try{
-      const blob = await compressImage(files[i]);
+      const blob = await withTimeout(compressImage(files[i]), 20000, 'استغرقت معالجة الصورة وقتًا طويلاً جدًا');
       const path = `${productKey}/${Date.now()}_${i}.jpg`;
-      const {error: upErr} = await supa.storage.from('products').upload(path, blob, {contentType:'image/jpeg', upsert:true});
+      const {error: upErr} = await withTimeout(
+        supa.storage.from('products').upload(path, blob, {contentType:'image/jpeg', upsert:true}),
+        20000, 'استغرق رفع الصورة وقتًا طويلاً جدًا (تحقق من الاتصال)'
+      );
       if(upErr) throw upErr;
       const {data} = supa.storage.from('products').getPublicUrl(path);
       currentProdImages.push(data.publicUrl);
       renderImagePreview();
     }catch(err){
-      statusEl.textContent = 'فشل رفع إحدى الصور، حاول مرة أخرى';
-      toast('حدث خطأ أثناء رفع صورة');
+      const msg = (err && err.message) ? err.message : 'خطأ غير معروف';
+      statusEl.textContent = 'فشل رفع الصورة: ' + msg;
+      toast('فشل الرفع: ' + msg);
     }
   }
   statusEl.textContent = 'تم رفع الصور ✔';

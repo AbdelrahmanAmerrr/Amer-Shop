@@ -40,8 +40,8 @@ button{font-family:inherit; cursor:pointer; border:none; background:none;}
 a{color:inherit; text-decoration:none;}
 input,select,textarea{font-family:inherit;}
 .hidden{display:none !important;}
-.fade-in{animation:viewFade .28s ease;}
-@keyframes viewFade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+.fade-in{animation:viewFade .22s cubic-bezier(.25,.1,.25,1);}
+@keyframes viewFade{from{opacity:0; transform:scale(.985);} to{opacity:1; transform:scale(1);}}
 ::selection{background:var(--gold-soft);}
 
 /* ===================== Layout shells ===================== */
@@ -84,11 +84,17 @@ header.site{
   transition:transform .32s cubic-bezier(.2,.8,.2,1); z-index:0;
 }
 .bn-item{
-  position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:2px;
-  padding:8px 4px; font-size:10.5px; font-weight:700; color:var(--ink-soft); transition:color .25s;
+  position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:9px 4px 7px; font-size:10px; font-weight:600; color:var(--ink-soft); transition:color .25s;
 }
 .bn-item.active{color:#fff;}
-.bn-icon{font-size:19px; line-height:1;}
+.bn-icon{width:23px; height:23px; display:flex; align-items:center; justify-content:center;}
+.bn-icon svg{width:100%; height:100%; transition:transform .18s cubic-bezier(.34,1.56,.64,1);}
+.bn-icon .icon-fill{display:none;}
+.bn-item.active .bn-icon .icon-outline{display:none;}
+.bn-item.active .bn-icon .icon-fill{display:block;}
+.bn-item.bn-bounce .bn-icon svg{transform:scale(1.22);}
+.bn-label{transition:opacity .2s;}
 
 /* ===================== Hero — shop window signature ===================== */
 .hero{padding:52px 0 24px;}
@@ -297,10 +303,34 @@ table th{background:var(--ivory-2); font-weight:700;}
 <nav class="bottom-nav" id="bottomNav">
   <div class="bottom-nav-track">
     <div class="bottom-nav-pill" id="bottomNavPill"></div>
-    <a href="#/" class="bn-item" data-bn="home"><span class="bn-icon">🏠</span><span class="bn-label">الرئيسية</span></a>
-    <a href="#/products" class="bn-item" data-bn="products"><span class="bn-icon">🔍</span><span class="bn-label">المنتجات</span></a>
-    <a href="#/wishlist" class="bn-item" data-bn="wishlist"><span class="bn-icon">🤍</span><span class="bn-label">المفضلة</span></a>
-    <a href="#/my-orders" class="bn-item" data-bn="my-orders"><span class="bn-icon">📦</span><span class="bn-label">طلباتي</span></a>
+    <a href="#/" class="bn-item" data-bn="home">
+      <span class="bn-icon">
+        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H10a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3.5a1 1 0 0 0 1-1V9.5"/></svg>
+        <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.7 2.3 10.7a1 1 0 0 0 .64 1.78H4.5V20a1.5 1.5 0 0 0 1.5 1.5h4a1 1 0 0 0 1-1v-4.5a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1V20.5a1 1 0 0 0 1 1h4a1.5 1.5 0 0 0 1.5-1.5v-7.52h1.56a1 1 0 0 0 .64-1.78z"/></svg>
+      </span>
+      <span class="bn-label">الرئيسية</span>
+    </a>
+    <a href="#/products" class="bn-item" data-bn="products">
+      <span class="bn-icon">
+        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5 16.6 16.6"/></svg>
+        <svg class="icon-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5 16.6 16.6"/></svg>
+      </span>
+      <span class="bn-label">المنتجات</span>
+    </a>
+    <a href="#/wishlist" class="bn-item" data-bn="wishlist">
+      <span class="bn-icon">
+        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.9-4.6-10-9.4C.5 6.8 3 3.4 6.6 3.4c2 0 3.7 1 5.4 3 1.7-2 3.4-3 5.4-3C21 3.4 23.5 6.8 22 10.8c-2.1 4.8-10 9.4-10 9.4Z"/></svg>
+        <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2s-7.9-4.6-10-9.4C.5 6.8 3 3.4 6.6 3.4c2 0 3.7 1 5.4 3 1.7-2 3.4-3 5.4-3C21 3.4 23.5 6.8 22 10.8c-2.1 4.8-10 9.4-10 9.4Z"/></svg>
+      </span>
+      <span class="bn-label">المفضلة</span>
+    </a>
+    <a href="#/my-orders" class="bn-item" data-bn="my-orders">
+      <span class="bn-icon">
+        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 12 4l8.5 4.5v8L12 21l-8.5-4.5Z"/><path d="M3.9 8.6 12 12.8l8.1-4.2M12 12.8V21"/></svg>
+        <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.3 2.5 7.3a1 1 0 0 0 0 1.77l8.98 4.66a1 1 0 0 0 .94 0l8.98-4.66a1 1 0 0 0 0-1.77Z"/><path d="M2.3 10.2v6.6a1 1 0 0 0 .54.89l8.7 4.5a1 1 0 0 0 .92 0V13.3Z" opacity=".55"/><path d="M21.7 10.2v6.6a1 1 0 0 1-.54.89l-8.7 4.5a1 1 0 0 1-.46.11V13.3Z"/></svg>
+      </span>
+      <span class="bn-label">طلباتي</span>
+    </a>
   </div>
 </nav>
 
@@ -629,6 +659,12 @@ function parseHash(){
   return {path: path || '/', params};
 }
 window.addEventListener('hashchange', route);
+document.querySelectorAll('.bn-item').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    el.classList.add('bn-bounce');
+    setTimeout(()=> el.classList.remove('bn-bounce'), 180);
+  });
+});
 function updateBottomNav(path){
   let key = 'home';
   if(path==='/products' || path.startsWith('/product/')) key = 'products';

@@ -89,7 +89,7 @@ header.site{
 }
 .bn-item.active{color:#fff;}
 .bn-icon{width:23px; height:23px; display:flex; align-items:center; justify-content:center;}
-.bn-icon svg{width:100%; height:100%; transition:transform .18s cubic-bezier(.34,1.56,.64,1);}
+.bn-icon svg{width:100%; height:100%; transition:transform .1s cubic-bezier(.34,1.56,.64,1);}
 .bn-icon .icon-fill{display:none;}
 .bn-item.active .bn-icon .icon-outline{display:none;}
 .bn-item.active .bn-icon .icon-fill{display:block;}
@@ -199,6 +199,18 @@ footer a:hover{opacity:1; color:var(--gold-soft);}
 .chip-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
 .chip{padding:7px 16px; border-radius:20px; border:1.5px solid var(--line); font-size:13.5px; font-weight:600; transition:all .2s;}
 .chip.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+/* ===================== Search suggestions ===================== */
+.search-suggestions{
+  position:absolute; top:calc(100% + 6px); inset-inline:0; background:#fff; border:1px solid var(--line);
+  border-radius:12px; box-shadow:var(--shadow); z-index:40; overflow:hidden; max-height:320px; overflow-y:auto;
+}
+.suggest-item{display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line); font-size:13.5px;}
+.suggest-item:last-child{border-bottom:none;}
+.suggest-item:hover{background:var(--ivory-2);}
+.suggest-item img{width:34px; height:34px; border-radius:7px; object-fit:cover; background:var(--ivory-2); flex-shrink:0;}
+.suggest-item span{flex:1; font-weight:600;}
+.suggest-item b{color:var(--gold); font-weight:800; white-space:nowrap;}
 
 /* ===================== Product detail ===================== */
 .pd-wrap{display:grid; grid-template-columns:1fr 1fr; gap:40px; padding:34px 0;}
@@ -354,6 +366,15 @@ table th{background:var(--ivory-2); font-weight:700;}
       <div class="field"><label>رقم الهاتف</label><input type="tel" id="bkPhone" placeholder="01xxxxxxxxx"></div>
       <div class="field"><label>الكمية</label><input type="number" id="bkQty" min="1" value="1"></div>
       <div class="field"><label>ملاحظات (اختياري)</label><textarea id="bkNotes" placeholder="أي تفاصيل إضافية"></textarea></div>
+      <div class="field">
+        <label>كود خصم (اختياري)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="bkCoupon" placeholder="اكتب الكود هنا" style="flex:1;">
+          <button class="btn-pill btn-outline" id="bkApplyCoupon" style="white-space:nowrap;">تطبيق</button>
+        </div>
+        <div id="bkCouponMsg" style="font-size:12.5px; margin-top:6px;"></div>
+      </div>
+      <div id="bkTotalRow" style="font-weight:800; margin-bottom:14px; font-size:15px;"></div>
       <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="bkSubmit">تأكيد الحجز</button>
     </div>
     <div id="bookConfirm" class="order-confirm hidden">
@@ -399,6 +420,7 @@ table th{background:var(--ivory-2); font-weight:700;}
       <button data-tab="orders" class="tab-btn">📦 الطلبات <span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
       <button data-tab="customers" class="tab-btn">👥 العملاء</button>
       <button data-tab="banners" class="tab-btn">🏷️ العروض والبانرات</button>
+      <button data-tab="coupons" class="tab-btn">🎟️ الكوبونات</button>
       <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
     </aside>
@@ -472,6 +494,26 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field"><label>رابط عند الضغط (اختياري)</label><input type="text" id="banLink" placeholder="#/products?cat=toys"></div>
     <div class="field"><label><input type="checkbox" id="banActive" checked> نشط (ظاهر في الموقع)</label></div>
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="banSaveBtn">حفظ البانر</button>
+  </div>
+</div>
+
+<!-- Admin: Coupon editor modal -->
+<div class="modal-overlay" id="couponModal">
+  <div class="modal-box" style="max-width:400px;">
+    <button class="modal-close" data-close="couponModal">✕</button>
+    <h3>كود خصم</h3>
+    <input type="hidden" id="cpnId">
+    <div class="field"><label>الكود (بالإنجليزية، بدون مسافات)</label><input type="text" id="cpnCode" placeholder="SAVE10" style="text-transform:uppercase;"></div>
+    <div class="field"><label>نوع الخصم</label>
+      <select id="cpnType">
+        <option value="percentage">نسبة مئوية %</option>
+        <option value="fixed">مبلغ ثابت (ج.م)</option>
+      </select>
+    </div>
+    <div class="field"><label>قيمة الخصم</label><input type="number" id="cpnValue" placeholder="مثال: 10"></div>
+    <div class="field"><label>تاريخ الانتهاء (اختياري)</label><input type="date" id="cpnExpiry"></div>
+    <div class="field"><label><input type="checkbox" id="cpnActive" checked> نشط</label></div>
+    <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="cpnSaveBtn">حفظ الكوبون</button>
   </div>
 </div>
 
@@ -594,6 +636,17 @@ function toggleWish(id){
   return list.includes(id);
 }
 
+/* ---------- تمت مشاهدته مؤخرًا (محفوظة على الجهاز فقط) ---------- */
+function getRecentlyViewed(){
+  try{ return JSON.parse(localStorage.getItem('as_recent')||'[]'); }catch(e){ return []; }
+}
+function addRecentlyViewed(id){
+  let list = getRecentlyViewed().filter(x=>x!==id);
+  list.unshift(id);
+  list = list.slice(0, 10);
+  localStorage.setItem('as_recent', JSON.stringify(list));
+}
+
 /* ---------- 5) Data cache ---------- */
 let CATEGORIES = [];
 let PRODUCTS = [];
@@ -662,7 +715,7 @@ window.addEventListener('hashchange', route);
 document.querySelectorAll('.bn-item').forEach(el=>{
   el.addEventListener('click', ()=>{
     el.classList.add('bn-bounce');
-    setTimeout(()=> el.classList.remove('bn-bounce'), 180);
+    setTimeout(()=> el.classList.remove('bn-bounce'), 100);
   });
 });
 function updateBottomNav(path){
@@ -719,6 +772,8 @@ async function renderHome(){
   const latest = [...PRODUCTS].sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0)).slice(0,8);
   const featured = PRODUCTS.filter(p=>p.featured).slice(0,8);
   const mostViewed = [...PRODUCTS].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,8);
+  const recentIds = getRecentlyViewed();
+  const recentlyViewed = recentIds.map(rid=> PRODUCTS.find(p=>p.id===rid)).filter(Boolean).slice(0,8);
 
   viewEl.innerHTML = `
     <section class="hero">
@@ -743,6 +798,7 @@ async function renderHome(){
     ${sectionRow('أحدث المنتجات', latest, 'products')}
     ${featured.length ? sectionRow('منتجات مميزة', featured, 'products') : ''}
     ${mostViewed.length ? sectionRow('الأكثر مشاهدة', mostViewed, 'products') : ''}
+    ${recentlyViewed.length ? sectionRow('شوهد مؤخرًا', recentlyViewed, 'products') : ''}
     ${PRODUCTS.length===0 ? `<div class="wrap"><div class="state-msg"><div class="big">🧸</div>لسه مفيش منتجات مضافة، تابعنا قريبًا</div></div>` : ''}
 
     <section class="about">
@@ -870,7 +926,10 @@ async function renderProducts(params){
     <div class="wrap section">
       <div class="section-head"><h2>كل المنتجات</h2></div>
       <div class="toolbar">
-        <input type="text" id="searchInput" placeholder="ابحث عن منتج...">
+        <div style="position:relative; flex:1; min-width:160px;">
+          <input type="text" id="searchInput" placeholder="ابحث عن منتج..." style="width:100%;" autocomplete="off">
+          <div id="searchSuggestions" class="search-suggestions hidden"></div>
+        </div>
         <select id="sortSelect">
           <option value="newest">الأحدث</option>
           <option value="price_asc">الأقل سعرًا</option>
@@ -889,10 +948,27 @@ async function renderProducts(params){
   `;
   draw();
   let searchTimer;
-  document.getElementById('searchInput').oninput = e=>{
+  const searchInput = document.getElementById('searchInput');
+  const suggestBox = document.getElementById('searchSuggestions');
+  function showSuggestions(q){
+    if(!q){ suggestBox.classList.add('hidden'); return; }
+    const matches = PRODUCTS.filter(p=> (p.name||'').includes(q)).slice(0,5);
+    if(!matches.length){ suggestBox.classList.add('hidden'); return; }
+    suggestBox.innerHTML = matches.map(p=>`
+      <a href="#/product/${p.id}" class="suggest-item">
+        <img src="${esc((p.images&&p.images[0])||'')}" onerror="this.style.visibility='hidden'">
+        <span>${esc(p.name)}</span>
+        <b>${fmtPrice(p.price)}</b>
+      </a>`).join('');
+    suggestBox.classList.remove('hidden');
+  }
+  searchInput.oninput = e=>{
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(()=>{ search=e.target.value.trim(); visibleCount=PAGE_SIZE; draw(); }, 250);
+    const val = e.target.value.trim();
+    searchTimer = setTimeout(()=>{ search=val; visibleCount=PAGE_SIZE; draw(); showSuggestions(val); }, 250);
   };
+  searchInput.addEventListener('blur', ()=> setTimeout(()=> suggestBox.classList.add('hidden'), 150));
+  searchInput.addEventListener('focus', ()=>{ if(searchInput.value.trim()) showSuggestions(searchInput.value.trim()); });
   document.getElementById('sortSelect').onchange = e=>{sort=e.target.value; visibleCount=PAGE_SIZE; draw();};
   document.getElementById('maxPriceInput').oninput = e=>{maxPrice=e.target.value; visibleCount=PAGE_SIZE; draw();};
   document.querySelectorAll('.chip').forEach(c=>{
@@ -927,6 +1003,7 @@ async function renderProductDetail(id){
   if(!p){ viewEl.innerHTML = `<div class="wrap state-msg">المنتج غير موجود</div>`; return; }
 
   supa.from('products').update({views: (p.views||0)+1}).eq('id', id).then(()=>{}).catch(()=>{});
+  addRecentlyViewed(id);
 
   const images = (p.images && p.images.length) ? p.images : [''];
   const catName = CAT_LABELS[p.category] || p.category;
@@ -990,22 +1067,70 @@ async function renderProductDetail(id){
 
 /* ---------- 10) Booking flow ---------- */
 let currentBookingProduct = null;
+let appliedCoupon = null;
+function updateBookingTotal(){
+  const qty = Number(document.getElementById('bkQty').value)||1;
+  const base = Number(currentBookingProduct.price||0) * qty;
+  let discount = 0;
+  if(appliedCoupon){
+    discount = appliedCoupon.discount_type === 'percentage'
+      ? base * (Number(appliedCoupon.discount_value)||0) / 100
+      : Number(appliedCoupon.discount_value)||0;
+    discount = Math.min(discount, base);
+  }
+  const finalTotal = base - discount;
+  document.getElementById('bkTotalRow').textContent = discount > 0
+    ? `الإجمالي بعد الخصم: ${fmtPrice(finalTotal)} (كان ${fmtPrice(base)})`
+    : `الإجمالي: ${fmtPrice(base)}`;
+  return {base, discount, finalTotal};
+}
 function openBooking(p){
   currentBookingProduct = p;
+  appliedCoupon = null;
   document.getElementById('bookForm').classList.remove('hidden');
   document.getElementById('bookConfirm').classList.add('hidden');
   document.getElementById('bkName').value='';
   document.getElementById('bkPhone').value='';
   document.getElementById('bkQty').value=1;
   document.getElementById('bkNotes').value='';
+  document.getElementById('bkCoupon').value='';
+  document.getElementById('bkCouponMsg').textContent='';
+  updateBookingTotal();
   openModal('bookModal');
 }
+document.getElementById('bkQty').addEventListener('input', ()=>{ if(currentBookingProduct) updateBookingTotal(); });
+document.getElementById('bkApplyCoupon').onclick = async ()=>{
+  const code = document.getElementById('bkCoupon').value.trim();
+  const msgEl = document.getElementById('bkCouponMsg');
+  if(!code){ msgEl.textContent=''; appliedCoupon=null; updateBookingTotal(); return; }
+  const btn = document.getElementById('bkApplyCoupon');
+  btn.disabled = true; btn.textContent='جارِ التحقق...';
+  try{
+    const {data, error} = await withTimeout(
+      supa.from('coupons').select('*').ilike('code', code).eq('active', true).maybeSingle(),
+      15000, 'انتهت مهلة الاتصال'
+    );
+    if(error) throw error;
+    if(!data){
+      appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='الكود غير صحيح أو غير نشط';
+    }else if(data.expires_at && new Date(data.expires_at) < new Date()){
+      appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='انتهت صلاحية هذا الكود';
+    }else{
+      appliedCoupon = data; msgEl.style.color='#1E9E4A'; msgEl.textContent='تم تطبيق الخصم ✔';
+    }
+  }catch(e){
+    appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='تعذّر التحقق من الكود، حاول مرة أخرى';
+  }
+  btn.disabled = false; btn.textContent='تطبيق';
+  updateBookingTotal();
+};
 document.getElementById('bkSubmit').onclick = async ()=>{
   const name = document.getElementById('bkName').value.trim();
   const phone = document.getElementById('bkPhone').value.trim();
   const qty = Number(document.getElementById('bkQty').value)||1;
   const notes = document.getElementById('bkNotes').value.trim();
   if(!name || !phone){ toast('من فضلك أدخل الاسم ورقم الهاتف'); return; }
+  const {discount, finalTotal} = updateBookingTotal();
   const orderNumber = genOrderNumber();
   const btn = document.getElementById('bkSubmit');
   btn.textContent='جارِ الإرسال...'; btn.disabled=true;
@@ -1017,7 +1142,9 @@ document.getElementById('bkSubmit').onclick = async ()=>{
       customer_name: name,
       phone, quantity: qty, notes,
       status:'new',
-      total: Number(currentBookingProduct.price||0) * qty
+      total: finalTotal,
+      coupon_code: appliedCoupon ? appliedCoupon.code : null,
+      discount_amount: discount
     }), 15000, 'انتهت مهلة الاتصال');
     if(error) throw error;
     localStorage.setItem('as_last_phone', phone);
@@ -1184,7 +1311,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   };
 });
 
-const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', customers:'إدارة العملاء', banners:'العروض والبانرات', settings:'الإعدادات'};
+const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', customers:'إدارة العملاء', banners:'العروض والبانرات', coupons:'الكوبونات', settings:'الإعدادات'};
 async function loadAdminTab(tab){
   document.getElementById('adminTabTitle').textContent = TAB_TITLES[tab];
   const content = document.getElementById('adminContent');
@@ -1199,6 +1326,7 @@ async function loadAdminTab(tab){
   if(tab==='orders') return renderAdminOrders();
   if(tab==='customers') return renderAdminCustomers();
   if(tab==='banners') return renderAdminBanners();
+  if(tab==='coupons') return renderAdminCoupons();
   if(tab==='settings') return renderAdminSettings();
 }
 
@@ -1246,11 +1374,12 @@ async function renderAdminProducts(){
     bindRetry(renderAdminProducts);
     return;
   }
-  document.getElementById('adminContent').innerHTML = `
-    <button class="btn-pill btn-gold" id="addProdBtn" style="margin-bottom:16px;">+ إضافة منتج</button>
-    <div class="table-wrap"><table>
-      <tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th></th></tr>
-      ${PRODUCTS.map(p=>`
+  const PAGE_SIZE = 15;
+  let page = 1;
+  const totalPages = Math.max(1, Math.ceil(PRODUCTS.length / PAGE_SIZE));
+  function draw(){
+    const pageItems = PRODUCTS.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+    document.getElementById('prodTableBody').innerHTML = pageItems.map(p=>`
         <tr>
           <td>${esc(p.name)}</td>
           <td>${esc(CAT_LABELS[p.category]||p.category)}</td>
@@ -1261,19 +1390,52 @@ async function renderAdminProducts(){
             <button class="act-edit" data-edit="${p.id}">تعديل</button>
             <button class="act-del" data-del="${p.id}">حذف</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan=6>لا توجد منتجات بعد</td></tr>'}
+        </tr>`).join('') || '<tr><td colspan=6>لا توجد منتجات بعد</td></tr>';
+    bindRowActions();
+    document.getElementById('prodPagination').innerHTML = renderPaginationControls(page, totalPages);
+    bindPaginationClicks('prodPagination', p=>{ page=p; draw(); });
+  }
+  function bindRowActions(){
+    document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openProductModal(PRODUCTS.find(p=>p.id===b.dataset.edit)));
+    document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
+      if(!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+      try{
+        const {error} = await withTimeout(supa.from('products').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
+        if(error) throw error;
+        toast('تم حذف المنتج'); renderAdminProducts();
+      }catch(e){ handleAdminError(e); }
+    });
+  }
+  document.getElementById('adminContent').innerHTML = `
+    <button class="btn-pill btn-gold" id="addProdBtn" style="margin-bottom:16px;">+ إضافة منتج</button>
+    <div class="table-wrap"><table>
+      <tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th></th></tr>
+      <tbody id="prodTableBody"></tbody>
     </table></div>
+    <div id="prodPagination" style="margin-top:14px;"></div>
   `;
   document.getElementById('addProdBtn').onclick = ()=> openProductModal(null);
-  document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openProductModal(PRODUCTS.find(p=>p.id===b.dataset.edit)));
-  document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
-    if(!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
-    try{
-      const {error} = await withTimeout(supa.from('products').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
-      if(error) throw error;
-      toast('تم حذف المنتج'); renderAdminProducts();
-    }catch(e){ handleAdminError(e); }
-  });
+  draw();
+}
+function renderPaginationControls(page, totalPages){
+  if(totalPages<=1) return '';
+  return `<div style="display:flex; align-items:center; justify-content:center; gap:12px;">
+    <button class="btn-pill btn-outline" data-pg="prev" ${page<=1?'disabled style="opacity:.4"':''}>السابق</button>
+    <span style="font-size:13.5px; color:var(--ink-soft);">صفحة ${page} من ${totalPages}</span>
+    <button class="btn-pill btn-outline" data-pg="next" ${page>=totalPages?'disabled style="opacity:.4"':''}>التالي</button>
+  </div>`;
+}
+function bindPaginationClicks(containerId, onChange){
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  const prev = el.querySelector('[data-pg="prev"]');
+  const next = el.querySelector('[data-pg="next"]');
+  const label = el.querySelector('span');
+  const match = label ? label.textContent.match(/(\d+).*?(\d+)/) : null;
+  const current = match ? Number(match[1]) : 1;
+  const total = match ? Number(match[2]) : 1;
+  if(prev && !prev.disabled) prev.onclick = ()=> onChange(current-1);
+  if(next && !next.disabled) next.onclick = ()=> onChange(current+1);
 }
 
 let currentProdImages = [];
@@ -1438,10 +1600,26 @@ async function renderAdminOrders(){
     return;
   }
   const orders = data || [];
-  document.getElementById('adminContent').innerHTML = `
-    <div class="table-wrap"><table>
-      <tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>المنتج</th><th>الكمية</th><th>التاريخ</th><th>الحالة</th></tr>
-      ${orders.map(o=>`
+  const PAGE_SIZE = 15;
+  let page = 1;
+  const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE));
+  function bindStatusSelects(){
+    document.querySelectorAll('[data-order]').forEach(sel=>{
+      sel.onchange = async ()=>{
+        if(sel.disabled) return;
+        sel.disabled = true;
+        try{
+          const {error} = await withTimeout(supa.from('orders').update({status: sel.value}).eq('id', sel.dataset.order), 15000, 'انتهت مهلة الاتصال');
+          if(error) throw error;
+          toast('تم تحديث حالة الطلب');
+        }catch(e){ handleAdminError(e); }
+        sel.disabled = false;
+      };
+    });
+  }
+  function draw(){
+    const pageItems = orders.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+    document.getElementById('ordersTableBody').innerHTML = pageItems.map(o=>`
         <tr>
           <td>#${o.order_number}</td>
           <td>${esc(o.customer_name)}</td>
@@ -1454,21 +1632,19 @@ async function renderAdminOrders(){
               ${Object.keys(STATUS_LABELS).map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
             </select>
           </td>
-        </tr>`).join('') || '<tr><td colspan=7>لا توجد طلبات بعد</td></tr>'}
+        </tr>`).join('') || '<tr><td colspan=7>لا توجد طلبات بعد</td></tr>';
+    bindStatusSelects();
+    document.getElementById('ordersPagination').innerHTML = renderPaginationControls(page, totalPages);
+    bindPaginationClicks('ordersPagination', p=>{ page=p; draw(); });
+  }
+  document.getElementById('adminContent').innerHTML = `
+    <div class="table-wrap"><table>
+      <tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>المنتج</th><th>الكمية</th><th>التاريخ</th><th>الحالة</th></tr>
+      <tbody id="ordersTableBody"></tbody>
     </table></div>
+    <div id="ordersPagination" style="margin-top:14px;"></div>
   `;
-  document.querySelectorAll('[data-order]').forEach(sel=>{
-    sel.onchange = async ()=>{
-      if(sel.disabled) return;
-      sel.disabled = true;
-      try{
-        const {error} = await withTimeout(supa.from('orders').update({status: sel.value}).eq('id', sel.dataset.order), 15000, 'انتهت مهلة الاتصال');
-        if(error) throw error;
-        toast('تم تحديث حالة الطلب');
-      }catch(e){ handleAdminError(e); }
-      sel.disabled = false;
-    };
-  });
+  draw();
 }
 
 async function renderAdminSettings(){
@@ -1524,19 +1700,30 @@ async function renderAdminCustomers(){
     if(new Date(o.created_at) > new Date(map[key].last)) map[key].last = o.created_at;
   });
   const customers = Object.values(map).sort((a,b)=> new Date(b.last)-new Date(a.last));
-  document.getElementById('adminContent').innerHTML = `
-    <div class="table-wrap"><table>
-      <tr><th>الاسم</th><th>الهاتف</th><th>عدد الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr>
-      ${customers.map(c=>`
+  const PAGE_SIZE = 15;
+  let page = 1;
+  const totalPages = Math.max(1, Math.ceil(customers.length / PAGE_SIZE));
+  function draw(){
+    const pageItems = customers.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+    document.getElementById('custTableBody').innerHTML = pageItems.map(c=>`
         <tr>
           <td>${esc(c.name)}</td>
           <td>${esc(c.phone)}</td>
           <td>${c.count}</td>
           <td>${fmtPrice(c.total)}</td>
           <td>${fmtDate(c.last)}</td>
-        </tr>`).join('') || '<tr><td colspan=5>لا يوجد عملاء بعد</td></tr>'}
+        </tr>`).join('') || '<tr><td colspan=5>لا يوجد عملاء بعد</td></tr>';
+    document.getElementById('custPagination').innerHTML = renderPaginationControls(page, totalPages);
+    bindPaginationClicks('custPagination', p=>{ page=p; draw(); });
+  }
+  document.getElementById('adminContent').innerHTML = `
+    <div class="table-wrap"><table>
+      <tr><th>الاسم</th><th>الهاتف</th><th>عدد الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr>
+      <tbody id="custTableBody"></tbody>
     </table></div>
+    <div id="custPagination" style="margin-top:14px;"></div>
   `;
+  draw();
 }
 
 async function renderAdminBanners(){
@@ -1604,6 +1791,77 @@ document.getElementById('banSaveBtn').onclick = async ()=>{
     toast('تم حفظ البانر'); closeModal('bannerModal'); renderAdminBanners();
   }catch(e){ handleAdminError(e); }
   btn.disabled = false; btn.textContent = 'حفظ البانر';
+};
+
+async function renderAdminCoupons(){
+  let data;
+  try{
+    ({data} = await withTimeout(supa.from('coupons').select('*').order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال'));
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل الكوبونات', renderAdminCoupons);
+    bindRetry(renderAdminCoupons);
+    return;
+  }
+  const coupons = data || [];
+  document.getElementById('adminContent').innerHTML = `
+    <button class="btn-pill btn-gold" id="addCpnBtn" style="margin-bottom:16px;">+ إضافة كوبون</button>
+    <div class="table-wrap"><table>
+      <tr><th>الكود</th><th>الخصم</th><th>الانتهاء</th><th>الحالة</th><th></th></tr>
+      ${coupons.map(c=>`
+        <tr>
+          <td>${esc(c.code)}</td>
+          <td>${c.discount_type==='percentage' ? c.discount_value+'%' : fmtPrice(c.discount_value)}</td>
+          <td>${c.expires_at ? fmtDate(c.expires_at) : '—'}</td>
+          <td>${c.active ? 'نشط' : 'غير نشط'}</td>
+          <td class="row-actions">
+            <button class="act-edit" data-edit="${c.id}">تعديل</button>
+            <button class="act-del" data-del="${c.id}">حذف</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan=5>لا توجد كوبونات بعد</td></tr>'}
+    </table></div>
+  `;
+  document.getElementById('addCpnBtn').onclick = ()=> openCouponModal(null);
+  document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openCouponModal(coupons.find(c=>c.id===b.dataset.edit)));
+  document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
+    if(!confirm('حذف هذا الكوبون؟')) return;
+    try{
+      const {error} = await withTimeout(supa.from('coupons').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      toast('تم الحذف'); renderAdminCoupons();
+    }catch(e){ handleAdminError(e); }
+  });
+}
+function openCouponModal(c){
+  document.getElementById('cpnId').value = c ? c.id : '';
+  document.getElementById('cpnCode').value = c ? c.code : '';
+  document.getElementById('cpnType').value = c ? c.discount_type : 'percentage';
+  document.getElementById('cpnValue').value = c ? c.discount_value : '';
+  document.getElementById('cpnExpiry').value = c && c.expires_at ? c.expires_at.slice(0,10) : '';
+  document.getElementById('cpnActive').checked = c ? !!c.active : true;
+  openModal('couponModal');
+}
+document.getElementById('cpnSaveBtn').onclick = async ()=>{
+  const id = document.getElementById('cpnId').value;
+  const code = document.getElementById('cpnCode').value.trim().toUpperCase();
+  const data = {
+    code,
+    discount_type: document.getElementById('cpnType').value,
+    discount_value: Number(document.getElementById('cpnValue').value)||0,
+    expires_at: document.getElementById('cpnExpiry').value || null,
+    active: document.getElementById('cpnActive').checked,
+  };
+  if(!code || !data.discount_value){ toast('أدخل الكود وقيمة الخصم'); return; }
+  const btn = document.getElementById('cpnSaveBtn');
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
+  try{
+    let error;
+    if(id){ ({error} = await withTimeout(supa.from('coupons').update(data).eq('id', id), 15000, 'انتهت مهلة الاتصال')); }
+    else{ ({error} = await withTimeout(supa.from('coupons').insert(data), 15000, 'انتهت مهلة الاتصال')); }
+    if(error) throw error;
+    toast('تم حفظ الكوبون'); closeModal('couponModal'); renderAdminCoupons();
+  }catch(e){ handleAdminError(e); }
+  btn.disabled = false; btn.textContent = 'حفظ الكوبون';
 };
 
 /* ---------- 12) Boot ---------- */

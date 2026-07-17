@@ -130,6 +130,10 @@ header.site{
 .badge{position:absolute; top:8px; inset-inline-start:8px; background:var(--gold); color:#fff; font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;}
 .badge.out{background:#8a8a8a;}
 .badge.discount{background:var(--toys);}
+.wish-btn{position:absolute; top:8px; inset-inline-end:8px; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.9); display:flex; align-items:center; justify-content:center; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,.15); z-index:2;}
+.wish-btn.active{color:#E4572E;}
+.wish-btn-lg{width:44px; height:44px; border-radius:50%; background:var(--ivory-2); display:inline-flex; align-items:center; justify-content:center; font-size:19px;}
+.wish-btn-lg.active{color:#E4572E; background:#FCE4E4;}
 .card .body{padding:12px 12px 14px; display:flex; flex-direction:column; gap:6px; flex:1;}
 .card .body h4{font-size:14.5px; font-weight:700; line-height:1.4; min-height:2.6em;}
 .price-row{display:flex; align-items:center; gap:8px; margin-top:auto;}
@@ -267,9 +271,9 @@ table th{background:var(--ivory-2); font-weight:700;}
       <a href="#/products?cat=women" data-route="cat">إكسسوارات حريمي</a>
       <a href="#/products?cat=men" data-route="cat">إكسسوارات رجالي</a>
       <a href="#/my-orders" data-route="my-orders">طلباتي</a>
+      <a href="#/wishlist" data-route="wishlist">❤️ المفضلة</a>
     </nav>
     <div class="nav-actions">
-      <button class="icon-btn" id="darkToggle" title="الوضع الليلي">🌙</button>
       <button class="burger" id="burgerBtn">☰</button>
     </div>
   </div>
@@ -284,6 +288,7 @@ table th{background:var(--ivory-2); font-weight:700;}
     <a href="#/products?cat=women">إكسسوارات حريمي</a>
     <a href="#/products?cat=men">إكسسوارات رجالي</a>
     <a href="#/my-orders">طلباتي</a>
+    <a href="#/wishlist">❤️ المفضلة</a>
   </div>
 </div>
 
@@ -494,24 +499,20 @@ const STATUS_LABELS = {new:'جديد', contacting:'جاري التواصل', res
 const STATUS_CLASS = {new:'status-new', contacting:'status-contact', reserved:'status-reserved', sold:'status-sold', cancelled:'status-cancelled'};
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* ---------- 3) Dark mode ---------- */
-const darkBtn = document.getElementById('darkToggle');
-function applyTheme(){
-  const dark = localStorage.getItem('as_theme')==='dark';
-  document.documentElement.style.setProperty('--ivory', dark ? '#1B1620' : '#FBF6EF');
-  document.documentElement.style.setProperty('--ivory-2', dark ? '#241D2A' : '#F3ECE0');
-  document.documentElement.style.setProperty('--ink', dark ? '#F3ECE0' : '#241C28');
-  document.documentElement.style.setProperty('--ink-soft', dark ? '#B7ACC0' : '#5B5060');
-  document.documentElement.style.setProperty('--line', dark ? '#3A3040' : '#E7DFCF');
-  darkBtn.textContent = dark ? '☀️' : '🌙';
+/* ---------- Wishlist (محفوظة على الجهاز فقط) ---------- */
+function getWishlist(){
+  try{ return JSON.parse(localStorage.getItem('as_wishlist')||'[]'); }catch(e){ return []; }
 }
-darkBtn.onclick = ()=>{
-  localStorage.setItem('as_theme', localStorage.getItem('as_theme')==='dark' ? 'light':'dark');
-  applyTheme();
-};
-applyTheme();
+function isWished(id){ return getWishlist().includes(id); }
+function toggleWish(id){
+  let list = getWishlist();
+  if(list.includes(id)){ list = list.filter(x=>x!==id); }
+  else{ list.push(id); }
+  localStorage.setItem('as_wishlist', JSON.stringify(list));
+  return list.includes(id);
+}
 
-/* ---------- 4) Mobile menu ---------- */
+/* ---------- 3) Mobile menu ---------- */
 document.getElementById('burgerBtn').onclick = ()=>document.getElementById('mobileMenu').classList.add('open');
 document.getElementById('mobileClose').onclick = ()=>document.getElementById('mobileMenu').classList.remove('open');
 document.getElementById('mobileMenu').addEventListener('click', e=>{
@@ -561,6 +562,7 @@ async function route(){
   if(path==='/products') return renderProducts(params);
   if(path.startsWith('/product/')) return renderProductDetail(path.split('/product/')[1]);
   if(path==='/my-orders') return renderMyOrders();
+  if(path==='/wishlist') return renderWishlist();
   if(path==='/admin') return showAdmin();
   renderHome();
 }
@@ -631,6 +633,7 @@ async function renderHome(){
   document.querySelectorAll('[data-goto]').forEach(el=>{
     el.onclick = ()=> location.hash = '#/'+el.dataset.goto;
   });
+  bindWishButtons();
 }
 
 function sectionRow(title, items, link){
@@ -653,8 +656,11 @@ function productCard(p){
   const statusBadge = p.status==='out' ? '<span class="badge out">نفد المخزون</span>' :
                        p.status==='reserved' ? '<span class="badge out">محجوز</span>' :
                        hasDiscount ? `<span class="badge discount">خصم</span>` : '';
+  const wished = isWished(p.id);
   return `
-  <a href="#/product/${p.id}" class="card">
+  <div class="card" style="position:relative;">
+    <button class="wish-btn ${wished?'active':''}" data-wish="${p.id}">${wished?'♥':'♡'}</button>
+    <a href="#/product/${p.id}">
     <div class="thumb">
       ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}">` : `<div class="skeleton" style="width:100%;height:100%"></div>`}
       ${statusBadge}
@@ -667,7 +673,19 @@ function productCard(p){
       </div>
       <div class="btn">عرض التفاصيل</div>
     </div>
-  </a>`;
+    </a>
+  </div>`;
+}
+function bindWishButtons(){
+  document.querySelectorAll('[data-wish]').forEach(btn=>{
+    btn.onclick = (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      const active = toggleWish(btn.dataset.wish);
+      btn.classList.toggle('active', active);
+      btn.textContent = active ? '♥' : '♡';
+      toast(active ? 'أضيف للمفضلة' : 'أزيل من المفضلة');
+    };
+  });
 }
 
 /* ---------- 8) All products view ---------- */
@@ -704,6 +722,7 @@ async function renderProducts(params){
     if(lm) lm.onclick = ()=>{ visibleCount += PAGE_SIZE; draw(); };
 
     document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
+    bindWishButtons();
   }
 
   viewEl.innerHTML = `
@@ -781,6 +800,7 @@ async function renderProductDetail(id){
           <button class="btn-pill btn-gold" id="bookNowBtn" ${p.status==='out'?'disabled style="opacity:.5"':''}>احجز الآن</button>
           ${waNum ? `<a class="btn-pill btn-whatsapp" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent('مرحبًا، أنا مهتم بمنتج: '+p.name)}">اطلب عبر واتساب</a>` : ''}
           <button class="btn-pill btn-outline" id="shareBtn">مشاركة</button>
+          <button class="wish-btn-lg ${isWished(p.id)?'active':''}" id="pdWishBtn" data-wish="${p.id}">${isWished(p.id)?'♥':'♡'}</button>
         </div>
       </div>
     </div>
@@ -805,6 +825,14 @@ async function renderProductDetail(id){
   };
   const bookBtn = document.getElementById('bookNowBtn');
   if(bookBtn) bookBtn.onclick = ()=> openBooking(p);
+  document.getElementById('pdWishBtn').onclick = ()=>{
+    const active = toggleWish(p.id);
+    const btn = document.getElementById('pdWishBtn');
+    btn.classList.toggle('active', active);
+    btn.textContent = active ? '♥' : '♡';
+    toast(active ? 'أضيف للمفضلة' : 'أزيل من المفضلة');
+  };
+  bindWishButtons();
 }
 
 /* ---------- 10) Booking flow ---------- */
@@ -890,6 +918,21 @@ async function renderMyOrders(){
   }
   document.getElementById('lookupBtn').onclick = lookup;
   if(phone) lookup();
+}
+
+/* ---------- 11.5) Wishlist page ---------- */
+async function renderWishlist(){
+  viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
+  if(!PRODUCTS.length) await loadProducts();
+  const ids = getWishlist();
+  const items = PRODUCTS.filter(p=> ids.includes(p.id));
+  viewEl.innerHTML = `
+    <div class="wrap section">
+      <div class="section-head"><h2>❤️ المفضلة</h2></div>
+      ${items.length ? `<div class="grid">${items.map(productCard).join('')}</div>` : `<div class="state-msg"><div class="big">🤍</div>لسه مضفتش أي منتج للمفضلة</div>`}
+    </div>
+  `;
+  bindWishButtons();
 }
 
 /* =========================================================================

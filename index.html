@@ -473,6 +473,48 @@ function withTimeout(promise, ms, message){
   ]);
 }
 
+/* ---------- كشف حالة الاتصال بالإنترنت ---------- */
+const offlineBar = document.createElement('div');
+offlineBar.id = 'offlineBar';
+offlineBar.style.cssText = 'position:fixed; top:0; inset-inline:0; z-index:500; background:#C0392B; color:#fff; text-align:center; padding:8px; font-size:13.5px; font-weight:700; display:none;';
+offlineBar.textContent = '⚠️ لا يوجد اتصال بالإنترنت — بعض البيانات قد لا تظهر بشكل صحيح';
+document.body.prepend(offlineBar);
+function updateOnlineStatus(){
+  offlineBar.style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+/* حالة خطأ عامة مع زرار إعادة المحاولة */
+function errorState(message, retryFn){
+  return `<div class="wrap"><div class="state-msg">
+    <div class="big">⚠️</div>
+    <p style="margin-bottom:14px;">${esc(message)}</p>
+    <button class="btn-pill btn-outline" id="retryBtn">إعادة المحاولة</button>
+  </div></div>`;
+}
+function bindRetry(fn){
+  const btn = document.getElementById('retryBtn');
+  if(btn) btn.onclick = fn;
+}
+
+/* ---------- اكتشاف انتهاء صلاحية جلسة الأدمن وإعادة التوجيه لتسجيل الدخول ---------- */
+function isSessionError(e){
+  if(!e) return false;
+  const msg = (e.message||'').toLowerCase();
+  return e.code === 'PGRST301' || e.code === '401' || msg.includes('jwt') || msg.includes('not authenticated') || msg.includes('invalid token');
+}
+async function handleAdminError(e){
+  if(isSessionError(e)){
+    await supa.auth.signOut();
+    toggleAdminUI(false);
+    toast('انتهت صلاحية الجلسة، سجّل الدخول من جديد');
+  }else{
+    toast('حدث خطأ: ' + ((e && e.message) ? e.message : 'غير معروف'));
+  }
+}
+
 /* ---------- 2) Helpers ---------- */
 function esc(str){
   if(str===undefined || str===null) return '';
@@ -525,25 +567,48 @@ let PRODUCTS = [];
 let SETTINGS = {whatsapp:'', store_name:'Amer Shop'};
 
 async function loadCategories(){
-  const {data, error} = await supa.from('categories').select('*').order('order_index', {ascending:true});
-  CATEGORIES = (!error && data && data.length) ? data : [
-    {id:'toys', key:'toys', name:'ألعاب أطفال', order_index:1},
-    {id:'women', key:'women', name:'إكسسوارات حريمي', order_index:2},
-    {id:'men', key:'men', name:'إكسسوارات رجالي', order_index:3},
-  ];
+  try{
+    const {data, error} = await withTimeout(
+      supa.from('categories').select('*').order('order_index', {ascending:true}),
+      15000, 'انتهت مهلة الاتصال'
+    );
+    CATEGORIES = (!error && data && data.length) ? data : [
+      {id:'toys', key:'toys', name:'ألعاب أطفال', order_index:1},
+      {id:'women', key:'women', name:'إكسسوارات حريمي', order_index:2},
+      {id:'men', key:'men', name:'إكسسوارات رجالي', order_index:3},
+    ];
+  }catch(e){
+    CATEGORIES = [
+      {id:'toys', key:'toys', name:'ألعاب أطفال', order_index:1},
+      {id:'women', key:'women', name:'إكسسوارات حريمي', order_index:2},
+      {id:'men', key:'men', name:'إكسسوارات رجالي', order_index:3},
+    ];
+    throw e;
+  }
 }
 async function loadProducts(){
-  const {data, error} = await supa.from('products').select('*').eq('archived', false);
-  PRODUCTS = (!error && data) ? data : [];
+  const {data, error} = await withTimeout(
+    supa.from('products').select('*').eq('archived', false),
+    15000, 'انتهت مهلة الاتصال'
+  );
+  if(error) throw error;
+  PRODUCTS = data || [];
 }
 async function loadSettings(){
-  const {data} = await supa.from('settings').select('*').eq('id','main').single();
-  if(data) SETTINGS = {...SETTINGS, ...data};
+  try{
+    const {data} = await withTimeout(supa.from('settings').select('*').eq('id','main').single(), 15000, 'انتهت مهلة الاتصال');
+    if(data) SETTINGS = {...SETTINGS, ...data};
+  }catch(e){ /* الإعدادات ثانوية، متعملش فشل كامل للصفحة بسببها */ }
 }
 let ACTIVE_BANNER = null;
 async function loadActiveBanner(){
-  const {data} = await supa.from('banners').select('*').eq('active', true).order('created_at', {ascending:false}).limit(1);
-  ACTIVE_BANNER = (data && data[0]) ? data[0] : null;
+  try{
+    const {data} = await withTimeout(
+      supa.from('banners').select('*').eq('active', true).order('created_at', {ascending:false}).limit(1),
+      15000, 'انتهت مهلة الاتصال'
+    );
+    ACTIVE_BANNER = (data && data[0]) ? data[0] : null;
+  }catch(e){ ACTIVE_BANNER = null; }
 }
 
 /* ---------- 6) Router ---------- */
@@ -570,7 +635,13 @@ async function route(){
 /* ---------- 7) Home view ---------- */
 async function renderHome(){
   viewEl.innerHTML = `<div class="state-msg"><div class="big skeleton" style="height:200px;border-radius:20px;"></div></div>`;
-  await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner()]);
+  try{
+    await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner()]);
+  }catch(e){
+    viewEl.innerHTML = errorState('تعذّر تحميل الموقع، تحقق من اتصال الإنترنت وحاول مرة أخرى', renderHome);
+    bindRetry(renderHome);
+    return;
+  }
 
   const windows = CATEGORIES.slice(0,3).map(c=>{
     const sample = PRODUCTS.find(p=>p.category===c.key && p.images && p.images[0]);
@@ -609,6 +680,7 @@ async function renderHome(){
     ${sectionRow('أحدث المنتجات', latest, 'products')}
     ${featured.length ? sectionRow('منتجات مميزة', featured, 'products') : ''}
     ${mostViewed.length ? sectionRow('الأكثر مشاهدة', mostViewed, 'products') : ''}
+    ${PRODUCTS.length===0 ? `<div class="wrap"><div class="state-msg"><div class="big">🧸</div>لسه مفيش منتجات مضافة، تابعنا قريبًا</div></div>` : ''}
 
     <section class="about">
       <div class="wrap about-grid">
@@ -691,7 +763,13 @@ function bindWishButtons(){
 /* ---------- 8) All products view ---------- */
 async function renderProducts(params){
   viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
-  await Promise.all([loadCategories(), loadProducts()]);
+  try{
+    await Promise.all([loadCategories(), loadProducts()]);
+  }catch(e){
+    viewEl.innerHTML = errorState('تعذّر تحميل المنتجات، تحقق من اتصال الإنترنت', ()=>renderProducts(params));
+    bindRetry(()=>renderProducts(params));
+    return;
+  }
   let cat = params.get('cat') || '';
   let search = '';
   let sort = 'newest';
@@ -762,14 +840,26 @@ async function renderProducts(params){
 /* ---------- 9) Product detail view ---------- */
 async function renderProductDetail(id){
   viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
-  if(!PRODUCTS.length) await loadProducts();
-  if(!CATEGORIES.length) await loadCategories();
-  await loadSettings();
+  try{
+    if(!PRODUCTS.length) await loadProducts();
+    if(!CATEGORIES.length) await loadCategories();
+    await loadSettings();
+  }catch(e){
+    viewEl.innerHTML = errorState('تعذّر تحميل بيانات المنتج، تحقق من اتصال الإنترنت', ()=>renderProductDetail(id));
+    bindRetry(()=>renderProductDetail(id));
+    return;
+  }
 
   let p = PRODUCTS.find(x=>x.id===id);
   if(!p){
-    const {data} = await supa.from('products').select('*').eq('id', id).single();
-    p = data;
+    try{
+      const {data} = await withTimeout(supa.from('products').select('*').eq('id', id).single(), 15000, 'انتهت مهلة الاتصال');
+      p = data;
+    }catch(e){
+      viewEl.innerHTML = errorState('تعذّر تحميل المنتج، تحقق من اتصال الإنترنت', ()=>renderProductDetail(id));
+      bindRetry(()=>renderProductDetail(id));
+      return;
+    }
   }
   if(!p){ viewEl.innerHTML = `<div class="wrap state-msg">المنتج غير موجود</div>`; return; }
 
@@ -857,7 +947,7 @@ document.getElementById('bkSubmit').onclick = async ()=>{
   const btn = document.getElementById('bkSubmit');
   btn.textContent='جارِ الإرسال...'; btn.disabled=true;
   try{
-    const {error} = await supa.from('orders').insert({
+    const {error} = await withTimeout(supa.from('orders').insert({
       order_number: orderNumber,
       product_id: currentBookingProduct.id,
       product_name: currentBookingProduct.name,
@@ -865,14 +955,14 @@ document.getElementById('bkSubmit').onclick = async ()=>{
       phone, quantity: qty, notes,
       status:'new',
       total: Number(currentBookingProduct.price||0) * qty
-    });
+    }), 15000, 'انتهت مهلة الاتصال');
     if(error) throw error;
     localStorage.setItem('as_last_phone', phone);
     document.getElementById('bookForm').classList.add('hidden');
     document.getElementById('bookConfirm').classList.remove('hidden');
     document.getElementById('orderNumOut').textContent = '#'+orderNumber;
   }catch(e){
-    toast('حدث خطأ، حاول مرة أخرى');
+    toast(e && e.message==='انتهت مهلة الاتصال' ? 'انتهت مهلة الاتصال، تحقق من الإنترنت وحاول مرة أخرى' : 'حدث خطأ، حاول مرة أخرى');
   }
   btn.textContent='تأكيد الحجز'; btn.disabled=false;
 };
@@ -893,7 +983,14 @@ async function renderMyOrders(){
     const ph = document.getElementById('lookupPhone').value.trim();
     if(!ph) return;
     document.getElementById('ordersList').innerHTML = `<div class="state-msg">جارِ البحث...</div>`;
-    const {data, error} = await supa.from('orders').select('*').eq('phone', ph).order('created_at', {ascending:false});
+    let data, error;
+    try{
+      ({data, error} = await withTimeout(supa.from('orders').select('*').eq('phone', ph).order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال'));
+    }catch(e){
+      document.getElementById('ordersList').innerHTML = errorState('تعذّر البحث، تحقق من اتصال الإنترنت', lookup);
+      bindRetry(lookup);
+      return;
+    }
     const orders = (!error && data) ? data : [];
     document.getElementById('ordersList').innerHTML = orders.length ? `
       <div class="table-wrap"><table>
@@ -911,8 +1008,15 @@ async function renderMyOrders(){
     ` : `<div class="state-msg">لا توجد طلبات بهذا الرقم</div>`;
     document.querySelectorAll('[data-cancel]').forEach(b=>{
       b.onclick = async ()=>{
-        await supa.from('orders').update({status:'cancelled'}).eq('id', b.dataset.cancel);
-        toast('تم إلغاء الطلب'); lookup();
+        if(b.disabled) return;
+        b.disabled = true;
+        try{
+          await withTimeout(supa.from('orders').update({status:'cancelled'}).eq('id', b.dataset.cancel), 15000, 'انتهت مهلة الاتصال');
+          toast('تم إلغاء الطلب'); lookup();
+        }catch(e){
+          toast('تعذّر إلغاء الطلب، تحقق من اتصال الإنترنت');
+          b.disabled = false;
+        }
       };
     });
   }
@@ -923,7 +1027,13 @@ async function renderMyOrders(){
 /* ---------- 11.5) Wishlist page ---------- */
 async function renderWishlist(){
   viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
-  if(!PRODUCTS.length) await loadProducts();
+  try{
+    if(!PRODUCTS.length) await loadProducts();
+  }catch(e){
+    viewEl.innerHTML = errorState('تعذّر تحميل المفضلة، تحقق من اتصال الإنترنت', renderWishlist);
+    bindRetry(renderWishlist);
+    return;
+  }
   const ids = getWishlist();
   const items = PRODUCTS.filter(p=> ids.includes(p.id));
   viewEl.innerHTML = `
@@ -988,9 +1098,18 @@ document.getElementById('adLoginBtn').onclick = async ()=>{
   const pass = document.getElementById('adPass').value;
   const errEl = document.getElementById('adLoginErr');
   errEl.textContent='';
-  const {error} = await supa.auth.signInWithPassword({email, password: pass});
-  if(error){ errEl.textContent = 'بيانات الدخول غير صحيحة'; return; }
-  toggleAdminUI(true);
+  if(!email || !pass){ errEl.textContent = 'أدخل البريد الإلكتروني وكلمة المرور'; return; }
+  const btn = document.getElementById('adLoginBtn');
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'جارِ الدخول...';
+  try{
+    const {error} = await withTimeout(supa.auth.signInWithPassword({email, password: pass}), 15000, 'انتهت مهلة الاتصال');
+    if(error){ errEl.textContent = 'بيانات الدخول غير صحيحة'; }
+    else{ toggleAdminUI(true); }
+  }catch(e){
+    errEl.textContent = 'تعذّر الاتصال بالسيرفر، تحقق من الإنترنت وحاول مرة أخرى';
+  }
+  btn.disabled = false; btn.textContent = 'دخول';
 };
 document.getElementById('adLogoutBtn').onclick = async ()=>{ await supa.auth.signOut(); toggleAdminUI(false); };
 
@@ -1021,9 +1140,11 @@ async function loadAdminTab(tab){
 }
 
 async function renderDashboard(){
-  await Promise.all([loadProducts(), loadCategories()]);
-  const {data: ordersData} = await supa.from('orders').select('*');
-  const orders = ordersData || [];
+  try{
+    await Promise.all([loadProducts(), loadCategories()]);
+    const {data: ordersData, error} = await withTimeout(supa.from('orders').select('*'), 15000, 'انتهت مهلة الاتصال');
+    if(error) throw error;
+    const orders = ordersData || [];
   const newOrders = orders.filter(o=>o.status==='new').length;
   const totalSales = orders.filter(o=>o.status==='sold').reduce((s,o)=> s + Number(o.total||0), 0);
   const lowStock = PRODUCTS.filter(p=> (p.quantity??0) <= 3 && p.status!=='out').slice(0,8);
@@ -1048,10 +1169,20 @@ async function renderDashboard(){
       ${mostViewed.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.views||0}</td></tr>`).join('') || '<tr><td colspan=2>لا توجد بيانات بعد</td></tr>'}
     </table></div>
   `;
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل لوحة البيانات', renderDashboard);
+    bindRetry(renderDashboard);
+  }
 }
 
 async function renderAdminProducts(){
-  await Promise.all([loadProducts(), loadCategories()]);
+  try{
+    await Promise.all([loadProducts(), loadCategories()]);
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل المنتجات', renderAdminProducts);
+    bindRetry(renderAdminProducts);
+    return;
+  }
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addProdBtn" style="margin-bottom:16px;">+ إضافة منتج</button>
     <div class="table-wrap"><table>
@@ -1074,8 +1205,11 @@ async function renderAdminProducts(){
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openProductModal(PRODUCTS.find(p=>p.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
     if(!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
-    await supa.from('products').delete().eq('id', b.dataset.del);
-    toast('تم حذف المنتج'); renderAdminProducts();
+    try{
+      const {error} = await withTimeout(supa.from('products').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      toast('تم حذف المنتج'); renderAdminProducts();
+    }catch(e){ handleAdminError(e); }
   });
 }
 
@@ -1151,23 +1285,33 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     archived: false,
   };
   if(!data.name || !data.category){ toast('أدخل اسم المنتج والقسم'); return; }
+  const btn = document.getElementById('prodSaveBtn');
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
   try{
     let error;
     if(id){
-      ({error} = await supa.from('products').update(data).eq('id', id));
+      ({error} = await withTimeout(supa.from('products').update(data).eq('id', id), 15000, 'انتهت مهلة الاتصال'));
     }else{
       data.views = 0;
-      ({error} = await supa.from('products').insert(data));
+      ({error} = await withTimeout(supa.from('products').insert(data), 15000, 'انتهت مهلة الاتصال'));
     }
     if(error) throw error;
     toast('تم حفظ المنتج');
     closeModal('productModal');
     renderAdminProducts();
-  }catch(e){ toast('حدث خطأ أثناء الحفظ'); }
+  }catch(e){ handleAdminError(e); }
+  btn.disabled = false; btn.textContent = 'حفظ المنتج';
 };
 
 async function renderAdminCategories(){
-  await loadCategories();
+  try{
+    await loadCategories();
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل الأقسام', renderAdminCategories);
+    bindRetry(renderAdminCategories);
+    return;
+  }
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addCatBtn" style="margin-bottom:16px;">+ إضافة قسم</button>
     <div class="table-wrap"><table>
@@ -1187,8 +1331,11 @@ async function renderAdminCategories(){
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openCatModal(CATEGORIES.find(c=>c.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
     if(!confirm('حذف هذا القسم؟')) return;
-    await supa.from('categories').delete().eq('id', b.dataset.del);
-    toast('تم حذف القسم'); renderAdminCategories();
+    try{
+      const {error} = await withTimeout(supa.from('categories').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      toast('تم حذف القسم'); renderAdminCategories();
+    }catch(e){ handleAdminError(e); }
   });
 }
 function openCatModal(c){
@@ -1202,20 +1349,31 @@ document.getElementById('catSaveBtn').onclick = async ()=>{
   const name = document.getElementById('catName').value.trim();
   const key = document.getElementById('catKey').value.trim();
   if(!name || !key){ toast('أدخل الاسم والمفتاح'); return; }
+  const btn = document.getElementById('catSaveBtn');
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
   try{
     let error;
     if(id){
-      ({error} = await supa.from('categories').update({name, key}).eq('id', id));
+      ({error} = await withTimeout(supa.from('categories').update({name, key}).eq('id', id), 15000, 'انتهت مهلة الاتصال'));
     }else{
-      ({error} = await supa.from('categories').insert({name, key, order_index: CATEGORIES.length+1}));
+      ({error} = await withTimeout(supa.from('categories').insert({name, key, order_index: CATEGORIES.length+1}), 15000, 'انتهت مهلة الاتصال'));
     }
     if(error) throw error;
     toast('تم الحفظ'); closeModal('catModal'); renderAdminCategories();
-  }catch(e){ toast('حدث خطأ'); }
+  }catch(e){ handleAdminError(e); }
+  btn.disabled = false; btn.textContent = 'حفظ القسم';
 };
 
 async function renderAdminOrders(){
-  const {data} = await supa.from('orders').select('*').order('created_at', {ascending:false});
+  let data;
+  try{
+    ({data} = await withTimeout(supa.from('orders').select('*').order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال'));
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل الطلبات', renderAdminOrders);
+    bindRetry(renderAdminOrders);
+    return;
+  }
   const orders = data || [];
   document.getElementById('adminContent').innerHTML = `
     <div class="table-wrap"><table>
@@ -1238,8 +1396,14 @@ async function renderAdminOrders(){
   `;
   document.querySelectorAll('[data-order]').forEach(sel=>{
     sel.onchange = async ()=>{
-      await supa.from('orders').update({status: sel.value}).eq('id', sel.dataset.order);
-      toast('تم تحديث حالة الطلب');
+      if(sel.disabled) return;
+      sel.disabled = true;
+      try{
+        const {error} = await withTimeout(supa.from('orders').update({status: sel.value}).eq('id', sel.dataset.order), 15000, 'انتهت مهلة الاتصال');
+        if(error) throw error;
+        toast('تم تحديث حالة الطلب');
+      }catch(e){ handleAdminError(e); }
+      sel.disabled = false;
     };
   });
 }
@@ -1265,17 +1429,28 @@ async function renderAdminSettings(){
       facebook: document.getElementById('setFacebook').value.trim(),
       instagram: document.getElementById('setInstagram').value.trim(),
     };
+    const btn = document.getElementById('setSaveBtn');
+    if(btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
     try{
-      const {error} = await supa.from('settings').upsert(data);
+      const {error} = await withTimeout(supa.from('settings').upsert(data), 15000, 'انتهت مهلة الاتصال');
       if(error) throw error;
       SETTINGS = {...SETTINGS, ...data};
       toast('تم حفظ الإعدادات');
-    }catch(e){ toast('حدث خطأ أثناء الحفظ'); }
+    }catch(e){ handleAdminError(e); }
+    btn.disabled = false; btn.textContent = 'حفظ الإعدادات';
   };
 }
 
 async function renderAdminCustomers(){
-  const {data} = await supa.from('orders').select('*');
+  let data;
+  try{
+    ({data} = await withTimeout(supa.from('orders').select('*'), 15000, 'انتهت مهلة الاتصال'));
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل العملاء', renderAdminCustomers);
+    bindRetry(renderAdminCustomers);
+    return;
+  }
   const orders = data || [];
   const map = {};
   orders.forEach(o=>{
@@ -1302,7 +1477,14 @@ async function renderAdminCustomers(){
 }
 
 async function renderAdminBanners(){
-  const {data} = await supa.from('banners').select('*').order('created_at', {ascending:false});
+  let data;
+  try{
+    ({data} = await withTimeout(supa.from('banners').select('*').order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال'));
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل البانرات', renderAdminBanners);
+    bindRetry(renderAdminBanners);
+    return;
+  }
   const banners = data || [];
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addBanBtn" style="margin-bottom:16px;">+ إضافة بانر</button>
@@ -1323,8 +1505,11 @@ async function renderAdminBanners(){
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openBannerModal(banners.find(x=>x.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
     if(!confirm('حذف هذا البانر؟')) return;
-    await supa.from('banners').delete().eq('id', b.dataset.del);
-    toast('تم الحذف'); renderAdminBanners();
+    try{
+      const {error} = await withTimeout(supa.from('banners').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      toast('تم الحذف'); renderAdminBanners();
+    }catch(e){ handleAdminError(e); }
   });
 }
 function openBannerModal(b){
@@ -1345,13 +1530,17 @@ document.getElementById('banSaveBtn').onclick = async ()=>{
     link: document.getElementById('banLink').value.trim(),
     active: document.getElementById('banActive').checked,
   };
+  const btn = document.getElementById('banSaveBtn');
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
   try{
     let error;
-    if(id){ ({error} = await supa.from('banners').update(data).eq('id', id)); }
-    else{ ({error} = await supa.from('banners').insert(data)); }
+    if(id){ ({error} = await withTimeout(supa.from('banners').update(data).eq('id', id), 15000, 'انتهت مهلة الاتصال')); }
+    else{ ({error} = await withTimeout(supa.from('banners').insert(data), 15000, 'انتهت مهلة الاتصال')); }
     if(error) throw error;
     toast('تم حفظ البانر'); closeModal('bannerModal'); renderAdminBanners();
-  }catch(e){ toast('حدث خطأ'); }
+  }catch(e){ handleAdminError(e); }
+  btn.disabled = false; btn.textContent = 'حفظ البانر';
 };
 
 /* ---------- 12) Boot ---------- */

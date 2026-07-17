@@ -138,6 +138,21 @@ header.site{
 @media (max-width:720px){.grid{grid-template-columns:repeat(2,1fr);}}
 @media (max-width:420px){.grid{grid-template-columns:1fr 1fr; gap:12px;}}
 
+/* ===================== Horizontal scroll row (home sections) ===================== */
+.scroll-row{
+  display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x proximity;
+  padding-bottom:6px; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.scroll-row::-webkit-scrollbar{display:none;}
+.scroll-row .card{flex:0 0 150px; scroll-snap-align:start;}
+@media (min-width:640px){.scroll-row .card{flex-basis:190px;}}
+.more-card{
+  flex:0 0 96px; scroll-snap-align:start; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; border:1.5px dashed var(--line); border-radius:var(--radius); color:var(--gold); font-size:12px; font-weight:700;
+  text-align:center; padding:10px;
+}
+.more-arrow{width:38px; height:38px; border-radius:50%; background:var(--ivory-2); display:flex; align-items:center; justify-content:center; font-size:17px;}
+
 /* Product card */
 .card{
   background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
@@ -836,7 +851,13 @@ function sectionRow(title, items, link){
         <h2>${esc(title)}</h2>
         <a href="#/${link}">عرض الكل ⟵</a>
       </div>
-      <div class="grid">${items.map(productCard).join('')}</div>
+      <div class="scroll-row">
+        ${items.map(productCard).join('')}
+        <a href="#/${link}" class="more-card">
+          <span class="more-arrow">⟵</span>
+          <span>عرض المزيد</span>
+        </a>
+      </div>
     </div>
   </section>`;
 }
@@ -1107,16 +1128,17 @@ document.getElementById('bkApplyCoupon').onclick = async ()=>{
   btn.disabled = true; btn.textContent='جارِ التحقق...';
   try{
     const {data, error} = await withTimeout(
-      supa.from('coupons').select('*').ilike('code', code).eq('active', true).maybeSingle(),
+      supa.rpc('validate_coupon', {p_code: code}),
       15000, 'انتهت مهلة الاتصال'
     );
     if(error) throw error;
-    if(!data){
+    const found = (data && data[0]) ? data[0] : null;
+    if(!found){
       appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='الكود غير صحيح أو غير نشط';
-    }else if(data.expires_at && new Date(data.expires_at) < new Date()){
+    }else if(found.expires_at && new Date(found.expires_at) < new Date()){
       appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='انتهت صلاحية هذا الكود';
     }else{
-      appliedCoupon = data; msgEl.style.color='#1E9E4A'; msgEl.textContent='تم تطبيق الخصم ✔';
+      appliedCoupon = found; msgEl.style.color='#1E9E4A'; msgEl.textContent='تم تطبيق الخصم ✔';
     }
   }catch(e){
     appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='تعذّر التحقق من الكود، حاول مرة أخرى';
@@ -1175,7 +1197,7 @@ async function renderMyOrders(){
     document.getElementById('ordersList').innerHTML = `<div class="state-msg">جارِ البحث...</div>`;
     let data, error;
     try{
-      ({data, error} = await withTimeout(supa.from('orders').select('*').eq('phone', ph).order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال'));
+      ({data, error} = await withTimeout(supa.rpc('get_orders_by_phone', {p_phone: ph}), 15000, 'انتهت مهلة الاتصال'));
     }catch(e){
       document.getElementById('ordersList').innerHTML = errorState('تعذّر البحث، تحقق من اتصال الإنترنت', lookup);
       bindRetry(lookup);

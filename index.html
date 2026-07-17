@@ -40,6 +40,8 @@ button{font-family:inherit; cursor:pointer; border:none; background:none;}
 a{color:inherit; text-decoration:none;}
 input,select,textarea{font-family:inherit;}
 .hidden{display:none !important;}
+.fade-in{animation:viewFade .28s ease;}
+@keyframes viewFade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
 ::selection{background:var(--gold-soft);}
 
 /* ===================== Layout shells ===================== */
@@ -61,20 +63,32 @@ header.site{
 .nav-links a{padding:6px 2px; border-bottom:2px solid transparent; transition:border-color .2s;}
 .nav-links a:hover, .nav-links a.active{border-color:var(--gold);}
 .nav-actions{display:flex; align-items:center; gap:10px;}
-.icon-btn{width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--ivory-2); font-size:18px; transition:transform .15s, background .2s;}
-.icon-btn:hover{background:var(--gold-soft); transform:translateY(-2px);}
-.burger{display:none; font-size:22px;}
 @media (max-width:860px){
   .nav-links{display:none;}
-  .burger{display:block;}
 }
 
-/* Mobile menu */
-.mobile-menu{position:fixed; inset:0; background:rgba(36,28,40,.6); z-index:90; display:none;}
-.mobile-menu.open{display:block;}
-.mobile-panel{position:absolute; top:0; inset-inline-end:0; width:78%; max-width:320px; height:100%; background:var(--ivory); padding:24px 20px; display:flex; flex-direction:column; gap:18px; box-shadow:var(--shadow);}
-.mobile-panel a{font-size:17px; font-weight:600; padding:10px 0; border-bottom:1px solid var(--line);}
-.mobile-close{align-self:flex-start; font-size:24px;}
+/* ===================== Bottom Nav (mobile) ===================== */
+.bottom-nav{display:none;}
+@media (max-width:860px){
+  .bottom-nav{
+    display:block; position:fixed; bottom:0; inset-inline:0; z-index:80;
+    background:rgba(251,246,239,.94); backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  main#view{padding-bottom:78px;}
+}
+.bottom-nav-track{position:relative; display:grid; grid-template-columns:repeat(4,1fr); max-width:420px; margin:0 auto;}
+.bottom-nav-pill{
+  position:absolute; top:0; bottom:0; inset-inline-start:0; width:25%; border-radius:16px; background:var(--ink);
+  transition:transform .32s cubic-bezier(.2,.8,.2,1); z-index:0;
+}
+.bn-item{
+  position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:8px 4px; font-size:10.5px; font-weight:700; color:var(--ink-soft); transition:color .25s;
+}
+.bn-item.active{color:#fff;}
+.bn-icon{font-size:19px; line-height:1;}
 
 /* ===================== Hero — shop window signature ===================== */
 .hero{padding:52px 0 24px;}
@@ -160,6 +174,8 @@ header.site{
 .contact-list{list-style:none; display:flex; flex-direction:column; gap:12px; margin-top:16px;}
 .contact-list li{display:flex; align-items:center; gap:10px; font-weight:600;}
 .social-row{display:flex; gap:10px; margin-top:18px;}
+.icon-btn{width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--ivory-2); font-size:18px; transition:transform .15s, background .2s;}
+.icon-btn:hover{background:var(--gold-soft); transform:translateY(-2px);}
 
 footer{background:var(--ink); color:#fff; padding:32px 0 20px; text-align:center; font-size:13.5px;}
 footer .brand{justify-content:center; color:#fff; margin-bottom:10px;}
@@ -273,26 +289,20 @@ table th{background:var(--ivory-2); font-weight:700;}
       <a href="#/my-orders" data-route="my-orders">طلباتي</a>
       <a href="#/wishlist" data-route="wishlist">❤️ المفضلة</a>
     </nav>
-    <div class="nav-actions">
-      <button class="burger" id="burgerBtn">☰</button>
-    </div>
   </div>
 </header>
 
-<div class="mobile-menu" id="mobileMenu">
-  <div class="mobile-panel">
-    <button class="mobile-close" id="mobileClose">✕</button>
-    <a href="#/">الرئيسية</a>
-    <a href="#/products">كل المنتجات</a>
-    <a href="#/products?cat=toys">ألعاب أطفال</a>
-    <a href="#/products?cat=women">إكسسوارات حريمي</a>
-    <a href="#/products?cat=men">إكسسوارات رجالي</a>
-    <a href="#/my-orders">طلباتي</a>
-    <a href="#/wishlist">❤️ المفضلة</a>
-  </div>
-</div>
-
 <main id="view"></main>
+
+<nav class="bottom-nav" id="bottomNav">
+  <div class="bottom-nav-track">
+    <div class="bottom-nav-pill" id="bottomNavPill"></div>
+    <a href="#/" class="bn-item" data-bn="home"><span class="bn-icon">🏠</span><span class="bn-label">الرئيسية</span></a>
+    <a href="#/products" class="bn-item" data-bn="products"><span class="bn-icon">🔍</span><span class="bn-label">المنتجات</span></a>
+    <a href="#/wishlist" class="bn-item" data-bn="wishlist"><span class="bn-icon">🤍</span><span class="bn-label">المفضلة</span></a>
+    <a href="#/my-orders" class="bn-item" data-bn="my-orders"><span class="bn-icon">📦</span><span class="bn-label">طلباتي</span></a>
+  </div>
+</nav>
 
 <footer>
   <div class="wrap">
@@ -554,13 +564,6 @@ function toggleWish(id){
   return list.includes(id);
 }
 
-/* ---------- 3) Mobile menu ---------- */
-document.getElementById('burgerBtn').onclick = ()=>document.getElementById('mobileMenu').classList.add('open');
-document.getElementById('mobileClose').onclick = ()=>document.getElementById('mobileMenu').classList.remove('open');
-document.getElementById('mobileMenu').addEventListener('click', e=>{
-  if(e.target.id==='mobileMenu' || e.target.tagName==='A') document.getElementById('mobileMenu').classList.remove('open');
-});
-
 /* ---------- 5) Data cache ---------- */
 let CATEGORIES = [];
 let PRODUCTS = [];
@@ -613,6 +616,12 @@ async function loadActiveBanner(){
 
 /* ---------- 6) Router ---------- */
 const viewEl = document.getElementById('view');
+const viewObserver = new MutationObserver(()=>{
+  viewEl.classList.remove('fade-in');
+  void viewEl.offsetWidth;
+  viewEl.classList.add('fade-in');
+});
+viewObserver.observe(viewEl, {childList:true});
 function parseHash(){
   const hash = location.hash.replace('#','') || '/';
   const [path, qs] = hash.split('?');
@@ -620,9 +629,27 @@ function parseHash(){
   return {path: path || '/', params};
 }
 window.addEventListener('hashchange', route);
+function updateBottomNav(path){
+  let key = 'home';
+  if(path==='/products' || path.startsWith('/product/')) key = 'products';
+  else if(path==='/wishlist') key = 'wishlist';
+  else if(path==='/my-orders') key = 'my-orders';
+  else if(path==='/') key = 'home';
+  else key = null;
+
+  const items = Array.from(document.querySelectorAll('.bn-item'));
+  const pill = document.getElementById('bottomNavPill');
+  const bottomNav = document.getElementById('bottomNav');
+  if(!key){ bottomNav.classList.add('hidden'); return; }
+  bottomNav.classList.remove('hidden');
+  items.forEach(el=> el.classList.toggle('active', el.dataset.bn===key));
+  const activeIdx = items.findIndex(el=> el.dataset.bn===key);
+  if(activeIdx>=0 && pill) pill.style.transform = `translateX(${activeIdx * -100}%)`;
+}
 async function route(){
   const {path, params} = parseHash();
   window.scrollTo(0,0);
+  updateBottomNav(path);
   if(path==='/') return renderHome();
   if(path==='/products') return renderProducts(params);
   if(path.startsWith('/product/')) return renderProductDetail(path.split('/product/')[1]);

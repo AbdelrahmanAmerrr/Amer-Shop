@@ -240,6 +240,16 @@ table th{background:var(--ivory-2); font-weight:700;}
 .img-upload-row img{width:64px; height:64px; object-fit:cover; border-radius:8px;}
 .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:12px 22px; border-radius:30px; font-size:14px; z-index:300; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;}
 .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+
+/* ===================== Promo banner ===================== */
+.promo-banner{position:relative; border-radius:var(--radius); overflow:hidden; margin:16px 0; min-height:110px; display:flex; align-items:center; padding:20px 24px; color:#fff; background:linear-gradient(120deg, var(--ink), #3a2d42);}
+.promo-banner img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.35;}
+.promo-banner .content{position:relative; z-index:1;}
+.promo-banner h3{font-family:var(--font-display); font-size:20px; margin-bottom:4px;}
+.promo-banner p{font-size:13.5px; opacity:.9;}
+
+/* ===================== Notification badge ===================== */
+.tab-badge{display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; border-radius:20px; background:#E4572E; color:#fff; font-size:11px; font-weight:800; margin-inline-start:6px;}
 </style>
 </head>
 <body>
@@ -341,7 +351,9 @@ table th{background:var(--ivory-2); font-weight:700;}
       <button data-tab="dashboard" class="tab-btn active">📊 لوحة البيانات</button>
       <button data-tab="products" class="tab-btn">🧸 المنتجات</button>
       <button data-tab="categories" class="tab-btn">🗂️ الأقسام</button>
-      <button data-tab="orders" class="tab-btn">📦 الطلبات</button>
+      <button data-tab="orders" class="tab-btn">📦 الطلبات <span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
+      <button data-tab="customers" class="tab-btn">👥 العملاء</button>
+      <button data-tab="banners" class="tab-btn">🏷️ العروض والبانرات</button>
       <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
     </aside>
@@ -400,6 +412,21 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field"><label>اسم القسم</label><input type="text" id="catName"></div>
     <div class="field"><label>المفتاح (بالإنجليزية، بدون مسافات)</label><input type="text" id="catKey" placeholder="toys"></div>
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="catSaveBtn">حفظ القسم</button>
+  </div>
+</div>
+
+<!-- Admin: Banner editor modal -->
+<div class="modal-overlay" id="bannerModal">
+  <div class="modal-box" style="max-width:420px;">
+    <button class="modal-close" data-close="bannerModal">✕</button>
+    <h3>بانر إعلاني</h3>
+    <input type="hidden" id="banId">
+    <div class="field"><label>العنوان</label><input type="text" id="banTitle"></div>
+    <div class="field"><label>وصف قصير</label><input type="text" id="banSubtitle"></div>
+    <div class="field"><label>رابط صورة الخلفية (اختياري)</label><input type="text" id="banImage" placeholder="https://..."></div>
+    <div class="field"><label>رابط عند الضغط (اختياري)</label><input type="text" id="banLink" placeholder="#/products?cat=toys"></div>
+    <div class="field"><label><input type="checkbox" id="banActive" checked> نشط (ظاهر في الموقع)</label></div>
+    <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="banSaveBtn">حفظ البانر</button>
   </div>
 </div>
 
@@ -512,6 +539,11 @@ async function loadSettings(){
   const {data} = await supa.from('settings').select('*').eq('id','main').single();
   if(data) SETTINGS = {...SETTINGS, ...data};
 }
+let ACTIVE_BANNER = null;
+async function loadActiveBanner(){
+  const {data} = await supa.from('banners').select('*').eq('active', true).order('created_at', {ascending:false}).limit(1);
+  ACTIVE_BANNER = (data && data[0]) ? data[0] : null;
+}
 
 /* ---------- 6) Router ---------- */
 const viewEl = document.getElementById('view');
@@ -536,7 +568,7 @@ async function route(){
 /* ---------- 7) Home view ---------- */
 async function renderHome(){
   viewEl.innerHTML = `<div class="state-msg"><div class="big skeleton" style="height:200px;border-radius:20px;"></div></div>`;
-  await Promise.all([loadCategories(), loadProducts(), loadSettings()]);
+  await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner()]);
 
   const windows = CATEGORIES.slice(0,3).map(c=>{
     const sample = PRODUCTS.find(p=>p.category===c.key && p.images && p.images[0]);
@@ -561,6 +593,14 @@ async function renderHome(){
           <p>ألعاب أطفال، إكسسوارات حريمي، وإكسسوارات رجالي — اختار براحتك واحجز أونلاين في ثواني.</p>
         </div>
         <div class="windows">${windows}</div>
+        ${ACTIVE_BANNER ? `
+        <a class="promo-banner" href="${esc(ACTIVE_BANNER.link || '#/products')}">
+          ${ACTIVE_BANNER.image_url ? `<img src="${esc(ACTIVE_BANNER.image_url)}">` : ''}
+          <div class="content">
+            <h3>${esc(ACTIVE_BANNER.title||'')}</h3>
+            <p>${esc(ACTIVE_BANNER.subtitle||'')}</p>
+          </div>
+        </a>` : ''}
       </div>
     </section>
 
@@ -795,7 +835,8 @@ document.getElementById('bkSubmit').onclick = async ()=>{
       product_name: currentBookingProduct.name,
       customer_name: name,
       phone, quantity: qty, notes,
-      status:'new'
+      status:'new',
+      total: Number(currentBookingProduct.price||0) * qty
     });
     if(error) throw error;
     localStorage.setItem('as_last_phone', phone);
@@ -862,6 +903,21 @@ function showAdmin(){
     toggleAdminUI(!!session);
   });
 }
+let newOrdersCount = 0;
+let realtimeSubscribed = false;
+function subscribeToNewOrders(){
+  if(realtimeSubscribed) return;
+  realtimeSubscribed = true;
+  supa.channel('orders-changes')
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'orders'}, payload=>{
+      newOrdersCount++;
+      const badge = document.getElementById('newOrdersBadge');
+      badge.textContent = newOrdersCount;
+      badge.classList.remove('hidden');
+      toast('📦 طلب جديد وصل: ' + (payload.new.product_name||''));
+    })
+    .subscribe();
+}
 async function checkAdminSession(){
   const {data} = await supa.auth.getSession();
   toggleAdminUI(!!data.session);
@@ -871,6 +927,7 @@ function toggleAdminUI(loggedIn){
     document.getElementById('adminLoginScreen').classList.add('hidden');
     document.getElementById('adminPanel').classList.remove('hidden');
     loadAdminTab('dashboard');
+    subscribeToNewOrders();
   }else{
     document.getElementById('adminLoginScreen').classList.remove('hidden');
     document.getElementById('adminPanel').classList.add('hidden');
@@ -902,15 +959,21 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   };
 });
 
-const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', settings:'الإعدادات'};
+const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', customers:'إدارة العملاء', banners:'العروض والبانرات', settings:'الإعدادات'};
 async function loadAdminTab(tab){
   document.getElementById('adminTabTitle').textContent = TAB_TITLES[tab];
   const content = document.getElementById('adminContent');
   content.innerHTML = `<div class="state-msg">جارِ التحميل...</div>`;
+  if(tab==='orders'){
+    newOrdersCount = 0;
+    document.getElementById('newOrdersBadge').classList.add('hidden');
+  }
   if(tab==='dashboard') return renderDashboard();
   if(tab==='products') return renderAdminProducts();
   if(tab==='categories') return renderAdminCategories();
   if(tab==='orders') return renderAdminOrders();
+  if(tab==='customers') return renderAdminCustomers();
+  if(tab==='banners') return renderAdminBanners();
   if(tab==='settings') return renderAdminSettings();
 }
 
@@ -919,7 +982,8 @@ async function renderDashboard(){
   const {data: ordersData} = await supa.from('orders').select('*');
   const orders = ordersData || [];
   const newOrders = orders.filter(o=>o.status==='new').length;
-  const lowStock = PRODUCTS.filter(p=> (p.quantity??0) <= 3 && p.status!=='out').slice(0,6);
+  const totalSales = orders.filter(o=>o.status==='sold').reduce((s,o)=> s + Number(o.total||0), 0);
+  const lowStock = PRODUCTS.filter(p=> (p.quantity??0) <= 3 && p.status!=='out').slice(0,8);
   const mostViewed = [...PRODUCTS].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);
 
   document.getElementById('adminContent').innerHTML = `
@@ -927,8 +991,14 @@ async function renderDashboard(){
       <div class="stat-card"><div class="num">${PRODUCTS.length}</div><div class="lbl">عدد المنتجات</div></div>
       <div class="stat-card"><div class="num">${newOrders}</div><div class="lbl">طلبات جديدة</div></div>
       <div class="stat-card"><div class="num">${orders.length}</div><div class="lbl">إجمالي الطلبات</div></div>
-      <div class="stat-card"><div class="num">${lowStock.length}</div><div class="lbl">منتجات منخفضة الكمية</div></div>
+      <div class="stat-card"><div class="num">${fmtPrice(totalSales)}</div><div class="lbl">إجمالي المبيعات (المكتملة)</div></div>
     </div>
+    ${lowStock.length ? `
+    <div class="section-head"><h2 style="font-size:18px">⚠️ منتجات منخفضة الكمية</h2></div>
+    <div class="table-wrap" style="margin-bottom:24px;"><table>
+      <tr><th>المنتج</th><th>الكمية المتبقية</th></tr>
+      ${lowStock.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.quantity??0}</td></tr>`).join('')}
+    </table></div>` : ''}
     <div class="section-head"><h2 style="font-size:18px">الأكثر مشاهدة</h2></div>
     <div class="table-wrap"><table>
       <tr><th>المنتج</th><th>المشاهدات</th></tr>
@@ -1160,6 +1230,86 @@ async function renderAdminSettings(){
     }catch(e){ toast('حدث خطأ أثناء الحفظ'); }
   };
 }
+
+async function renderAdminCustomers(){
+  const {data} = await supa.from('orders').select('*');
+  const orders = data || [];
+  const map = {};
+  orders.forEach(o=>{
+    const key = o.phone || 'غير معروف';
+    if(!map[key]) map[key] = {name:o.customer_name, phone:o.phone, count:0, total:0, last:o.created_at};
+    map[key].count++;
+    if(o.status==='sold') map[key].total += Number(o.total||0);
+    if(new Date(o.created_at) > new Date(map[key].last)) map[key].last = o.created_at;
+  });
+  const customers = Object.values(map).sort((a,b)=> new Date(b.last)-new Date(a.last));
+  document.getElementById('adminContent').innerHTML = `
+    <div class="table-wrap"><table>
+      <tr><th>الاسم</th><th>الهاتف</th><th>عدد الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr>
+      ${customers.map(c=>`
+        <tr>
+          <td>${esc(c.name)}</td>
+          <td>${esc(c.phone)}</td>
+          <td>${c.count}</td>
+          <td>${fmtPrice(c.total)}</td>
+          <td>${fmtDate(c.last)}</td>
+        </tr>`).join('') || '<tr><td colspan=5>لا يوجد عملاء بعد</td></tr>'}
+    </table></div>
+  `;
+}
+
+async function renderAdminBanners(){
+  const {data} = await supa.from('banners').select('*').order('created_at', {ascending:false});
+  const banners = data || [];
+  document.getElementById('adminContent').innerHTML = `
+    <button class="btn-pill btn-gold" id="addBanBtn" style="margin-bottom:16px;">+ إضافة بانر</button>
+    <div class="table-wrap"><table>
+      <tr><th>العنوان</th><th>الحالة</th><th></th></tr>
+      ${banners.map(b=>`
+        <tr>
+          <td>${esc(b.title||'—')}</td>
+          <td>${b.active ? 'نشط' : 'غير نشط'}</td>
+          <td class="row-actions">
+            <button class="act-edit" data-edit="${b.id}">تعديل</button>
+            <button class="act-del" data-del="${b.id}">حذف</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan=3>لا توجد بانرات بعد</td></tr>'}
+    </table></div>
+  `;
+  document.getElementById('addBanBtn').onclick = ()=> openBannerModal(null);
+  document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openBannerModal(banners.find(x=>x.id===b.dataset.edit)));
+  document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
+    if(!confirm('حذف هذا البانر؟')) return;
+    await supa.from('banners').delete().eq('id', b.dataset.del);
+    toast('تم الحذف'); renderAdminBanners();
+  });
+}
+function openBannerModal(b){
+  document.getElementById('banId').value = b ? b.id : '';
+  document.getElementById('banTitle').value = b ? (b.title||'') : '';
+  document.getElementById('banSubtitle').value = b ? (b.subtitle||'') : '';
+  document.getElementById('banImage').value = b ? (b.image_url||'') : '';
+  document.getElementById('banLink').value = b ? (b.link||'') : '';
+  document.getElementById('banActive').checked = b ? !!b.active : true;
+  openModal('bannerModal');
+}
+document.getElementById('banSaveBtn').onclick = async ()=>{
+  const id = document.getElementById('banId').value;
+  const data = {
+    title: document.getElementById('banTitle').value.trim(),
+    subtitle: document.getElementById('banSubtitle').value.trim(),
+    image_url: document.getElementById('banImage').value.trim(),
+    link: document.getElementById('banLink').value.trim(),
+    active: document.getElementById('banActive').checked,
+  };
+  try{
+    let error;
+    if(id){ ({error} = await supa.from('banners').update(data).eq('id', id)); }
+    else{ ({error} = await supa.from('banners').insert(data)); }
+    if(error) throw error;
+    toast('تم حفظ البانر'); closeModal('bannerModal'); renderAdminBanners();
+  }catch(e){ toast('حدث خطأ'); }
+};
 
 /* ---------- 12) Boot ---------- */
 route();

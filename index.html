@@ -111,7 +111,17 @@ header.site{
 .bn-label{transition:opacity .2s;}
 
 /* ===================== Hero — shop window signature ===================== */
-.hero{padding:52px 0 24px;}
+.hero{
+  padding:52px 0 24px; position:relative; overflow:hidden;
+  background-image: radial-gradient(circle, rgba(184,137,47,.14) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  background-position: -6px -6px;
+}
+.hero::before{
+  content:''; position:absolute; inset:0; z-index:0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(251,246,239,.75), var(--ivory) 75%);
+}
+.hero > .wrap{position:relative; z-index:1;}
 .store-intro{text-align:center; margin-bottom:32px; max-width:560px; margin-inline:auto;}
 .store-intro h1{font-family:var(--font-display); font-size:clamp(28px,5vw,42px); margin-bottom:10px;}
 .store-intro p{color:var(--ink-soft); font-size:15px; line-height:1.8;}
@@ -133,6 +143,21 @@ header.site{
 .rate-star{font-size:26px; color:#d8cdb8; cursor:pointer; transition:transform .1s, color .15s;}
 .rate-star.active{color:var(--gold);}
 .rate-star:active{transform:scale(1.2);}
+
+/* ===================== No-image placeholder ===================== */
+.no-image{width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:var(--ivory-2); color:#c9bda3;}
+.no-image svg{width:34%; height:34%;}
+
+/* ===================== Category window decorative icon ===================== */
+.window-icon{position:absolute; top:16px; inset-inline-end:16px; width:46px; height:46px; opacity:.85; color:rgba(255,255,255,.9); z-index:1;}
+.window-icon svg{width:100%; height:100%;}
+
+/* ===================== Skeleton cards ===================== */
+.skeleton-grid{display:flex; gap:14px; overflow:hidden;}
+.skeleton-card{flex:0 0 150px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); background:#fff;}
+.skeleton-card .sk-thumb{aspect-ratio:1/1;}
+.skeleton-card .sk-line{height:11px; margin:10px 10px 0;}
+.skeleton-card .sk-line.short{width:60%;}
 
 .windows{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
 @media (max-width:820px){.windows{grid-template-columns:1fr;}}
@@ -396,6 +421,7 @@ table th{background:var(--ivory-2); font-weight:700;}
   <div class="wrap">
     <div class="brand">Amer Shop</div>
     <p>ألعاب أطفال · إكسسوارات حريمي · إكسسوارات رجالي</p>
+    <div class="social-row" id="footerSocial" style="justify-content:center; margin-top:14px;"></div>
     <p style="margin-top:16px; opacity:.6;">© <span id="year"></span> Amer Shop. جميع الحقوق محفوظة.</p>
   </div>
 </footer>
@@ -603,6 +629,24 @@ function bindRetry(fn){
   const btn = document.getElementById('retryBtn');
   if(btn) btn.onclick = fn;
 }
+/* شاشة تحميل بديلة (Skeleton Cards) بدل نص "جارِ التحميل" */
+function skeletonCards(count=6){
+  let cards = '';
+  for(let i=0;i<count;i++){
+    cards += `<div class="skeleton-card">
+      <div class="skeleton sk-thumb"></div>
+      <div class="skeleton sk-line"></div>
+      <div class="skeleton sk-line short" style="margin-bottom:10px;"></div>
+    </div>`;
+  }
+  return `<div class="wrap section"><div class="skeleton-grid">${cards}</div></div>`;
+}
+function skeletonHome(){
+  return `<div class="wrap" style="padding-top:40px;">
+    <div class="skeleton" style="height:120px; border-radius:16px; margin-bottom:18px;"></div>
+    <div class="skeleton" style="height:220px; border-radius:20px;"></div>
+  </div>${skeletonCards(4)}`;
+}
 
 /* ---------- اكتشاف انتهاء صلاحية جلسة الأدمن وإعادة التوجيه لتسجيل الدخول ---------- */
 function isSessionError(e){
@@ -643,6 +687,14 @@ function genOrderNumber(){ return Math.floor(100000 + Math.random()*899999); }
 const ICON_WHATSAPP = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.7-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.34.44-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.9-2.18-.24-.58-.48-.5-.66-.5-.17 0-.37-.02-.56-.02-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.7-.7 1.94-1.37.24-.67.24-1.25.17-1.37-.07-.12-.26-.2-.56-.35z"/><path d="M12 2.5C6.75 2.5 2.5 6.75 2.5 12c0 1.77.48 3.42 1.32 4.84L2.5 21.5l4.8-1.26A9.44 9.44 0 0 0 12 21.5c5.25 0 9.5-4.25 9.5-9.5S17.25 2.5 12 2.5Zm0 17.2c-1.55 0-3-.42-4.24-1.14l-.3-.18-2.85.75.76-2.78-.2-.29A7.68 7.68 0 0 1 4.3 12c0-4.25 3.46-7.7 7.7-7.7 4.25 0 7.7 3.45 7.7 7.7 0 4.25-3.45 7.7-7.7 7.7Z"/></svg>`;
 const ICON_INSTAGRAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>`;
 const ICON_FACEBOOK = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 21v-7.8h2.6l.4-3h-3v-1.9c0-.87.24-1.46 1.5-1.46h1.6V4.1c-.28-.04-1.22-.12-2.32-.12-2.3 0-3.87 1.4-3.87 3.98v2.22H8.8v3h2.6V21h3.1Z"/></svg>`;
+const CAT_ICONS = {
+  toys: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="16" height="16" rx="3"/><circle cx="44" cy="20" r="8"/><path d="M14 44h16v10a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4Z"/><path d="M40 38h10v10a5 5 0 0 1-5 5 5 5 0 0 1-5-5Z"/></svg>`,
+  women: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="16" r="8"/><path d="M20 30h24l4 26H16Z"/><path d="M26 30v8M38 30v8"/></svg>`,
+  men: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h20l6 10-8 6-6-8v34H30V20l-6 8-8-6Z"/><path d="M28 12s1.5 6 4 6 4-6 4-6"/></svg>`
+};
+function noImagePlaceholder(){
+  return `<div class="no-image"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="8" width="30" height="24" rx="3"/><circle cx="14" cy="16" r="2.6"/><path d="M8 27l8-8 6 6 5-5 9 9"/></svg></div>`;
+}
 const CAT_LABELS = {toys:'ألعاب أطفال', women:'إكسسوارات حريمي', men:'إكسسوارات رجالي'};
 const CAT_CLASS = {toys:'toys', women:'women', men:'men'};
 const STATUS_LABELS = {new:'جديد', contacting:'جاري التواصل', reserved:'تم الحجز', sold:'تم البيع', cancelled:'ملغي'};
@@ -711,6 +763,16 @@ async function loadSettings(){
     const {data} = await withTimeout(supa.from('settings').select('*').eq('id','main').single(), 15000, 'انتهت مهلة الاتصال');
     if(data) SETTINGS = {...SETTINGS, ...data};
   }catch(e){ /* الإعدادات ثانوية، متعملش فشل كامل للصفحة بسببها */ }
+  renderFooterSocial();
+}
+function renderFooterSocial(){
+  const el = document.getElementById('footerSocial');
+  if(!el) return;
+  el.innerHTML = `
+    ${SETTINGS.whatsapp ? `<a class="icon-btn icon-whatsapp" href="https://wa.me/${esc(SETTINGS.whatsapp.replace(/[^0-9]/g,''))}" target="_blank" aria-label="واتساب">${ICON_WHATSAPP}</a>` : ''}
+    ${SETTINGS.instagram ? `<a class="icon-btn icon-instagram" href="${esc(SETTINGS.instagram)}" target="_blank" aria-label="انستجرام">${ICON_INSTAGRAM}</a>` : ''}
+    ${SETTINGS.facebook ? `<a class="icon-btn icon-facebook" href="${esc(SETTINGS.facebook)}" target="_blank" aria-label="فيسبوك">${ICON_FACEBOOK}</a>` : ''}
+  `;
 }
 let RATINGS_MAP = {};
 async function loadRatings(){
@@ -806,7 +868,7 @@ async function route(){
 
 /* ---------- 7) Home view ---------- */
 async function renderHome(){
-  viewEl.innerHTML = `<div class="state-msg"><div class="big skeleton" style="height:200px;border-radius:20px;"></div></div>`;
+  viewEl.innerHTML = skeletonHome();
   try{
     await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner(), loadRatings()]);
   }catch(e){
@@ -818,8 +880,10 @@ async function renderHome(){
   const windows = CATEGORIES.slice(0,3).map(c=>{
     const sample = PRODUCTS.find(p=>p.category===c.key && p.images && p.images[0]);
     const img = sample ? sample.images[0] : '';
+    const decorIcon = CAT_ICONS[c.key] ? `<div class="window-icon">${CAT_ICONS[c.key]}</div>` : '';
     return `<div class="window-card ${CAT_CLASS[c.key]||''}" style="--img:url('${esc(img)}')" data-goto="products?cat=${esc(c.key)}">
       <div class="pane"></div>
+      ${!img ? decorIcon : ''}
       <h3>${esc(c.name)}</h3>
       <span>تسوّق الآن ⟵</span>
     </div>`;
@@ -905,7 +969,7 @@ function productCard(p){
     <button class="wish-btn ${wished?'active':''}" data-wish="${p.id}">${wished?'♥':'♡'}</button>
     <a href="#/product/${p.id}">
     <div class="thumb">
-      ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}">` : `<div class="skeleton" style="width:100%;height:100%"></div>`}
+      ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}">` : noImagePlaceholder()}
       ${statusBadge}
     </div>
     <div class="body">
@@ -934,7 +998,7 @@ function bindWishButtons(){
 
 /* ---------- 8) All products view ---------- */
 async function renderProducts(params){
-  viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
+  viewEl.innerHTML = skeletonCards(8);
   try{
     await Promise.all([loadCategories(), loadProducts(), loadRatings()]);
   }catch(e){
@@ -1032,7 +1096,15 @@ async function renderProducts(params){
 
 /* ---------- 9) Product detail view ---------- */
 async function renderProductDetail(id){
-  viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
+  viewEl.innerHTML = `<div class="wrap pd-wrap">
+    <div><div class="skeleton" style="aspect-ratio:1/1; border-radius:var(--radius);"></div></div>
+    <div>
+      <div class="skeleton" style="height:18px; width:40%; border-radius:6px; margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:30px; width:80%; border-radius:6px; margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:24px; width:30%; border-radius:6px; margin-bottom:20px;"></div>
+      <div class="skeleton" style="height:80px; border-radius:10px;"></div>
+    </div>
+  </div>`;
   try{
     if(!PRODUCTS.length) await loadProducts();
     if(!CATEGORIES.length) await loadCategories();
@@ -1263,7 +1335,7 @@ async function renderMyOrders(){
 
 /* ---------- 11.5) Wishlist page ---------- */
 async function renderWishlist(){
-  viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
+  viewEl.innerHTML = skeletonCards(4);
   try{
     if(!PRODUCTS.length) await loadProducts();
   }catch(e){
@@ -1873,6 +1945,7 @@ document.getElementById('banSaveBtn').onclick = async ()=>{
 };
 
 /* ---------- 12) Boot ---------- */
+loadSettings();
 route();
 </script>
 </body>

@@ -98,10 +98,27 @@ header.site{
 
 /* ===================== Hero — shop window signature ===================== */
 .hero{padding:52px 0 24px;}
-.hero-head{text-align:center; margin-bottom:34px;}
-.hero-head .eyebrow{color:var(--gold); font-weight:700; letter-spacing:1px; font-size:14px;}
-.hero-head h1{font-family:var(--font-display); font-size:clamp(30px,5vw,52px); margin:6px 0 10px;}
-.hero-head p{color:var(--ink-soft); max-width:520px; margin:0 auto; font-size:16px;}
+.store-intro{text-align:center; margin-bottom:32px; max-width:560px; margin-inline:auto;}
+.store-intro h1{font-family:var(--font-display); font-size:clamp(28px,5vw,42px); margin-bottom:10px;}
+.store-intro p{color:var(--ink-soft); font-size:15px; line-height:1.8;}
+.intro-address{color:var(--ink-soft); font-size:13.5px; margin-top:10px;}
+.store-intro .social-row{justify-content:center; margin-top:16px;}
+.icon-btn svg{width:19px; height:19px;}
+.icon-whatsapp{color:#25D366;}
+.icon-instagram{color:#C13584;}
+.icon-facebook{color:#1877F2;}
+
+/* ===================== Ratings ===================== */
+.stars-line{display:flex; align-items:center; gap:5px; font-size:11.5px;}
+.stars{color:var(--gold); letter-spacing:1px; font-size:13px;}
+.stars-empty{color:#d8cdb8;}
+.stars-count{color:var(--ink-soft); font-size:11px;}
+.stars-lg .stars{font-size:22px;}
+.stars-lg .stars-count{font-size:13px;}
+.rate-widget{display:flex; align-items:center; gap:4px; margin-top:4px;}
+.rate-star{font-size:26px; color:#d8cdb8; cursor:pointer; transition:transform .1s, color .15s;}
+.rate-star.active{color:var(--gold);}
+.rate-star:active{transform:scale(1.2);}
 
 .windows{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
 @media (max-width:820px){.windows{grid-template-columns:1fr;}}
@@ -381,14 +398,6 @@ table th{background:var(--ivory-2); font-weight:700;}
       <div class="field"><label>رقم الهاتف</label><input type="tel" id="bkPhone" placeholder="01xxxxxxxxx"></div>
       <div class="field"><label>الكمية</label><input type="number" id="bkQty" min="1" value="1"></div>
       <div class="field"><label>ملاحظات (اختياري)</label><textarea id="bkNotes" placeholder="أي تفاصيل إضافية"></textarea></div>
-      <div class="field">
-        <label>كود خصم (اختياري)</label>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="bkCoupon" placeholder="اكتب الكود هنا" style="flex:1;">
-          <button class="btn-pill btn-outline" id="bkApplyCoupon" style="white-space:nowrap;">تطبيق</button>
-        </div>
-        <div id="bkCouponMsg" style="font-size:12.5px; margin-top:6px;"></div>
-      </div>
       <div id="bkTotalRow" style="font-weight:800; margin-bottom:14px; font-size:15px;"></div>
       <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="bkSubmit">تأكيد الحجز</button>
     </div>
@@ -435,7 +444,6 @@ table th{background:var(--ivory-2); font-weight:700;}
       <button data-tab="orders" class="tab-btn">📦 الطلبات <span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
       <button data-tab="customers" class="tab-btn">👥 العملاء</button>
       <button data-tab="banners" class="tab-btn">🏷️ العروض والبانرات</button>
-      <button data-tab="coupons" class="tab-btn">🎟️ الكوبونات</button>
       <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
     </aside>
@@ -505,30 +513,16 @@ table th{background:var(--ivory-2); font-weight:700;}
     <input type="hidden" id="banId">
     <div class="field"><label>العنوان</label><input type="text" id="banTitle"></div>
     <div class="field"><label>وصف قصير</label><input type="text" id="banSubtitle"></div>
-    <div class="field"><label>رابط صورة الخلفية (اختياري)</label><input type="text" id="banImage" placeholder="https://..."></div>
+    <div class="field">
+      <label>صورة الخلفية (اختياري)</label>
+      <input type="file" id="banImageFile" accept="image/*">
+      <div id="banImagePreviewWrap" class="img-upload-row"></div>
+      <div id="banUploadStatus" style="font-size:12.5px; color:var(--ink-soft); margin-top:6px;"></div>
+      <input type="hidden" id="banImage">
+    </div>
     <div class="field"><label>رابط عند الضغط (اختياري)</label><input type="text" id="banLink" placeholder="#/products?cat=toys"></div>
     <div class="field"><label><input type="checkbox" id="banActive" checked> نشط (ظاهر في الموقع)</label></div>
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="banSaveBtn">حفظ البانر</button>
-  </div>
-</div>
-
-<!-- Admin: Coupon editor modal -->
-<div class="modal-overlay" id="couponModal">
-  <div class="modal-box" style="max-width:400px;">
-    <button class="modal-close" data-close="couponModal">✕</button>
-    <h3>كود خصم</h3>
-    <input type="hidden" id="cpnId">
-    <div class="field"><label>الكود (بالإنجليزية، بدون مسافات)</label><input type="text" id="cpnCode" placeholder="SAVE10" style="text-transform:uppercase;"></div>
-    <div class="field"><label>نوع الخصم</label>
-      <select id="cpnType">
-        <option value="percentage">نسبة مئوية %</option>
-        <option value="fixed">مبلغ ثابت (ج.م)</option>
-      </select>
-    </div>
-    <div class="field"><label>قيمة الخصم</label><input type="number" id="cpnValue" placeholder="مثال: 10"></div>
-    <div class="field"><label>تاريخ الانتهاء (اختياري)</label><input type="date" id="cpnExpiry"></div>
-    <div class="field"><label><input type="checkbox" id="cpnActive" checked> نشط</label></div>
-    <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="cpnSaveBtn">حفظ الكوبون</button>
   </div>
 </div>
 
@@ -632,6 +626,9 @@ document.addEventListener('click', e=>{
 function fmtPrice(n){ return Number(n||0).toLocaleString('ar-EG') + ' ج.م'; }
 function fmtDate(iso){ return iso ? new Date(iso).toLocaleDateString('ar-EG') : '—'; }
 function genOrderNumber(){ return Math.floor(100000 + Math.random()*899999); }
+const ICON_WHATSAPP = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.7-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.34.44-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.9-2.18-.24-.58-.48-.5-.66-.5-.17 0-.37-.02-.56-.02-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.7-.7 1.94-1.37.24-.67.24-1.25.17-1.37-.07-.12-.26-.2-.56-.35z"/><path d="M12 2.5C6.75 2.5 2.5 6.75 2.5 12c0 1.77.48 3.42 1.32 4.84L2.5 21.5l4.8-1.26A9.44 9.44 0 0 0 12 21.5c5.25 0 9.5-4.25 9.5-9.5S17.25 2.5 12 2.5Zm0 17.2c-1.55 0-3-.42-4.24-1.14l-.3-.18-2.85.75.76-2.78-.2-.29A7.68 7.68 0 0 1 4.3 12c0-4.25 3.46-7.7 7.7-7.7 4.25 0 7.7 3.45 7.7 7.7 0 4.25-3.45 7.7-7.7 7.7Z"/></svg>`;
+const ICON_INSTAGRAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>`;
+const ICON_FACEBOOK = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 21v-7.8h2.6l.4-3h-3v-1.9c0-.87.24-1.46 1.5-1.46h1.6V4.1c-.28-.04-1.22-.12-2.32-.12-2.3 0-3.87 1.4-3.87 3.98v2.22H8.8v3h2.6V21h3.1Z"/></svg>`;
 const CAT_LABELS = {toys:'ألعاب أطفال', women:'إكسسوارات حريمي', men:'إكسسوارات رجالي'};
 const CAT_CLASS = {toys:'toys', women:'women', men:'men'};
 const STATUS_LABELS = {new:'جديد', contacting:'جاري التواصل', reserved:'تم الحجز', sold:'تم البيع', cancelled:'ملغي'};
@@ -701,6 +698,36 @@ async function loadSettings(){
     if(data) SETTINGS = {...SETTINGS, ...data};
   }catch(e){ /* الإعدادات ثانوية، متعملش فشل كامل للصفحة بسببها */ }
 }
+let RATINGS_MAP = {};
+async function loadRatings(){
+  try{
+    const {data} = await withTimeout(supa.from('ratings').select('product_id, stars'), 15000, 'انتهت مهلة الاتصال');
+    RATINGS_MAP = {};
+    (data||[]).forEach(r=>{
+      if(!RATINGS_MAP[r.product_id]) RATINGS_MAP[r.product_id] = {sum:0, count:0};
+      RATINGS_MAP[r.product_id].sum += r.stars;
+      RATINGS_MAP[r.product_id].count += 1;
+    });
+  }catch(e){ /* التقييمات ثانوية، متعملش فشل كامل للصفحة بسببها */ }
+}
+function getRatingInfo(productId){
+  const r = RATINGS_MAP[productId];
+  if(!r || !r.count) return {avg:0, count:0};
+  return {avg: r.sum/r.count, count: r.count};
+}
+function starsHtml(avg, count, size='sm'){
+  const full = Math.round(avg);
+  let stars = '';
+  for(let i=1;i<=5;i++){ stars += i<=full ? '★' : '☆'; }
+  return `<span class="stars-line stars-${size}"><span class="stars ${count?'':'stars-empty'}">${stars}</span>${count ? `<span class="stars-count">(${count})</span>` : `<span class="stars-count">لا يوجد تقييمات</span>`}</span>`;
+}
+function getRatedSet(){
+  try{ return JSON.parse(localStorage.getItem('as_rated')||'[]'); }catch(e){ return []; }
+}
+function markRated(id){
+  const s = getRatedSet();
+  if(!s.includes(id)){ s.push(id); localStorage.setItem('as_rated', JSON.stringify(s)); }
+}
 let ACTIVE_BANNER = null;
 async function loadActiveBanner(){
   try{
@@ -767,7 +794,7 @@ async function route(){
 async function renderHome(){
   viewEl.innerHTML = `<div class="state-msg"><div class="big skeleton" style="height:200px;border-radius:20px;"></div></div>`;
   try{
-    await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner()]);
+    await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner(), loadRatings()]);
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل الموقع، تحقق من اتصال الإنترنت وحاول مرة أخرى', renderHome);
     bindRetry(renderHome);
@@ -793,48 +820,38 @@ async function renderHome(){
   viewEl.innerHTML = `
     <section class="hero">
       <div class="wrap">
-        <div class="hero-head">
-          <div class="eyebrow">AMER SHOP</div>
-          <h1>عالمك من الألعاب والإكسسوارات</h1>
-          <p>ألعاب أطفال، إكسسوارات حريمي، وإكسسوارات رجالي — اختار براحتك واحجز أونلاين في ثواني.</p>
+        <div class="store-intro">
+          <h1>Amer Shop</h1>
+          <p>متجرك الموثوق لكل ما يخص ألعاب الأطفال وإكسسوارات الحريمي والرجالي. بنختار كل قطعة بعناية علشان توصلك بأفضل جودة وأنسب سعر.</p>
+          ${SETTINGS.address ? `<div class="intro-address">📍 ${esc(SETTINGS.address)}</div>` : ''}
+          <div class="social-row">
+            ${SETTINGS.whatsapp ? `<a class="icon-btn icon-whatsapp" href="https://wa.me/${esc(SETTINGS.whatsapp.replace(/[^0-9]/g,''))}" target="_blank" aria-label="واتساب">${ICON_WHATSAPP}</a>` : ''}
+            ${SETTINGS.instagram ? `<a class="icon-btn icon-instagram" href="${esc(SETTINGS.instagram)}" target="_blank" aria-label="انستجرام">${ICON_INSTAGRAM}</a>` : ''}
+            ${SETTINGS.facebook ? `<a class="icon-btn icon-facebook" href="${esc(SETTINGS.facebook)}" target="_blank" aria-label="فيسبوك">${ICON_FACEBOOK}</a>` : ''}
+          </div>
         </div>
         <div class="windows">${windows}</div>
-        ${ACTIVE_BANNER ? `
+      </div>
+    </section>
+
+    ${ACTIVE_BANNER ? `
+    <section class="section" style="padding-top:0;">
+      <div class="wrap">
         <a class="promo-banner" href="${esc(ACTIVE_BANNER.link || '#/products')}">
           ${ACTIVE_BANNER.image_url ? `<img src="${esc(ACTIVE_BANNER.image_url)}">` : ''}
           <div class="content">
             <h3>${esc(ACTIVE_BANNER.title||'')}</h3>
             <p>${esc(ACTIVE_BANNER.subtitle||'')}</p>
           </div>
-        </a>` : ''}
+        </a>
       </div>
-    </section>
+    </section>` : ''}
 
     ${sectionRow('أحدث المنتجات', latest, 'products')}
     ${featured.length ? sectionRow('منتجات مميزة', featured, 'products') : ''}
     ${mostViewed.length ? sectionRow('الأكثر مشاهدة', mostViewed, 'products') : ''}
     ${recentlyViewed.length ? sectionRow('شوهد مؤخرًا', recentlyViewed, 'products') : ''}
     ${PRODUCTS.length===0 ? `<div class="wrap"><div class="state-msg"><div class="big">🧸</div>لسه مفيش منتجات مضافة، تابعنا قريبًا</div></div>` : ''}
-
-    <section class="about">
-      <div class="wrap about-grid">
-        <div>
-          <h2>عن Amer Shop</h2>
-          <p>متجرك الموثوق لكل ما يخص ألعاب الأطفال وإكسسوارات الحريمي والرجالي. بنختار كل قطعة بعناية علشان توصلك بأفضل جودة وأنسب سعر.</p>
-          <ul class="contact-list">
-            <li>📞 ${esc(SETTINGS.whatsapp || 'أضف رقم التواصل من لوحة التحكم')}</li>
-            <li>📍 ${esc(SETTINGS.address || 'أضف العنوان من لوحة التحكم')}</li>
-          </ul>
-          <div class="social-row">
-            ${SETTINGS.facebook ? `<a class="icon-btn" href="${esc(SETTINGS.facebook)}" target="_blank">📘</a>` : ''}
-            ${SETTINGS.instagram ? `<a class="icon-btn" href="${esc(SETTINGS.instagram)}" target="_blank">📷</a>` : ''}
-          </div>
-        </div>
-        <div style="text-align:center;">
-          <div style="font-size:70px;">🎁</div>
-        </div>
-      </div>
-    </section>
   `;
   document.querySelectorAll('[data-goto]').forEach(el=>{
     el.onclick = ()=> location.hash = '#/'+el.dataset.goto;
@@ -879,6 +896,7 @@ function productCard(p){
     </div>
     <div class="body">
       <h4>${esc(p.name)}</h4>
+      ${(()=>{const r=getRatingInfo(p.id); return r.count ? starsHtml(r.avg, r.count) : '';})()}
       <div class="price-row">
         <span class="price">${fmtPrice(p.price)}</span>
         ${hasDiscount ? `<span class="price-old">${fmtPrice(p.old_price)}</span>` : ''}
@@ -904,7 +922,7 @@ function bindWishButtons(){
 async function renderProducts(params){
   viewEl.innerHTML = `<div class="wrap"><div class="state-msg">جارِ التحميل...</div></div>`;
   try{
-    await Promise.all([loadCategories(), loadProducts()]);
+    await Promise.all([loadCategories(), loadProducts(), loadRatings()]);
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل المنتجات، تحقق من اتصال الإنترنت', ()=>renderProducts(params));
     bindRetry(()=>renderProducts(params));
@@ -941,11 +959,12 @@ async function renderProducts(params){
 
     document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
     bindWishButtons();
+    document.getElementById('resultsCount').textContent = `${list.length} منتج`;
   }
 
   viewEl.innerHTML = `
     <div class="wrap section">
-      <div class="section-head"><h2>كل المنتجات</h2></div>
+      <div class="section-head"><h2>كل المنتجات</h2><span id="resultsCount" style="color:var(--ink-soft); font-size:13.5px; font-weight:600;"></span></div>
       <div class="toolbar">
         <div style="position:relative; flex:1; min-width:160px;">
           <input type="text" id="searchInput" placeholder="ابحث عن منتج..." style="width:100%;" autocomplete="off">
@@ -1004,6 +1023,7 @@ async function renderProductDetail(id){
     if(!PRODUCTS.length) await loadProducts();
     if(!CATEGORIES.length) await loadCategories();
     await loadSettings();
+    await loadRatings();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل بيانات المنتج، تحقق من اتصال الإنترنت', ()=>renderProductDetail(id));
     bindRetry(()=>renderProductDetail(id));
@@ -1041,6 +1061,7 @@ async function renderProductDetail(id){
       <div class="pd-info">
         <div class="pd-meta"><span>${esc(catName)}</span>·<span id="pdViews">👁 ${p.views||0} مشاهدة</span></div>
         <h1>${esc(p.name)}</h1>
+        ${(()=>{const r=getRatingInfo(p.id); return `<div style="margin-bottom:10px;">${starsHtml(r.avg, r.count, 'lg')}</div>`;})()}
         <div class="pd-price-row">
           <span class="pd-price">${fmtPrice(p.price)}</span>
           ${hasDiscount ? `<span class="price-old" style="font-size:16px">${fmtPrice(p.old_price)}</span>`:''}
@@ -1052,6 +1073,14 @@ async function renderProductDetail(id){
           ${waNum ? `<a class="btn-pill btn-whatsapp" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent('مرحبًا، أنا مهتم بمنتج: '+p.name)}">اطلب عبر واتساب</a>` : ''}
           <button class="btn-pill btn-outline" id="shareBtn">مشاركة</button>
           <button class="wish-btn-lg ${isWished(p.id)?'active':''}" id="pdWishBtn" data-wish="${p.id}">${isWished(p.id)?'♥':'♡'}</button>
+        </div>
+        <div style="margin-top:16px;">
+          ${getRatedSet().includes(p.id)
+            ? `<p style="font-size:13px; color:var(--ink-soft);">شكرًا لتقييمك هذا المنتج ✔</p>`
+            : `<p style="font-size:13px; font-weight:700; margin-bottom:4px;">قيّم هذا المنتج</p>
+               <div class="rate-widget" id="rateWidget">
+                 ${[1,2,3,4,5].map(n=>`<span class="rate-star" data-star="${n}">★</span>`).join('')}
+               </div>`}
         </div>
       </div>
     </div>
@@ -1083,76 +1112,60 @@ async function renderProductDetail(id){
     btn.textContent = active ? '♥' : '♡';
     toast(active ? 'أضيف للمفضلة' : 'أزيل من المفضلة');
   };
+  const rateWidget = document.getElementById('rateWidget');
+  if(rateWidget){
+    rateWidget.querySelectorAll('.rate-star').forEach(star=>{
+      star.onmouseenter = ()=>{
+        const n = Number(star.dataset.star);
+        rateWidget.querySelectorAll('.rate-star').forEach(s=> s.classList.toggle('active', Number(s.dataset.star)<=n));
+      };
+      star.onclick = async ()=>{
+        if(rateWidget.dataset.busy) return;
+        rateWidget.dataset.busy = '1';
+        const stars = Number(star.dataset.star);
+        try{
+          const {error} = await withTimeout(supa.from('ratings').insert({product_id:p.id, stars}), 15000, 'انتهت مهلة الاتصال');
+          if(error) throw error;
+          markRated(p.id);
+          toast('شكرًا لتقييمك! ⭐');
+          renderProductDetail(id);
+        }catch(e){
+          toast('تعذّر إرسال التقييم، حاول مرة أخرى');
+          delete rateWidget.dataset.busy;
+        }
+      };
+    });
+  }
   bindWishButtons();
 }
 
 /* ---------- 10) Booking flow ---------- */
 let currentBookingProduct = null;
-let appliedCoupon = null;
 function updateBookingTotal(){
   const qty = Number(document.getElementById('bkQty').value)||1;
   const base = Number(currentBookingProduct.price||0) * qty;
-  let discount = 0;
-  if(appliedCoupon){
-    discount = appliedCoupon.discount_type === 'percentage'
-      ? base * (Number(appliedCoupon.discount_value)||0) / 100
-      : Number(appliedCoupon.discount_value)||0;
-    discount = Math.min(discount, base);
-  }
-  const finalTotal = base - discount;
-  document.getElementById('bkTotalRow').textContent = discount > 0
-    ? `الإجمالي بعد الخصم: ${fmtPrice(finalTotal)} (كان ${fmtPrice(base)})`
-    : `الإجمالي: ${fmtPrice(base)}`;
-  return {base, discount, finalTotal};
+  document.getElementById('bkTotalRow').textContent = `الإجمالي: ${fmtPrice(base)}`;
+  return {base};
 }
 function openBooking(p){
   currentBookingProduct = p;
-  appliedCoupon = null;
   document.getElementById('bookForm').classList.remove('hidden');
   document.getElementById('bookConfirm').classList.add('hidden');
   document.getElementById('bkName').value='';
   document.getElementById('bkPhone').value='';
   document.getElementById('bkQty').value=1;
   document.getElementById('bkNotes').value='';
-  document.getElementById('bkCoupon').value='';
-  document.getElementById('bkCouponMsg').textContent='';
   updateBookingTotal();
   openModal('bookModal');
 }
 document.getElementById('bkQty').addEventListener('input', ()=>{ if(currentBookingProduct) updateBookingTotal(); });
-document.getElementById('bkApplyCoupon').onclick = async ()=>{
-  const code = document.getElementById('bkCoupon').value.trim();
-  const msgEl = document.getElementById('bkCouponMsg');
-  if(!code){ msgEl.textContent=''; appliedCoupon=null; updateBookingTotal(); return; }
-  const btn = document.getElementById('bkApplyCoupon');
-  btn.disabled = true; btn.textContent='جارِ التحقق...';
-  try{
-    const {data, error} = await withTimeout(
-      supa.rpc('validate_coupon', {p_code: code}),
-      15000, 'انتهت مهلة الاتصال'
-    );
-    if(error) throw error;
-    const found = (data && data[0]) ? data[0] : null;
-    if(!found){
-      appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='الكود غير صحيح أو غير نشط';
-    }else if(found.expires_at && new Date(found.expires_at) < new Date()){
-      appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='انتهت صلاحية هذا الكود';
-    }else{
-      appliedCoupon = found; msgEl.style.color='#1E9E4A'; msgEl.textContent='تم تطبيق الخصم ✔';
-    }
-  }catch(e){
-    appliedCoupon = null; msgEl.style.color='#C0392B'; msgEl.textContent='تعذّر التحقق من الكود، حاول مرة أخرى';
-  }
-  btn.disabled = false; btn.textContent='تطبيق';
-  updateBookingTotal();
-};
 document.getElementById('bkSubmit').onclick = async ()=>{
   const name = document.getElementById('bkName').value.trim();
   const phone = document.getElementById('bkPhone').value.trim();
   const qty = Number(document.getElementById('bkQty').value)||1;
   const notes = document.getElementById('bkNotes').value.trim();
   if(!name || !phone){ toast('من فضلك أدخل الاسم ورقم الهاتف'); return; }
-  const {discount, finalTotal} = updateBookingTotal();
+  const {base} = updateBookingTotal();
   const orderNumber = genOrderNumber();
   const btn = document.getElementById('bkSubmit');
   btn.textContent='جارِ الإرسال...'; btn.disabled=true;
@@ -1164,9 +1177,7 @@ document.getElementById('bkSubmit').onclick = async ()=>{
       customer_name: name,
       phone, quantity: qty, notes,
       status:'new',
-      total: finalTotal,
-      coupon_code: appliedCoupon ? appliedCoupon.code : null,
-      discount_amount: discount
+      total: base
     }), 15000, 'انتهت مهلة الاتصال');
     if(error) throw error;
     localStorage.setItem('as_last_phone', phone);
@@ -1333,7 +1344,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   };
 });
 
-const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', customers:'إدارة العملاء', banners:'العروض والبانرات', coupons:'الكوبونات', settings:'الإعدادات'};
+const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', customers:'إدارة العملاء', banners:'العروض والبانرات', settings:'الإعدادات'};
 async function loadAdminTab(tab){
   document.getElementById('adminTabTitle').textContent = TAB_TITLES[tab];
   const content = document.getElementById('adminContent');
@@ -1348,7 +1359,6 @@ async function loadAdminTab(tab){
   if(tab==='orders') return renderAdminOrders();
   if(tab==='customers') return renderAdminCustomers();
   if(tab==='banners') return renderAdminBanners();
-  if(tab==='coupons') return renderAdminCoupons();
   if(tab==='settings') return renderAdminSettings();
 }
 
@@ -1784,6 +1794,14 @@ async function renderAdminBanners(){
     }catch(e){ handleAdminError(e); }
   });
 }
+function renderBannerImagePreview(){
+  const url = document.getElementById('banImage').value;
+  document.getElementById('banImagePreviewWrap').innerHTML = url
+    ? `<div style="position:relative;"><img src="${esc(url)}"><button id="banRmImg" style="position:absolute; top:-6px; left:-6px; width:20px; height:20px; background:#C0392B; color:#fff; border-radius:50%; font-size:11px;">✕</button></div>`
+    : '';
+  const rm = document.getElementById('banRmImg');
+  if(rm) rm.onclick = ()=>{ document.getElementById('banImage').value=''; renderBannerImagePreview(); };
+}
 function openBannerModal(b){
   document.getElementById('banId').value = b ? b.id : '';
   document.getElementById('banTitle').value = b ? (b.title||'') : '';
@@ -1791,8 +1809,33 @@ function openBannerModal(b){
   document.getElementById('banImage').value = b ? (b.image_url||'') : '';
   document.getElementById('banLink').value = b ? (b.link||'') : '';
   document.getElementById('banActive').checked = b ? !!b.active : true;
+  document.getElementById('banImageFile').value = '';
+  document.getElementById('banUploadStatus').textContent = '';
+  renderBannerImagePreview();
   openModal('bannerModal');
 }
+document.getElementById('banImageFile').onchange = async (e)=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('banUploadStatus');
+  statusEl.textContent = 'جارِ رفع الصورة...';
+  try{
+    const blob = await withTimeout(compressImage(file, 1600, 0.75), 20000, 'استغرقت معالجة الصورة وقتًا طويلاً جدًا');
+    const path = `banners/${Date.now()}.jpg`;
+    const {error: upErr} = await withTimeout(
+      supa.storage.from('products').upload(path, blob, {contentType:'image/jpeg', upsert:true}),
+      20000, 'استغرق رفع الصورة وقتًا طويلاً جدًا (تحقق من الاتصال)'
+    );
+    if(upErr) throw upErr;
+    const {data} = supa.storage.from('products').getPublicUrl(path);
+    document.getElementById('banImage').value = data.publicUrl;
+    renderBannerImagePreview();
+    statusEl.textContent = 'تم رفع الصورة ✔';
+  }catch(err){
+    statusEl.textContent = 'فشل رفع الصورة: ' + ((err && err.message) ? err.message : 'خطأ غير معروف');
+  }
+  e.target.value = '';
+};
 document.getElementById('banSaveBtn').onclick = async ()=>{
   const id = document.getElementById('banId').value;
   const data = {
@@ -1813,77 +1856,6 @@ document.getElementById('banSaveBtn').onclick = async ()=>{
     toast('تم حفظ البانر'); closeModal('bannerModal'); renderAdminBanners();
   }catch(e){ handleAdminError(e); }
   btn.disabled = false; btn.textContent = 'حفظ البانر';
-};
-
-async function renderAdminCoupons(){
-  let data;
-  try{
-    ({data} = await withTimeout(supa.from('coupons').select('*').order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال'));
-  }catch(e){
-    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل الكوبونات', renderAdminCoupons);
-    bindRetry(renderAdminCoupons);
-    return;
-  }
-  const coupons = data || [];
-  document.getElementById('adminContent').innerHTML = `
-    <button class="btn-pill btn-gold" id="addCpnBtn" style="margin-bottom:16px;">+ إضافة كوبون</button>
-    <div class="table-wrap"><table>
-      <tr><th>الكود</th><th>الخصم</th><th>الانتهاء</th><th>الحالة</th><th></th></tr>
-      ${coupons.map(c=>`
-        <tr>
-          <td>${esc(c.code)}</td>
-          <td>${c.discount_type==='percentage' ? c.discount_value+'%' : fmtPrice(c.discount_value)}</td>
-          <td>${c.expires_at ? fmtDate(c.expires_at) : '—'}</td>
-          <td>${c.active ? 'نشط' : 'غير نشط'}</td>
-          <td class="row-actions">
-            <button class="act-edit" data-edit="${c.id}">تعديل</button>
-            <button class="act-del" data-del="${c.id}">حذف</button>
-          </td>
-        </tr>`).join('') || '<tr><td colspan=5>لا توجد كوبونات بعد</td></tr>'}
-    </table></div>
-  `;
-  document.getElementById('addCpnBtn').onclick = ()=> openCouponModal(null);
-  document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openCouponModal(coupons.find(c=>c.id===b.dataset.edit)));
-  document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
-    if(!confirm('حذف هذا الكوبون؟')) return;
-    try{
-      const {error} = await withTimeout(supa.from('coupons').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
-      if(error) throw error;
-      toast('تم الحذف'); renderAdminCoupons();
-    }catch(e){ handleAdminError(e); }
-  });
-}
-function openCouponModal(c){
-  document.getElementById('cpnId').value = c ? c.id : '';
-  document.getElementById('cpnCode').value = c ? c.code : '';
-  document.getElementById('cpnType').value = c ? c.discount_type : 'percentage';
-  document.getElementById('cpnValue').value = c ? c.discount_value : '';
-  document.getElementById('cpnExpiry').value = c && c.expires_at ? c.expires_at.slice(0,10) : '';
-  document.getElementById('cpnActive').checked = c ? !!c.active : true;
-  openModal('couponModal');
-}
-document.getElementById('cpnSaveBtn').onclick = async ()=>{
-  const id = document.getElementById('cpnId').value;
-  const code = document.getElementById('cpnCode').value.trim().toUpperCase();
-  const data = {
-    code,
-    discount_type: document.getElementById('cpnType').value,
-    discount_value: Number(document.getElementById('cpnValue').value)||0,
-    expires_at: document.getElementById('cpnExpiry').value || null,
-    active: document.getElementById('cpnActive').checked,
-  };
-  if(!code || !data.discount_value){ toast('أدخل الكود وقيمة الخصم'); return; }
-  const btn = document.getElementById('cpnSaveBtn');
-  if(btn.disabled) return;
-  btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
-  try{
-    let error;
-    if(id){ ({error} = await withTimeout(supa.from('coupons').update(data).eq('id', id), 15000, 'انتهت مهلة الاتصال')); }
-    else{ ({error} = await withTimeout(supa.from('coupons').insert(data), 15000, 'انتهت مهلة الاتصال')); }
-    if(error) throw error;
-    toast('تم حفظ الكوبون'); closeModal('couponModal'); renderAdminCoupons();
-  }catch(e){ handleAdminError(e); }
-  btn.disabled = false; btn.textContent = 'حفظ الكوبون';
 };
 
 /* ---------- 12) Boot ---------- */

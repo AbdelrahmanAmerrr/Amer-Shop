@@ -506,6 +506,7 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field"><label>اسم المنتج</label><input type="text" id="prodName"></div>
     <div class="field"><label>الوصف</label><textarea id="prodDesc"></textarea></div>
     <div class="field"><label>القسم</label><select id="prodCat"></select></div>
+    <div class="field"><label>الفئة الفرعية (اختياري)</label><select id="prodSubcat"></select></div>
     <div style="display:flex; gap:10px;">
       <div class="field" style="flex:1"><label>السعر</label><input type="number" id="prodPrice"></div>
       <div class="field" style="flex:1"><label>السعر قبل الخصم (اختياري)</label><input type="number" id="prodOldPrice"></div>
@@ -542,6 +543,23 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field"><label>اسم القسم</label><input type="text" id="catName"></div>
     <div class="field"><label>المفتاح (بالإنجليزية، بدون مسافات)</label><input type="text" id="catKey" placeholder="toys"></div>
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="catSaveBtn">حفظ القسم</button>
+  </div>
+</div>
+
+<!-- Admin: Subcategories manager modal -->
+<div class="modal-overlay" id="subcatModal">
+  <div class="modal-box" style="max-width:420px;">
+    <button class="modal-close" data-close="subcatModal">✕</button>
+    <h3 id="subcatModalTitle">الفئات الفرعية</h3>
+    <input type="hidden" id="subcatCategoryKey">
+    <div id="subcatList" style="margin-bottom:16px;"></div>
+    <div class="field">
+      <label>اسم فئة فرعية جديدة</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newSubcatName" placeholder="مثلاً: ساعات" style="flex:1;">
+        <button class="btn-pill btn-gold" id="addSubcatBtn">إضافة</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -727,6 +745,7 @@ function addRecentlyViewed(id){
 
 /* ---------- 5) Data cache ---------- */
 let CATEGORIES = [];
+let SUBCATEGORIES = [];
 let PRODUCTS = [];
 let SETTINGS = {whatsapp:'', store_name:'Amer Shop'};
 
@@ -748,6 +767,17 @@ async function loadCategories(){
       {id:'men', key:'men', name:'إكسسوارات رجالي', order_index:3},
     ];
     throw e;
+  }
+}
+async function loadSubcategories(){
+  try{
+    const {data, error} = await withTimeout(
+      supa.from('subcategories').select('*').order('order_index', {ascending:true}),
+      15000, 'انتهت مهلة الاتصال'
+    );
+    SUBCATEGORIES = (!error && data) ? data : [];
+  }catch(e){
+    SUBCATEGORIES = [];
   }
 }
 async function loadProducts(){
@@ -1000,22 +1030,39 @@ function bindWishButtons(){
 async function renderProducts(params){
   viewEl.innerHTML = skeletonCards(8);
   try{
-    await Promise.all([loadCategories(), loadProducts(), loadRatings()]);
+    await Promise.all([loadCategories(), loadSubcategories(), loadProducts(), loadRatings()]);
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل المنتجات، تحقق من اتصال الإنترنت', ()=>renderProducts(params));
     bindRetry(()=>renderProducts(params));
     return;
   }
   let cat = params.get('cat') || '';
+  let subcat = '';
   let search = '';
   let sort = 'newest';
   let maxPrice = '';
   let visibleCount = 12;
   const PAGE_SIZE = 12;
 
+  function drawSubcatRow(){
+    const row = document.getElementById('subChipRow');
+    if(!row) return;
+    const subs = cat ? SUBCATEGORIES.filter(s=>s.category_key===cat) : [];
+    if(!subs.length){ row.innerHTML=''; row.classList.add('hidden'); return; }
+    row.classList.remove('hidden');
+    row.innerHTML = `
+      <button class="chip sub-chip ${subcat===''?'active':''}" data-subcat="">الكل</button>
+      ${subs.map(s=>`<button class="chip sub-chip ${subcat===s.id?'active':''}" data-subcat="${esc(s.id)}">${esc(s.name)}</button>`).join('')}
+    `;
+    row.querySelectorAll('.sub-chip').forEach(c=>{
+      c.onclick = ()=>{ subcat = c.dataset.subcat; visibleCount=PAGE_SIZE; draw(); };
+    });
+  }
+
   function draw(){
     let list = [...PRODUCTS];
     if(cat) list = list.filter(p=>p.category===cat);
+    if(subcat) list = list.filter(p=>p.subcategory_id===subcat);
     if(search) list = list.filter(p=> (p.name||'').includes(search) || (p.keywords||'').includes(search));
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
     if(sort==='newest') list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
@@ -1035,7 +1082,8 @@ async function renderProducts(params){
     const lm = document.getElementById('loadMoreBtn');
     if(lm) lm.onclick = ()=>{ visibleCount += PAGE_SIZE; draw(); };
 
-    document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
+    document.querySelectorAll('.chip-row > .chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
+    drawSubcatRow();
     bindWishButtons();
     document.getElementById('resultsCount').textContent = `${list.length} منتج`;
   }
@@ -1060,6 +1108,7 @@ async function renderProducts(params){
         <button class="chip ${cat===''?'active':''}" data-cat="">الكل</button>
         ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(c.name)}</button>`).join('')}
       </div>
+      <div class="chip-row hidden" id="subChipRow"></div>
       <div class="grid" id="resultsGrid"></div>
       <div style="text-align:center; margin-top:22px;" id="loadMoreWrap"></div>
     </div>
@@ -1089,8 +1138,8 @@ async function renderProducts(params){
   searchInput.addEventListener('focus', ()=>{ if(searchInput.value.trim()) showSuggestions(searchInput.value.trim()); });
   document.getElementById('sortSelect').onchange = e=>{sort=e.target.value; visibleCount=PAGE_SIZE; draw();};
   document.getElementById('maxPriceInput').oninput = e=>{maxPrice=e.target.value; visibleCount=PAGE_SIZE; draw();};
-  document.querySelectorAll('.chip').forEach(c=>{
-    c.onclick = ()=>{ cat = c.dataset.cat; visibleCount=PAGE_SIZE; draw(); };
+  document.querySelectorAll('.chip-row > .chip').forEach(c=>{
+    c.onclick = ()=>{ cat = c.dataset.cat; subcat=''; visibleCount=PAGE_SIZE; draw(); };
   });
 }
 
@@ -1486,7 +1535,7 @@ async function renderDashboard(){
 
 async function renderAdminProducts(){
   try{
-    await Promise.all([loadProducts(), loadCategories()]);
+    await Promise.all([loadProducts(), loadCategories(), loadSubcategories()]);
   }catch(e){
     document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل المنتجات', renderAdminProducts);
     bindRetry(renderAdminProducts);
@@ -1567,6 +1616,13 @@ function renderImagePreview(){
     b.onclick = ()=>{ currentProdImages.splice(Number(b.dataset.rmImg),1); renderImagePreview(); };
   });
 }
+function populateProdSubcat(selectedId){
+  const catKey = document.getElementById('prodCat').value;
+  const subs = SUBCATEGORIES.filter(s=>s.category_key===catKey);
+  const sel = document.getElementById('prodSubcat');
+  sel.innerHTML = `<option value="">بدون فئة فرعية</option>` + subs.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  sel.value = selectedId && subs.some(s=>s.id===selectedId) ? selectedId : '';
+}
 function openProductModal(p){
   document.getElementById('prodModalTitle').textContent = p ? 'تعديل منتج' : 'إضافة منتج';
   document.getElementById('prodId').value = p ? p.id : '';
@@ -1574,6 +1630,8 @@ function openProductModal(p){
   document.getElementById('prodDesc').value = p ? (p.description||'') : '';
   document.getElementById('prodCat').innerHTML = CATEGORIES.map(c=>`<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
   document.getElementById('prodCat').value = p ? p.category : (CATEGORIES[0]?.key||'');
+  populateProdSubcat(p ? p.subcategory_id : '');
+  document.getElementById('prodCat').onchange = ()=> populateProdSubcat('');
   document.getElementById('prodPrice').value = p ? p.price : '';
   document.getElementById('prodOldPrice').value = p ? (p.old_price||'') : '';
   document.getElementById('prodQty').value = p ? (p.quantity??'') : '';
@@ -1618,6 +1676,7 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     name: document.getElementById('prodName').value.trim(),
     description: document.getElementById('prodDesc').value.trim(),
     category: document.getElementById('prodCat').value,
+    subcategory_id: document.getElementById('prodSubcat').value || null,
     price: Number(document.getElementById('prodPrice').value)||0,
     old_price: Number(document.getElementById('prodOldPrice').value)||0,
     quantity: Number(document.getElementById('prodQty').value)||0,
@@ -1649,7 +1708,7 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
 
 async function renderAdminCategories(){
   try{
-    await loadCategories();
+    await Promise.all([loadCategories(), loadSubcategories()]);
   }catch(e){
     document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل الأقسام', renderAdminCategories);
     bindRetry(renderAdminCategories);
@@ -1658,16 +1717,19 @@ async function renderAdminCategories(){
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addCatBtn" style="margin-bottom:16px;">+ إضافة قسم</button>
     <div class="table-wrap"><table>
-      <tr><th>الاسم</th><th>المفتاح</th><th></th></tr>
-      ${CATEGORIES.map(c=>`
+      <tr><th>الاسم</th><th>المفتاح</th><th>الفئات الفرعية</th><th></th></tr>
+      ${CATEGORIES.map(c=>{
+        const count = SUBCATEGORIES.filter(s=>s.category_key===c.key).length;
+        return `
         <tr>
           <td>${esc(c.name)}</td>
           <td>${esc(c.key)}</td>
+          <td><button class="btn-pill btn-outline" data-subcat="${esc(c.key)}" style="padding:5px 12px; font-size:12.5px;">إدارة (${count})</button></td>
           <td class="row-actions">
             <button class="act-edit" data-edit="${c.id}">تعديل</button>
             <button class="act-del" data-del="${c.id}">حذف</button>
           </td>
-        </tr>`).join('')}
+        </tr>`;}).join('')}
     </table></div>
   `;
   document.getElementById('addCatBtn').onclick = ()=> openCatModal(null);
@@ -1680,7 +1742,67 @@ async function renderAdminCategories(){
       toast('تم حذف القسم'); renderAdminCategories();
     }catch(e){ handleAdminError(e); }
   });
+  document.querySelectorAll('[data-subcat]').forEach(b=> b.onclick = ()=> openSubcatModal(b.dataset.subcat));
 }
+
+function openSubcatModal(categoryKey){
+  const cat = CATEGORIES.find(c=>c.key===categoryKey);
+  document.getElementById('subcatModalTitle').textContent = 'الفئات الفرعية — ' + (cat ? cat.name : '');
+  document.getElementById('subcatCategoryKey').value = categoryKey;
+  document.getElementById('newSubcatName').value = '';
+  renderSubcatList();
+  openModal('subcatModal');
+}
+function renderSubcatList(){
+  const categoryKey = document.getElementById('subcatCategoryKey').value;
+  const list = SUBCATEGORIES.filter(s=>s.category_key===categoryKey);
+  const wrap = document.getElementById('subcatList');
+  wrap.innerHTML = list.length ? list.map(s=>`
+    <div style="display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line);">
+      <input type="text" value="${esc(s.name)}" data-subcat-rename="${s.id}" style="flex:1; padding:6px 8px;">
+      <button class="act-del" data-subcat-del="${s.id}">حذف</button>
+    </div>`).join('') : `<div style="color:var(--ink-soft); font-size:13px;">لا توجد فئات فرعية بعد</div>`;
+
+  wrap.querySelectorAll('[data-subcat-del]').forEach(b=> b.onclick = async ()=>{
+    if(!confirm('حذف هذه الفئة الفرعية؟')) return;
+    try{
+      const {error} = await withTimeout(supa.from('subcategories').delete().eq('id', b.dataset.subcatDel), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      await loadSubcategories();
+      toast('تم الحذف'); renderSubcatList();
+    }catch(e){ handleAdminError(e); }
+  });
+  wrap.querySelectorAll('[data-subcat-rename]').forEach(inp=>{
+    inp.addEventListener('change', async ()=>{
+      const name = inp.value.trim();
+      if(!name) return;
+      try{
+        const {error} = await withTimeout(supa.from('subcategories').update({name}).eq('id', inp.dataset.subcatRename), 15000, 'انتهت مهلة الاتصال');
+        if(error) throw error;
+        await loadSubcategories();
+        toast('تم التحديث');
+      }catch(e){ handleAdminError(e); }
+    });
+  });
+}
+document.getElementById('addSubcatBtn').onclick = async ()=>{
+  const categoryKey = document.getElementById('subcatCategoryKey').value;
+  const name = document.getElementById('newSubcatName').value.trim();
+  if(!name){ toast('أدخل اسم الفئة الفرعية'); return; }
+  const btn = document.getElementById('addSubcatBtn');
+  if(btn.disabled) return;
+  btn.disabled = true;
+  try{
+    const order_index = SUBCATEGORIES.filter(s=>s.category_key===categoryKey).length + 1;
+    const {error} = await withTimeout(supa.from('subcategories').insert({category_key: categoryKey, name, order_index}), 15000, 'انتهت مهلة الاتصال');
+    if(error) throw error;
+    await loadSubcategories();
+    document.getElementById('newSubcatName').value = '';
+    renderSubcatList();
+    toast('تمت الإضافة');
+  }catch(e){ handleAdminError(e); }
+  btn.disabled = false;
+};
 function openCatModal(c){
   document.getElementById('catId').value = c ? c.id : '';
   document.getElementById('catName').value = c ? c.name : '';

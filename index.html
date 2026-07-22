@@ -333,6 +333,22 @@ footer a:hover{opacity:1; color:var(--gold-soft);}
 .stat-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
 .stat-card .num{font-family:var(--font-display); font-size:28px;}
 .stat-card .lbl{color:var(--ink-soft); font-size:13px;}
+
+.stat-grid-v2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px;}
+.stat-card-v2{background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px;}
+.stat-card-v2 .stat-icon{font-size:19px; margin-bottom:10px; opacity:.9;}
+.stat-card-v2 .stat-num{font-family:var(--font-display); font-size:23px; line-height:1.15;}
+.stat-card-v2 .stat-lbl{color:var(--ink-soft); font-size:12.5px; margin-top:4px;}
+.stat-card-v2.dark{background:var(--ink); color:#fff;}
+.stat-card-v2.dark .stat-lbl{color:#cfc2d6;}
+.stat-card-v2.gold{background:linear-gradient(135deg, var(--gold), var(--gold-soft)); color:#fff;}
+.stat-card-v2.gold .stat-lbl{color:#fff; opacity:.92;}
+.mini-chart{display:flex; align-items:flex-end; gap:6px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 12px 12px; margin-bottom:24px; height:150px;}
+.mini-bar-col{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; min-width:0;}
+.mini-bar-track{width:100%; max-width:24px; height:88px; display:flex; align-items:flex-end; background:var(--ivory-2); border-radius:6px; overflow:hidden;}
+.mini-bar{width:100%; background:linear-gradient(180deg, var(--gold), var(--gold-soft)); border-radius:6px; transition:height .3s;}
+.mini-bar-val{font-size:11px; color:var(--ink); margin-top:6px; font-weight:700;}
+.mini-bar-day{font-size:10px; color:var(--ink-soft); margin-top:2px;}
 table{width:100%; border-collapse:collapse; background:#fff; border-radius:var(--radius); overflow:hidden;}
 table th, table td{padding:12px 14px; text-align:right; border-bottom:1px solid var(--line); font-size:13.5px;}
 table th{background:var(--ivory-2); font-weight:700;}
@@ -1178,7 +1194,7 @@ async function renderProductDetail(id){
   }
   if(!p){ viewEl.innerHTML = `<div class="wrap state-msg">المنتج غير موجود</div>`; return; }
 
-  supa.from('products').update({views: (p.views||0)+1}).eq('id', id).then(()=>{}).catch(()=>{});
+  supa.rpc('increment_product_views', {p_id: id}).then(()=>{}).catch(()=>{});
   addRecentlyViewed(id);
 
   const images = (p.images && p.images.length) ? p.images : [''];
@@ -1508,12 +1524,31 @@ async function renderDashboard(){
   const lowStock = PRODUCTS.filter(p=> (p.quantity??0) <= 3 && p.status!=='out').slice(0,8);
   const mostViewed = [...PRODUCTS].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);
 
+  const dayNames = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  const days = [...Array(7)].map((_,i)=>{
+    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(6-i)); return d;
+  });
+  const counts = days.map(d=>{
+    const next = new Date(d); next.setDate(d.getDate()+1);
+    return orders.filter(o=>{ const c = new Date(o.created_at); return c>=d && c<next; }).length;
+  });
+  const maxCount = Math.max(1, ...counts);
+
   document.getElementById('adminContent').innerHTML = `
-    <div class="stat-grid">
-      <div class="stat-card"><div class="num">${PRODUCTS.length}</div><div class="lbl">عدد المنتجات</div></div>
-      <div class="stat-card"><div class="num">${newOrders}</div><div class="lbl">طلبات جديدة</div></div>
-      <div class="stat-card"><div class="num">${orders.length}</div><div class="lbl">إجمالي الطلبات</div></div>
-      <div class="stat-card"><div class="num">${fmtPrice(totalSales)}</div><div class="lbl">إجمالي المبيعات (المكتملة)</div></div>
+    <div class="stat-grid-v2">
+      <div class="stat-card-v2 dark"><div class="stat-icon">📦</div><div class="stat-num">${PRODUCTS.length}</div><div class="stat-lbl">عدد المنتجات</div></div>
+      <div class="stat-card-v2 gold"><div class="stat-icon">🆕</div><div class="stat-num">${newOrders}</div><div class="stat-lbl">طلبات جديدة</div></div>
+      <div class="stat-card-v2"><div class="stat-icon">📋</div><div class="stat-num">${orders.length}</div><div class="stat-lbl">إجمالي الطلبات</div></div>
+      <div class="stat-card-v2"><div class="stat-icon">💰</div><div class="stat-num">${fmtPrice(totalSales)}</div><div class="stat-lbl">إجمالي المبيعات (المكتملة)</div></div>
+    </div>
+    <div class="section-head"><h2 style="font-size:18px">📈 الطلبات آخر 7 أيام</h2></div>
+    <div class="mini-chart">
+      ${counts.map((c,i)=>`
+        <div class="mini-bar-col">
+          <div class="mini-bar-track"><div class="mini-bar" style="height:${c ? (c/maxCount*100) : 4}%"></div></div>
+          <div class="mini-bar-val">${c}</div>
+          <div class="mini-bar-day">${dayNames[days[i].getDay()]}</div>
+        </div>`).join('')}
     </div>
     ${lowStock.length ? `
     <div class="section-head"><h2 style="font-size:18px">⚠️ منتجات منخفضة الكمية</h2></div>
@@ -1543,9 +1578,15 @@ async function renderAdminProducts(){
   }
   const PAGE_SIZE = 15;
   let page = 1;
-  const totalPages = Math.max(1, Math.ceil(PRODUCTS.length / PAGE_SIZE));
+  let activeCat = '';
+  function filtered(){
+    return activeCat ? PRODUCTS.filter(p=>p.category===activeCat) : PRODUCTS;
+  }
   function draw(){
-    const pageItems = PRODUCTS.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+    const list = filtered();
+    const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if(page>totalPages) page = totalPages;
+    const pageItems = list.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
     document.getElementById('prodTableBody').innerHTML = pageItems.map(p=>`
         <tr>
           <td>${esc(p.name)}</td>
@@ -1557,10 +1598,11 @@ async function renderAdminProducts(){
             <button class="act-edit" data-edit="${p.id}">تعديل</button>
             <button class="act-del" data-del="${p.id}">حذف</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan=6>لا توجد منتجات بعد</td></tr>';
+        </tr>`).join('') || '<tr><td colspan=6>لا توجد منتجات في هذا القسم</td></tr>';
     bindRowActions();
     document.getElementById('prodPagination').innerHTML = renderPaginationControls(page, totalPages);
     bindPaginationClicks('prodPagination', p=>{ page=p; draw(); });
+    document.querySelectorAll('.prod-cat-tab').forEach(t=> t.classList.toggle('active', t.dataset.cat===activeCat));
   }
   function bindRowActions(){
     document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openProductModal(PRODUCTS.find(p=>p.id===b.dataset.edit)));
@@ -1575,6 +1617,10 @@ async function renderAdminProducts(){
   }
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addProdBtn" style="margin-bottom:16px;">+ إضافة منتج</button>
+    <div class="chip-row" id="prodCatTabs">
+      <button class="chip prod-cat-tab" data-cat="">الكل (${PRODUCTS.length})</button>
+      ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(c.name)} (${PRODUCTS.filter(p=>p.category===c.key).length})</button>`).join('')}
+    </div>
     <div class="table-wrap"><table>
       <tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th></th></tr>
       <tbody id="prodTableBody"></tbody>
@@ -1582,6 +1628,9 @@ async function renderAdminProducts(){
     <div id="prodPagination" style="margin-top:14px;"></div>
   `;
   document.getElementById('addProdBtn').onclick = ()=> openProductModal(null);
+  document.querySelectorAll('.prod-cat-tab').forEach(t=>{
+    t.onclick = ()=>{ activeCat = t.dataset.cat; page=1; draw(); };
+  });
   draw();
 }
 function renderPaginationControls(page, totalPages){

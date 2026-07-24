@@ -286,6 +286,8 @@ footer a:hover{opacity:1; color:var(--gold-soft);}
 /* ===================== Product detail ===================== */
 .pd-wrap{display:grid; grid-template-columns:1fr 1fr; gap:40px; padding:34px 0;}
 @media (max-width:820px){.pd-wrap{grid-template-columns:1fr; gap:24px;}}
+.pd-back-btn{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:8px 16px; font-family:var(--font-body); font-weight:700; font-size:13.5px; color:var(--ink); margin:14px 0 -8px;}
+.pd-back-btn:active{background:var(--ivory-2);}
 .pd-gallery-main{aspect-ratio:1/1; background:var(--ivory-2); border-radius:var(--radius); overflow:hidden; cursor:zoom-in; position:relative;}
 .pd-gallery-main img{width:100%; height:100%; object-fit:cover; transition:transform .3s;}
 .pd-thumbs{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
@@ -1053,12 +1055,21 @@ async function renderProducts(params){
     return;
   }
   let cat = params.get('cat') || '';
-  let subcat = '';
+  let subcat = params.get('subcat') || '';
   let search = '';
   let sort = 'newest';
   let maxPrice = '';
   let visibleCount = 12;
   const PAGE_SIZE = 12;
+
+  function syncUrl(){
+    const qs = new URLSearchParams();
+    if(cat) qs.set('cat', cat);
+    if(subcat) qs.set('subcat', subcat);
+    const qsStr = qs.toString();
+    const newHash = '#/products' + (qsStr ? ('?'+qsStr) : '');
+    if(location.hash !== newHash) history.replaceState(null, '', newHash);
+  }
 
   function drawSubcatRow(){
     const row = document.getElementById('subChipRow');
@@ -1071,7 +1082,7 @@ async function renderProducts(params){
       ${subs.map(s=>`<button class="chip sub-chip ${subcat===s.id?'active':''}" data-subcat="${esc(s.id)}">${esc(s.name)}</button>`).join('')}
     `;
     row.querySelectorAll('.sub-chip').forEach(c=>{
-      c.onclick = ()=>{ subcat = c.dataset.subcat; visibleCount=PAGE_SIZE; draw(); };
+      c.onclick = ()=>{ subcat = c.dataset.subcat; visibleCount=PAGE_SIZE; syncUrl(); draw(); };
     });
   }
 
@@ -1155,13 +1166,20 @@ async function renderProducts(params){
   document.getElementById('sortSelect').onchange = e=>{sort=e.target.value; visibleCount=PAGE_SIZE; draw();};
   document.getElementById('maxPriceInput').oninput = e=>{maxPrice=e.target.value; visibleCount=PAGE_SIZE; draw();};
   document.querySelectorAll('.chip-row > .chip').forEach(c=>{
-    c.onclick = ()=>{ cat = c.dataset.cat; subcat=''; visibleCount=PAGE_SIZE; draw(); };
+    c.onclick = ()=>{ cat = c.dataset.cat; subcat=''; visibleCount=PAGE_SIZE; syncUrl(); draw(); };
   });
 }
 
 /* ---------- 9) Product detail view ---------- */
+function bindBackBtn(){
+  const b = document.getElementById('pdBackBtn');
+  if(b) b.onclick = ()=> history.back();
+}
 async function renderProductDetail(id){
-  viewEl.innerHTML = `<div class="wrap pd-wrap">
+  viewEl.innerHTML = `<div class="wrap">
+    <button class="pd-back-btn" id="pdBackBtn">→ رجوع</button>
+  </div>
+  <div class="wrap pd-wrap">
     <div><div class="skeleton" style="aspect-ratio:1/1; border-radius:var(--radius);"></div></div>
     <div>
       <div class="skeleton" style="height:18px; width:40%; border-radius:6px; margin-bottom:14px;"></div>
@@ -1170,14 +1188,16 @@ async function renderProductDetail(id){
       <div class="skeleton" style="height:80px; border-radius:10px;"></div>
     </div>
   </div>`;
+  bindBackBtn();
   try{
     if(!PRODUCTS.length) await loadProducts();
     if(!CATEGORIES.length) await loadCategories();
     await loadSettings();
     await loadRatings();
   }catch(e){
-    viewEl.innerHTML = errorState('تعذّر تحميل بيانات المنتج، تحقق من اتصال الإنترنت', ()=>renderProductDetail(id));
+    viewEl.innerHTML = `<div class="wrap"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>` + errorState('تعذّر تحميل بيانات المنتج، تحقق من اتصال الإنترنت', ()=>renderProductDetail(id));
     bindRetry(()=>renderProductDetail(id));
+    bindBackBtn();
     return;
   }
 
@@ -1187,12 +1207,13 @@ async function renderProductDetail(id){
       const {data} = await withTimeout(supa.from('products').select('*').eq('id', id).single(), 15000, 'انتهت مهلة الاتصال');
       p = data;
     }catch(e){
-      viewEl.innerHTML = errorState('تعذّر تحميل المنتج، تحقق من اتصال الإنترنت', ()=>renderProductDetail(id));
+      viewEl.innerHTML = `<div class="wrap"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>` + errorState('تعذّر تحميل المنتج، تحقق من اتصال الإنترنت', ()=>renderProductDetail(id));
       bindRetry(()=>renderProductDetail(id));
+      bindBackBtn();
       return;
     }
   }
-  if(!p){ viewEl.innerHTML = `<div class="wrap state-msg">المنتج غير موجود</div>`; return; }
+  if(!p){ viewEl.innerHTML = `<div class="wrap"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div><div class="wrap state-msg">المنتج غير موجود</div>`; bindBackBtn(); return; }
 
   supa.rpc('increment_product_views', {p_id: id}).then(()=>{}).catch(()=>{});
   addRecentlyViewed(id);
@@ -1204,6 +1225,7 @@ async function renderProductDetail(id){
   const waNum = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
 
   viewEl.innerHTML = `
+    <div class="wrap"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>
     <div class="wrap pd-wrap">
       <div>
         <div class="pd-gallery-main" id="pdMain"><img src="${esc(images[0])}" id="pdMainImg"></div>
@@ -1245,6 +1267,7 @@ async function renderProductDetail(id){
       im.classList.add('active');
     };
   });
+  bindBackBtn();
   document.getElementById('pdMain').onclick = ()=>{
     document.getElementById('zoomImg').src = document.getElementById('pdMainImg').src;
     openModal('zoomModal');

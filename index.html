@@ -1563,6 +1563,21 @@ async function renderDashboard(){
   });
   const maxCount = Math.max(1, ...counts);
 
+  let visitCounts = null, visitCountsByDay = [];
+  try{
+    const [{data: vc}, {data: vd}] = await Promise.all([
+      supa.rpc('get_site_visit_counts'),
+      supa.rpc('get_recent_visits', {days: 7}),
+    ]);
+    visitCounts = (vc && vc[0]) ? vc[0] : {today_count:0, week_count:0, month_count:0};
+    const timestamps = vd || [];
+    visitCountsByDay = days.map(d=>{
+      const next = new Date(d); next.setDate(d.getDate()+1);
+      return timestamps.filter(t=>{ const c = new Date(t); return c>=d && c<next; }).length;
+    });
+  }catch(e){ visitCounts = null; }
+  const maxVisit = Math.max(1, ...visitCountsByDay);
+
   document.getElementById('adminContent').innerHTML = `
     <div class="stat-grid-v2">
       <div class="stat-card-v2 dark"><div class="stat-icon">📦</div><div class="stat-num">${PRODUCTS.length}</div><div class="stat-lbl">عدد المنتجات</div></div>
@@ -1579,6 +1594,21 @@ async function renderDashboard(){
           <div class="mini-bar-day">${dayNames[days[i].getDay()]}</div>
         </div>`).join('')}
     </div>
+    ${visitCounts ? `
+    <div class="section-head"><h2 style="font-size:18px">👥 زيارات الموقع</h2></div>
+    <div class="stat-grid-v2">
+      <div class="stat-card-v2 dark"><div class="stat-icon">📅</div><div class="stat-num">${visitCounts.today_count}</div><div class="stat-lbl">اليوم</div></div>
+      <div class="stat-card-v2 gold"><div class="stat-icon">🗓️</div><div class="stat-num">${visitCounts.week_count}</div><div class="stat-lbl">آخر 7 أيام</div></div>
+      <div class="stat-card-v2" style="grid-column:1/-1;"><div class="stat-icon">📆</div><div class="stat-num">${visitCounts.month_count}</div><div class="stat-lbl">آخر 30 يوم</div></div>
+    </div>
+    <div class="mini-chart">
+      ${visitCountsByDay.map((c,i)=>`
+        <div class="mini-bar-col">
+          <div class="mini-bar-track"><div class="mini-bar" style="height:${c ? (c/maxVisit*100) : 4}%"></div></div>
+          <div class="mini-bar-val">${c}</div>
+          <div class="mini-bar-day">${dayNames[days[i].getDay()]}</div>
+        </div>`).join('')}
+    </div>` : ''}
     ${lowStock.length ? `
     <div class="section-head"><h2 style="font-size:18px">⚠️ منتجات منخفضة الكمية</h2></div>
     <div class="table-wrap" style="margin-bottom:24px;"><table>
@@ -2158,6 +2188,16 @@ document.getElementById('banSaveBtn').onclick = async ()=>{
 /* ---------- 12) Boot ---------- */
 loadSettings();
 route();
+(function recordVisitOnce(){
+  try{
+    const onAdmin = location.hash.replace('#','').startsWith('/admin');
+    if(onAdmin) return;
+    if(sessionStorage.getItem('as_visited')) return;
+    sessionStorage.setItem('as_visited','1');
+    supa.rpc('record_site_visit').then(()=>{}).catch(()=>{});
+  }catch(e){}
+})();
+
 </script>
 </body>
 </html>

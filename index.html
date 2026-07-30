@@ -1608,8 +1608,11 @@ async function renderAdminProducts(){
   const PAGE_SIZE = 15;
   let page = 1;
   let activeCat = '';
+  let searchQ = '';
   function filtered(){
-    return activeCat ? PRODUCTS.filter(p=>p.category===activeCat) : PRODUCTS;
+    let list = activeCat ? PRODUCTS.filter(p=>p.category===activeCat) : PRODUCTS;
+    if(searchQ) list = list.filter(p=> (p.name||'').includes(searchQ));
+    return list;
   }
   function draw(){
     const list = filtered();
@@ -1627,7 +1630,7 @@ async function renderAdminProducts(){
             <button class="act-edit" data-edit="${p.id}">تعديل</button>
             <button class="act-del" data-del="${p.id}">حذف</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan=6>لا توجد منتجات في هذا القسم</td></tr>';
+        </tr>`).join('') || `<tr><td colspan=6>${searchQ ? 'لا توجد منتجات مطابقة للبحث' : 'لا توجد منتجات في هذا القسم'}</td></tr>`;
     bindRowActions();
     document.getElementById('prodPagination').innerHTML = renderPaginationControls(page, totalPages);
     bindPaginationClicks('prodPagination', p=>{ page=p; draw(); });
@@ -1646,6 +1649,9 @@ async function renderAdminProducts(){
   }
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addProdBtn" style="margin-bottom:16px;">+ إضافة منتج</button>
+    <div class="toolbar" style="margin-bottom:14px;">
+      <input type="text" id="prodSearchInput" placeholder="ابحث بالاسم...">
+    </div>
     <div class="chip-row" id="prodCatTabs">
       <button class="chip prod-cat-tab" data-cat="">الكل (${PRODUCTS.length})</button>
       ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(c.name)} (${PRODUCTS.filter(p=>p.category===c.key).length})</button>`).join('')}
@@ -1660,6 +1666,11 @@ async function renderAdminProducts(){
   document.querySelectorAll('.prod-cat-tab').forEach(t=>{
     t.onclick = ()=>{ activeCat = t.dataset.cat; page=1; draw(); };
   });
+  let searchDebounce;
+  document.getElementById('prodSearchInput').oninput = (e)=>{
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(()=>{ searchQ = e.target.value.trim(); page=1; draw(); }, 250);
+  };
   draw();
 }
 function renderPaginationControls(page, totalPages){

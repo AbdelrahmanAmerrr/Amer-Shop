@@ -139,8 +139,8 @@ header.site{
 .stars-count{color:var(--ink-soft); font-size:11px;}
 .stars-lg .stars{font-size:22px;}
 .stars-lg .stars-count{font-size:13px;}
-.rate-widget{display:flex; align-items:center; gap:4px; margin-top:4px;}
-.rate-star{font-size:26px; color:#d8cdb8; cursor:pointer; transition:transform .1s, color .15s;}
+.rate-widget{display:flex; align-items:center; gap:2px; margin-top:4px;}
+.rate-star{font-size:30px; color:#d8cdb8; cursor:pointer; transition:transform .1s, color .15s; padding:8px; margin:-8px; line-height:1; touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none;}
 .rate-star.active{color:var(--gold);}
 .rate-star:active{transform:scale(1.2);}
 
@@ -1296,21 +1296,23 @@ async function renderProductDetail(id){
         const n = Number(star.dataset.star);
         rateWidget.querySelectorAll('.rate-star').forEach(s=> s.classList.toggle('active', Number(s.dataset.star)<=n));
       };
-      star.onclick = async ()=>{
-        if(rateWidget.dataset.busy) return;
-        rateWidget.dataset.busy = '1';
-        const stars = Number(star.dataset.star);
-        try{
-          const {error} = await withTimeout(supa.from('ratings').insert({product_id:p.id, stars}), 15000, 'انتهت مهلة الاتصال');
-          if(error) throw error;
-          markRated(p.id);
-          toast('شكرًا لتقييمك! ⭐');
-          renderProductDetail(id);
-        }catch(e){
-          toast('تعذّر إرسال التقييم، حاول مرة أخرى');
-          delete rateWidget.dataset.busy;
-        }
-      };
+    });
+    rateWidget.addEventListener('click', async (e)=>{
+      const star = e.target.closest('.rate-star');
+      if(!star) return;
+      if(rateWidget.dataset.busy) return;
+      rateWidget.dataset.busy = '1';
+      const stars = Number(star.dataset.star);
+      try{
+        const {error} = await withTimeout(supa.from('ratings').insert({product_id:p.id, stars}), 15000, 'انتهت مهلة الاتصال');
+        if(error) throw error;
+        markRated(p.id);
+        toast('شكرًا لتقييمك! ⭐');
+        renderProductDetail(id);
+      }catch(e){
+        toast('تعذّر إرسال التقييم، حاول مرة أخرى');
+        delete rateWidget.dataset.busy;
+      }
     });
   }
   bindWishButtons();

@@ -847,7 +847,17 @@ function parseHash(){
   const params = new URLSearchParams(qs||'');
   return {path: path || '/', params};
 }
-window.addEventListener('hashchange', route);
+const scrollPositions = {};
+window.addEventListener('hashchange', async (e)=>{
+  let oldHash = '#/';
+  try{ oldHash = new URL(e.oldURL).hash || '#/'; }catch(err){}
+  scrollPositions[oldHash] = window.scrollY;
+  await route();
+  const newHash = location.hash || '#/';
+  requestAnimationFrame(()=>{
+    window.scrollTo(0, scrollPositions[newHash] != null ? scrollPositions[newHash] : 0);
+  });
+});
 document.querySelectorAll('.bn-item').forEach(el=>{
   el.addEventListener('click', ()=>{
     el.classList.add('bn-bounce');
@@ -872,7 +882,6 @@ function updateBottomNav(path){
 }
 async function route(){
   const {path, params} = parseHash();
-  window.scrollTo(0,0);
   updateBottomNav(path);
   if(path==='/') return renderHome();
   if(path==='/products') return renderProducts(params);

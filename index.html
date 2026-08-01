@@ -322,14 +322,6 @@ footer a:hover{opacity:1; color:var(--gold-soft);}
 .field textarea{min-height:80px; resize:vertical;}
 .modal-close{position:absolute; top:16px; inset-inline-end:16px; font-size:20px; width:34px; height:34px; border-radius:50%; background:var(--ivory-2);}
 .modal-box{position:relative;}
-.order-confirm{text-align:center; padding:10px 0;}
-.order-confirm .num{font-family:var(--font-display); font-size:30px; color:var(--gold); margin:14px 0 4px;}
-.status-pill{display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700; background:var(--ivory-2);}
-.status-new{background:#EAF2FF; color:#2563EB;}
-.status-contact{background:#FFF4D6; color:#B8860B;}
-.status-reserved{background:#E9E3FF; color:#6D3FD1;}
-.status-sold{background:#E1F7E7; color:#1E9E4A;}
-.status-cancelled{background:#FCE4E4; color:#C0392B;}
 
 /* ===================== Admin ===================== */
 .admin-shell{display:grid; grid-template-columns:220px 1fr; min-height:100vh;}
@@ -385,7 +377,6 @@ table th{background:var(--ivory-2); font-weight:700;}
 .promo-banner p{font-size:13.5px; opacity:.9;}
 
 /* ===================== Notification badge ===================== */
-.tab-badge{display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; border-radius:20px; background:#E4572E; color:#fff; font-size:11px; font-weight:800; margin-inline-start:6px;}
 </style>
 </head>
 <body>
@@ -402,7 +393,6 @@ table th{background:var(--ivory-2); font-weight:700;}
       <a href="#/products?cat=toys" data-route="cat">ألعاب أطفال</a>
       <a href="#/products?cat=women" data-route="cat">إكسسوارات حريمي</a>
       <a href="#/products?cat=men" data-route="cat">إكسسوارات رجالي</a>
-      <a href="#/my-orders" data-route="my-orders">طلباتي</a>
       <a href="#/wishlist" data-route="wishlist">❤️ المفضلة</a>
     </nav>
   </div>
@@ -434,13 +424,6 @@ table th{background:var(--ivory-2); font-weight:700;}
       </span>
       <span class="bn-label">المفضلة</span>
     </a>
-    <a href="#/my-orders" class="bn-item" data-bn="my-orders">
-      <span class="bn-icon">
-        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 12 4l8.5 4.5v8L12 21l-8.5-4.5Z"/><path d="M3.9 8.6 12 12.8l8.1-4.2M12 12.8V21"/></svg>
-        <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.3 2.5 7.3a1 1 0 0 0 0 1.77l8.98 4.66a1 1 0 0 0 .94 0l8.98-4.66a1 1 0 0 0 0-1.77Z"/><path d="M2.3 10.2v6.6a1 1 0 0 0 .54.89l8.7 4.5a1 1 0 0 0 .92 0V13.3Z" opacity=".55"/><path d="M21.7 10.2v6.6a1 1 0 0 1-.54.89l-8.7 4.5a1 1 0 0 1-.46.11V13.3Z"/></svg>
-      </span>
-      <span class="bn-label">طلباتي</span>
-    </a>
   </div>
 </nav>
 
@@ -455,28 +438,6 @@ table th{background:var(--ivory-2); font-weight:700;}
 
 </div>
 
-<!-- ============================================================= Booking Modal ============================================================= -->
-<div class="modal-overlay" id="bookModal">
-  <div class="modal-box">
-    <button class="modal-close" data-close="bookModal">✕</button>
-    <div id="bookForm">
-      <h3>احجز الآن</h3>
-      <div class="field"><label>الاسم</label><input type="text" id="bkName" placeholder="اسمك بالكامل"></div>
-      <div class="field"><label>رقم الهاتف</label><input type="tel" id="bkPhone" placeholder="01xxxxxxxxx"></div>
-      <div class="field"><label>الكمية</label><input type="number" id="bkQty" min="1" value="1"></div>
-      <div class="field"><label>ملاحظات (اختياري)</label><textarea id="bkNotes" placeholder="أي تفاصيل إضافية"></textarea></div>
-      <div id="bkTotalRow" style="font-weight:800; margin-bottom:14px; font-size:15px;"></div>
-      <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="bkSubmit">تأكيد الحجز</button>
-    </div>
-    <div id="bookConfirm" class="order-confirm hidden">
-      <div style="font-size:40px;">✅</div>
-      <h3 style="margin-top:10px;">تم إرسال طلبك بنجاح</h3>
-      <div class="num" id="orderNumOut">#0000</div>
-      <p>حالة الطلب: <span class="status-pill status-new">جديد</span></p>
-      <button class="btn-pill btn-outline" style="margin-top:18px;" data-close="bookModal">إغلاق</button>
-    </div>
-  </div>
-</div>
 
 <!-- ============================================================= Image zoom modal ============================================================= -->
 <div class="modal-overlay" id="zoomModal">
@@ -508,8 +469,6 @@ table th{background:var(--ivory-2); font-weight:700;}
       <button data-tab="dashboard" class="tab-btn active">📊 لوحة البيانات</button>
       <button data-tab="products" class="tab-btn">🧸 المنتجات</button>
       <button data-tab="categories" class="tab-btn">🗂️ الأقسام</button>
-      <button data-tab="orders" class="tab-btn">📦 الطلبات <span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
-      <button data-tab="customers" class="tab-btn">👥 العملاء</button>
       <button data-tab="banners" class="tab-btn">🏷️ العروض والبانرات</button>
       <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
@@ -728,7 +687,6 @@ document.addEventListener('click', e=>{
 });
 function fmtPrice(n){ return Number(n||0).toLocaleString('ar-EG') + ' ج.م'; }
 function fmtDate(iso){ return iso ? new Date(iso).toLocaleDateString('ar-EG') : '—'; }
-function genOrderNumber(){ return Math.floor(100000 + Math.random()*899999); }
 const ICON_WHATSAPP = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.7-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.34.44-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.9-2.18-.24-.58-.48-.5-.66-.5-.17 0-.37-.02-.56-.02-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.7-.7 1.94-1.37.24-.67.24-1.25.17-1.37-.07-.12-.26-.2-.56-.35z"/><path d="M12 2.5C6.75 2.5 2.5 6.75 2.5 12c0 1.77.48 3.42 1.32 4.84L2.5 21.5l4.8-1.26A9.44 9.44 0 0 0 12 21.5c5.25 0 9.5-4.25 9.5-9.5S17.25 2.5 12 2.5Zm0 17.2c-1.55 0-3-.42-4.24-1.14l-.3-.18-2.85.75.76-2.78-.2-.29A7.68 7.68 0 0 1 4.3 12c0-4.25 3.46-7.7 7.7-7.7 4.25 0 7.7 3.45 7.7 7.7 0 4.25-3.45 7.7-7.7 7.7Z"/></svg>`;
 const ICON_INSTAGRAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>`;
 const ICON_FACEBOOK = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 21v-7.8h2.6l.4-3h-3v-1.9c0-.87.24-1.46 1.5-1.46h1.6V4.1c-.28-.04-1.22-.12-2.32-.12-2.3 0-3.87 1.4-3.87 3.98v2.22H8.8v3h2.6V21h3.1Z"/></svg>`;
@@ -747,8 +705,6 @@ function catName(key){
   const fromDb = (CATEGORIES.find(c=>c.key===key)||{}).name;
   return fromDb || CAT_LABELS[key] || key;
 }
-const STATUS_LABELS = {new:'جديد', contacting:'جاري التواصل', reserved:'تم الحجز', sold:'تم البيع', cancelled:'ملغي'};
-const STATUS_CLASS = {new:'status-new', contacting:'status-contact', reserved:'status-reserved', sold:'status-sold', cancelled:'status-cancelled'};
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* ---------- Wishlist (محفوظة على الجهاز فقط) ---------- */
@@ -902,7 +858,6 @@ function updateBottomNav(path){
   let key = 'home';
   if(path==='/products' || path.startsWith('/product/')) key = 'products';
   else if(path==='/wishlist') key = 'wishlist';
-  else if(path==='/my-orders') key = 'my-orders';
   else if(path==='/') key = 'home';
   else key = null;
 
@@ -922,7 +877,6 @@ async function route(){
   if(path==='/') return renderHome();
   if(path==='/products') return renderProducts(params);
   if(path.startsWith('/product/')) return renderProductDetail(path.split('/product/')[1]);
-  if(path==='/my-orders') return renderMyOrders();
   if(path==='/wishlist') return renderWishlist();
   if(path==='/admin') return showAdmin();
   renderHome();
@@ -1263,7 +1217,6 @@ async function renderProductDetail(id){
         <p class="pd-desc">${esc(p.description||'')}</p>
         <div class="pd-qty">الكمية المتوفرة: ${p.status==='out' ? '0 (غير متوفر)' : (p.quantity ?? '—')}</div>
         <div class="pd-actions">
-          <button class="btn-pill btn-gold" id="bookNowBtn" ${p.status==='out'?'disabled style="opacity:.5"':''}>احجز الآن</button>
           ${waNum ? `<a class="btn-pill btn-whatsapp" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent('مرحبًا، أنا مهتم بمنتج: '+p.name)}">اطلب عبر واتساب</a>` : ''}
           ${igLink ? `<a class="btn-pill btn-instagram" target="_blank" href="${esc(igLink)}">اطلب عبر انستجرام</a>` : ''}
           <button class="btn-pill btn-outline" id="shareBtn">مشاركة</button>
@@ -1320,8 +1273,6 @@ async function renderProductDetail(id){
     if(navigator.share){ navigator.share({title:p.name, url}); }
     else { await navigator.clipboard.writeText(url); toast('تم نسخ رابط المنتج'); }
   };
-  const bookBtn = document.getElementById('bookNowBtn');
-  if(bookBtn) bookBtn.onclick = ()=> openBooking(p);
   document.getElementById('pdWishBtn').onclick = ()=>{
     const active = toggleWish(p.id);
     const btn = document.getElementById('pdWishBtn');
@@ -1356,113 +1307,6 @@ async function renderProductDetail(id){
   bindWishButtons();
 }
 
-/* ---------- 10) Booking flow ---------- */
-let currentBookingProduct = null;
-function updateBookingTotal(){
-  const qty = Number(document.getElementById('bkQty').value)||1;
-  const base = Number(currentBookingProduct.price||0) * qty;
-  document.getElementById('bkTotalRow').textContent = `الإجمالي: ${fmtPrice(base)}`;
-  return {base};
-}
-function openBooking(p){
-  currentBookingProduct = p;
-  document.getElementById('bookForm').classList.remove('hidden');
-  document.getElementById('bookConfirm').classList.add('hidden');
-  document.getElementById('bkName').value='';
-  document.getElementById('bkPhone').value='';
-  document.getElementById('bkQty').value=1;
-  document.getElementById('bkNotes').value='';
-  updateBookingTotal();
-  openModal('bookModal');
-}
-document.getElementById('bkQty').addEventListener('input', ()=>{ if(currentBookingProduct) updateBookingTotal(); });
-document.getElementById('bkSubmit').onclick = async ()=>{
-  const name = document.getElementById('bkName').value.trim();
-  const phone = document.getElementById('bkPhone').value.trim();
-  const qty = Number(document.getElementById('bkQty').value)||1;
-  const notes = document.getElementById('bkNotes').value.trim();
-  if(!name || !phone){ toast('من فضلك أدخل الاسم ورقم الهاتف'); return; }
-  const {base} = updateBookingTotal();
-  const orderNumber = genOrderNumber();
-  const btn = document.getElementById('bkSubmit');
-  btn.textContent='جارِ الإرسال...'; btn.disabled=true;
-  try{
-    const {error} = await withTimeout(supa.from('orders').insert({
-      order_number: orderNumber,
-      product_id: currentBookingProduct.id,
-      product_name: currentBookingProduct.name,
-      customer_name: name,
-      phone, quantity: qty, notes,
-      status:'new',
-      total: base
-    }), 15000, 'انتهت مهلة الاتصال');
-    if(error) throw error;
-    localStorage.setItem('as_last_phone', phone);
-    document.getElementById('bookForm').classList.add('hidden');
-    document.getElementById('bookConfirm').classList.remove('hidden');
-    document.getElementById('orderNumOut').textContent = '#'+orderNumber;
-  }catch(e){
-    toast(e && e.message==='انتهت مهلة الاتصال' ? 'انتهت مهلة الاتصال، تحقق من الإنترنت وحاول مرة أخرى' : 'حدث خطأ، حاول مرة أخرى');
-  }
-  btn.textContent='تأكيد الحجز'; btn.disabled=false;
-};
-
-/* ---------- 11) My orders ---------- */
-async function renderMyOrders(){
-  const phone = localStorage.getItem('as_last_phone') || '';
-  viewEl.innerHTML = `
-    <div class="wrap section">
-      <div class="section-head"><h2>طلباتي</h2></div>
-      <div class="toolbar">
-        <input type="tel" id="lookupPhone" placeholder="أدخل رقم الهاتف اللي حجزت بيه" value="${esc(phone)}">
-        <button class="btn-pill btn-gold" id="lookupBtn">عرض الطلبات</button>
-      </div>
-      <div id="ordersList"></div>
-    </div>`;
-  async function lookup(){
-    const ph = document.getElementById('lookupPhone').value.trim();
-    if(!ph) return;
-    document.getElementById('ordersList').innerHTML = `<div class="state-msg">جارِ البحث...</div>`;
-    let data, error;
-    try{
-      ({data, error} = await withTimeout(supa.rpc('get_orders_by_phone', {p_phone: ph}), 15000, 'انتهت مهلة الاتصال'));
-    }catch(e){
-      document.getElementById('ordersList').innerHTML = errorState('تعذّر البحث، تحقق من اتصال الإنترنت', lookup);
-      bindRetry(lookup);
-      return;
-    }
-    const orders = (!error && data) ? data : [];
-    document.getElementById('ordersList').innerHTML = orders.length ? `
-      <div class="table-wrap"><table>
-        <tr><th>رقم الطلب</th><th>المنتج</th><th>الكمية</th><th>التاريخ</th><th>الحالة</th><th></th></tr>
-        ${orders.map(o=>`
-          <tr>
-            <td>#${o.order_number}</td>
-            <td>${esc(o.product_name)}</td>
-            <td>${o.quantity}</td>
-            <td>${fmtDate(o.created_at)}</td>
-            <td><span class="status-pill ${STATUS_CLASS[o.status]}">${STATUS_LABELS[o.status]}</span></td>
-            <td>${o.status==='new' ? `<button class="row-actions act-del" style="padding:6px 10px;border-radius:7px;" data-cancel="${o.id}">إلغاء</button>` : ''}</td>
-          </tr>`).join('')}
-      </table></div>
-    ` : `<div class="state-msg">لا توجد طلبات بهذا الرقم</div>`;
-    document.querySelectorAll('[data-cancel]').forEach(b=>{
-      b.onclick = async ()=>{
-        if(b.disabled) return;
-        b.disabled = true;
-        try{
-          await withTimeout(supa.from('orders').update({status:'cancelled'}).eq('id', b.dataset.cancel), 15000, 'انتهت مهلة الاتصال');
-          toast('تم إلغاء الطلب'); lookup();
-        }catch(e){
-          toast('تعذّر إلغاء الطلب، تحقق من اتصال الإنترنت');
-          b.disabled = false;
-        }
-      };
-    });
-  }
-  document.getElementById('lookupBtn').onclick = lookup;
-  if(phone) lookup();
-}
 
 /* ---------- 11.5) Wishlist page ---------- */
 async function renderWishlist(){
@@ -1496,21 +1340,7 @@ function showAdmin(){
     toggleAdminUI(!!session);
   });
 }
-let newOrdersCount = 0;
-let realtimeSubscribed = false;
-function subscribeToNewOrders(){
-  if(realtimeSubscribed) return;
-  realtimeSubscribed = true;
-  supa.channel('orders-changes')
-    .on('postgres_changes', {event:'INSERT', schema:'public', table:'orders'}, payload=>{
-      newOrdersCount++;
-      const badge = document.getElementById('newOrdersBadge');
-      badge.textContent = newOrdersCount;
-      badge.classList.remove('hidden');
-      toast('📦 طلب جديد وصل: ' + (payload.new.product_name||''));
-    })
-    .subscribe();
-}
+
 async function checkAdminSession(){
   const {data} = await supa.auth.getSession();
   toggleAdminUI(!!data.session);
@@ -1520,7 +1350,6 @@ function toggleAdminUI(loggedIn){
     document.getElementById('adminLoginScreen').classList.add('hidden');
     document.getElementById('adminPanel').classList.remove('hidden');
     loadAdminTab('dashboard');
-    subscribeToNewOrders();
   }else{
     document.getElementById('adminLoginScreen').classList.remove('hidden');
     document.getElementById('adminPanel').classList.add('hidden');
@@ -1561,20 +1390,14 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   };
 });
 
-const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', customers:'إدارة العملاء', banners:'العروض والبانرات', settings:'الإعدادات'};
+const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', banners:'العروض والبانرات', settings:'الإعدادات'};
 async function loadAdminTab(tab){
   document.getElementById('adminTabTitle').textContent = TAB_TITLES[tab];
   const content = document.getElementById('adminContent');
   content.innerHTML = `<div class="state-msg">جارِ التحميل...</div>`;
-  if(tab==='orders'){
-    newOrdersCount = 0;
-    document.getElementById('newOrdersBadge').classList.add('hidden');
-  }
   if(tab==='dashboard') return renderDashboard();
   if(tab==='products') return renderAdminProducts();
   if(tab==='categories') return renderAdminCategories();
-  if(tab==='orders') return renderAdminOrders();
-  if(tab==='customers') return renderAdminCustomers();
   if(tab==='banners') return renderAdminBanners();
   if(tab==='settings') return renderAdminSettings();
 }
@@ -1582,11 +1405,6 @@ async function loadAdminTab(tab){
 async function renderDashboard(){
   try{
     await Promise.all([loadProducts(), loadCategories()]);
-    const {data: ordersData, error} = await withTimeout(supa.from('orders').select('*'), 15000, 'انتهت مهلة الاتصال');
-    if(error) throw error;
-    const orders = ordersData || [];
-  const newOrders = orders.filter(o=>o.status==='new').length;
-  const totalSales = orders.filter(o=>o.status==='sold').reduce((s,o)=> s + Number(o.total||0), 0);
   const lowStock = PRODUCTS.filter(p=> (p.quantity??0) <= 3 && p.status!=='out').slice(0,8);
   const mostViewed = [...PRODUCTS].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);
 
@@ -1594,11 +1412,6 @@ async function renderDashboard(){
   const days = [...Array(7)].map((_,i)=>{
     const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(6-i)); return d;
   });
-  const counts = days.map(d=>{
-    const next = new Date(d); next.setDate(d.getDate()+1);
-    return orders.filter(o=>{ const c = new Date(o.created_at); return c>=d && c<next; }).length;
-  });
-  const maxCount = Math.max(1, ...counts);
 
   let visitCounts = null, visitCountsByDay = [];
   try{
@@ -1618,18 +1431,7 @@ async function renderDashboard(){
   document.getElementById('adminContent').innerHTML = `
     <div class="stat-grid-v2">
       <div class="stat-card-v2 dark"><div class="stat-icon">📦</div><div class="stat-num">${PRODUCTS.length}</div><div class="stat-lbl">عدد المنتجات</div></div>
-      <div class="stat-card-v2 gold"><div class="stat-icon">🆕</div><div class="stat-num">${newOrders}</div><div class="stat-lbl">طلبات جديدة</div></div>
-      <div class="stat-card-v2"><div class="stat-icon">📋</div><div class="stat-num">${orders.length}</div><div class="stat-lbl">إجمالي الطلبات</div></div>
-      <div class="stat-card-v2"><div class="stat-icon">💰</div><div class="stat-num">${fmtPrice(totalSales)}</div><div class="stat-lbl">إجمالي المبيعات (المكتملة)</div></div>
-    </div>
-    <div class="section-head"><h2 style="font-size:18px">📈 الطلبات آخر 7 أيام</h2></div>
-    <div class="mini-chart">
-      ${counts.map((c,i)=>`
-        <div class="mini-bar-col">
-          <div class="mini-bar-track"><div class="mini-bar" style="height:${c ? (c/maxCount*100) : 4}%"></div></div>
-          <div class="mini-bar-val">${c}</div>
-          <div class="mini-bar-day">${dayNames[days[i].getDay()]}</div>
-        </div>`).join('')}
+      <div class="stat-card-v2 gold"><div class="stat-icon">👁</div><div class="stat-num">${mostViewed.reduce((s,p)=>s+(p.views||0),0)}</div><div class="stat-lbl">إجمالي المشاهدات</div></div>
     </div>
     ${visitCounts ? `
     <div class="section-head"><h2 style="font-size:18px">👥 زيارات الموقع</h2></div>
@@ -1986,63 +1788,6 @@ document.getElementById('catSaveBtn').onclick = async ()=>{
   btn.disabled = false; btn.textContent = 'حفظ القسم';
 };
 
-async function renderAdminOrders(){
-  let data;
-  try{
-    ({data} = await withTimeout(supa.from('orders').select('*').order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال'));
-  }catch(e){
-    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل الطلبات', renderAdminOrders);
-    bindRetry(renderAdminOrders);
-    return;
-  }
-  const orders = data || [];
-  const PAGE_SIZE = 15;
-  let page = 1;
-  const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE));
-  function bindStatusSelects(){
-    document.querySelectorAll('[data-order]').forEach(sel=>{
-      sel.onchange = async ()=>{
-        if(sel.disabled) return;
-        sel.disabled = true;
-        try{
-          const {error} = await withTimeout(supa.from('orders').update({status: sel.value}).eq('id', sel.dataset.order), 15000, 'انتهت مهلة الاتصال');
-          if(error) throw error;
-          toast('تم تحديث حالة الطلب');
-        }catch(e){ handleAdminError(e); }
-        sel.disabled = false;
-      };
-    });
-  }
-  function draw(){
-    const pageItems = orders.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
-    document.getElementById('ordersTableBody').innerHTML = pageItems.map(o=>`
-        <tr>
-          <td>#${o.order_number}</td>
-          <td>${esc(o.customer_name)}</td>
-          <td>${esc(o.phone)}</td>
-          <td>${esc(o.product_name)}</td>
-          <td>${o.quantity}</td>
-          <td>${fmtDate(o.created_at)}</td>
-          <td>
-            <select class="select-status" data-order="${o.id}">
-              ${Object.keys(STATUS_LABELS).map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
-            </select>
-          </td>
-        </tr>`).join('') || '<tr><td colspan=7>لا توجد طلبات بعد</td></tr>';
-    bindStatusSelects();
-    document.getElementById('ordersPagination').innerHTML = renderPaginationControls(page, totalPages);
-    bindPaginationClicks('ordersPagination', p=>{ page=p; draw(); });
-  }
-  document.getElementById('adminContent').innerHTML = `
-    <div class="table-wrap"><table>
-      <tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>المنتج</th><th>الكمية</th><th>التاريخ</th><th>الحالة</th></tr>
-      <tbody id="ordersTableBody"></tbody>
-    </table></div>
-    <div id="ordersPagination" style="margin-top:14px;"></div>
-  `;
-  draw();
-}
-
 async function renderAdminSettings(){
   await loadSettings();
   document.getElementById('adminContent').innerHTML = `
@@ -2075,51 +1820,6 @@ async function renderAdminSettings(){
     }catch(e){ handleAdminError(e); }
     btn.disabled = false; btn.textContent = 'حفظ الإعدادات';
   };
-}
-
-async function renderAdminCustomers(){
-  let data;
-  try{
-    ({data} = await withTimeout(supa.from('orders').select('*'), 15000, 'انتهت مهلة الاتصال'));
-  }catch(e){
-    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل العملاء', renderAdminCustomers);
-    bindRetry(renderAdminCustomers);
-    return;
-  }
-  const orders = data || [];
-  const map = {};
-  orders.forEach(o=>{
-    const key = o.phone || 'غير معروف';
-    if(!map[key]) map[key] = {name:o.customer_name, phone:o.phone, count:0, total:0, last:o.created_at};
-    map[key].count++;
-    if(o.status==='sold') map[key].total += Number(o.total||0);
-    if(new Date(o.created_at) > new Date(map[key].last)) map[key].last = o.created_at;
-  });
-  const customers = Object.values(map).sort((a,b)=> new Date(b.last)-new Date(a.last));
-  const PAGE_SIZE = 15;
-  let page = 1;
-  const totalPages = Math.max(1, Math.ceil(customers.length / PAGE_SIZE));
-  function draw(){
-    const pageItems = customers.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
-    document.getElementById('custTableBody').innerHTML = pageItems.map(c=>`
-        <tr>
-          <td>${esc(c.name)}</td>
-          <td>${esc(c.phone)}</td>
-          <td>${c.count}</td>
-          <td>${fmtPrice(c.total)}</td>
-          <td>${fmtDate(c.last)}</td>
-        </tr>`).join('') || '<tr><td colspan=5>لا يوجد عملاء بعد</td></tr>';
-    document.getElementById('custPagination').innerHTML = renderPaginationControls(page, totalPages);
-    bindPaginationClicks('custPagination', p=>{ page=p; draw(); });
-  }
-  document.getElementById('adminContent').innerHTML = `
-    <div class="table-wrap"><table>
-      <tr><th>الاسم</th><th>الهاتف</th><th>عدد الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr>
-      <tbody id="custTableBody"></tbody>
-    </table></div>
-    <div id="custPagination" style="margin-top:14px;"></div>
-  `;
-  draw();
 }
 
 async function renderAdminBanners(){

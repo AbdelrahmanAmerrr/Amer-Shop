@@ -557,6 +557,58 @@ table th{background:var(--ivory-2); font-weight:700;}
 .ga-row-head b{display:block; font-size:14.5px;}
 .ga-row-head small{display:block; color:var(--ink-soft); font-size:12px;}
 .ga-ico-sm{font-size:24px; line-height:1;}
+
+/* ===================== Gift results v3 (ranked + reasons) ===================== */
+.gf-how{text-align:center; color:var(--ink-soft); font-size:12.5px; margin:-6px 0 12px;}
+.gf-sort{justify-content:center; margin-bottom:18px;}
+.gf-sub-title{font-weight:800; font-size:16px; margin:4px 0 12px;}
+.gf-feature{display:grid; grid-template-columns:42% 1fr; background:#fff; border:1.5px solid var(--gold-soft); border-radius:18px; overflow:hidden; margin-bottom:22px; box-shadow:var(--shadow); color:var(--ink);}
+.gf-feature-img{position:relative; aspect-ratio:1/1; background:var(--ivory-2);}
+.gf-feature-img img{width:100%; height:100%; object-fit:cover;}
+.gf-feature-ribbon{position:absolute; top:10px; inset-inline-start:0; padding:4px 12px 4px 10px; background:linear-gradient(135deg,#E4C88C,#B8892F); color:#fff; font-size:11.5px; font-weight:800; border-radius:0 20px 20px 0;}
+[dir="rtl"] .gf-feature-ribbon{border-radius:20px 0 0 20px; padding:4px 10px 4px 12px;}
+.gf-feature-body{padding:14px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:2px; min-width:0;}
+.gf-feature-body h3{font-size:16.5px; font-weight:800; line-height:1.4;}
+.gf-reasons{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.gf-chip{display:inline-block; padding:3px 10px; border-radius:20px; background:#FFF2D6; color:#8a6516; font-size:11.5px; font-weight:800;}
+.gf-why{position:absolute; bottom:8px; inset-inline:8px; padding:4px 8px; border-radius:8px; background:rgba(36,28,40,.78); color:#fff; font-size:11.5px; font-weight:700; text-align:center; backdrop-filter:blur(4px);}
+@media (max-width:420px){ .gf-feature{grid-template-columns:40% 1fr;} .gf-feature-body h3{font-size:15px;} }
+
+/* ===================== Gift finder v4: stepper, filter chips, bottom sheet ===================== */
+.gf-stepper{display:flex; align-items:flex-start; margin-bottom:24px;}
+.gf-step{display:flex; flex-direction:column; align-items:center; gap:6px; flex:none; font-size:11.5px; font-weight:700; color:var(--ink-soft); background:none; padding:0;}
+.gf-step:disabled{cursor:default;}
+.gf-step .dot{width:32px; height:32px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; background:#fff;}
+.gf-step.on{color:var(--ink);}
+.gf-step.on .dot{background:var(--ink); border-color:var(--ink); color:#fff;}
+.gf-step.done{color:var(--gold);}
+.gf-step.done .dot{background:var(--gold); border-color:var(--gold); color:#fff;}
+.gf-step-line{flex:1; height:2px; background:var(--line); margin:15px 8px 0;}
+.gf-step-line.done{background:var(--gold);}
+.gf-opt .gf-ico{width:58px; height:58px; border-radius:50%; background:var(--ivory-2); display:flex; align-items:center; justify-content:center; font-size:28px; line-height:1; transition:background .2s;}
+.gf-opt.sel .gf-ico, .gf-opt:hover .gf-ico{background:#FFF2D6;}
+.gf-options.three .gf-opt .gf-ico{width:66px; height:66px; font-size:34px;}
+.gf-hero.compact{margin:30px 0 14px; padding:34px 16px 14px;}
+.gf-hero.compact h2{font-size:21px; margin-bottom:0;}
+.gf-filters{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;}
+.gf-fchip{position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:9px 12px; background:#fff; border:1.5px solid var(--line); border-radius:14px; text-align:start; min-width:0;}
+.gf-fchip small{font-size:10.5px; color:var(--ink-soft); font-weight:600;}
+.gf-fchip b{font-size:13px; font-weight:800; max-width:100%; padding-inline-end:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.gf-fchip i{position:absolute; inset-inline-end:9px; top:50%; transform:translateY(-50%); font-style:normal; color:var(--gold); font-size:11px;}
+.gf-seg{display:flex; background:var(--ivory-2); border-radius:14px; padding:4px; margin-bottom:18px;}
+.gf-seg button{flex:1; padding:8px 6px; border-radius:11px; font-size:13px; font-weight:700; color:var(--ink-soft); transition:background .2s;}
+.gf-seg button.active{background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(36,28,40,.12);}
+.sheet-overlay{position:fixed; inset:0; background:rgba(36,28,40,.5); z-index:230; opacity:0; pointer-events:none; transition:opacity .25s;}
+.sheet-overlay.open{opacity:1; pointer-events:all;}
+.sheet{position:fixed; inset-inline:0; bottom:0; max-width:560px; margin:0 auto; background:var(--ivory); z-index:240; border-radius:22px 22px 0 0; padding:10px 18px calc(18px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); max-height:80vh; overflow-y:auto;}
+.sheet.open{transform:translateY(0);}
+.sheet-grab{width:44px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 12px;}
+.sheet h3{font-family:var(--font-body); font-weight:800; font-size:18px; margin-bottom:12px;}
+.sheet-opt{display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; margin-bottom:8px; background:#fff; border:1.5px solid var(--line); border-radius:14px; font-weight:700; font-size:15px; text-align:start;}
+.sheet-opt.sel{border-color:var(--gold); background:#FFF9EC;}
+.so-ico{font-size:24px; line-height:1;}
+.so-label{flex:1;}
+.so-check{color:var(--gold); font-weight:900;}
 </style>
 </head>
 <body>
@@ -669,6 +721,13 @@ table th{background:var(--ivory-2); font-weight:700;}
     <button class="modal-close" data-close="zoomModal">✕</button>
     <img id="zoomImg" style="width:100%; border-radius:10px;">
   </div>
+</div>
+
+<div class="sheet-overlay" id="gfSheetOverlay"></div>
+<div class="sheet" id="gfSheet" role="dialog" aria-modal="true">
+  <div class="sheet-grab"></div>
+  <h3 id="gfSheetTitle"></h3>
+  <div id="gfSheetBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1283,6 +1342,7 @@ function updateBottomNav(path){
   if(activeIdx>=0 && pill) pill.style.transform = `translateX(${activeIdx * -100}%)`;
 }
 async function route(){
+  closeGfSheet();
   const {path, params} = parseHash();
   updateBottomNav(path);
   document.body.classList.toggle('home-view', path==='/');
@@ -1838,13 +1898,19 @@ const GIFT_TARGETS = [
 ];
 const GIFT_OCCASIONS = [
   {key:'birthday',    icon:'🎂', label:'عيد ميلاد'},
-  {key:'wedding',     icon:'💍', label:'زفاف / خطوبة'},
-  {key:'graduation',  icon:'🎓', label:'تخرج / نجاح'},
-  {key:'eid',         icon:'🌙', label:'عيد / رمضان'},
-  {key:'newborn',     icon:'👶', label:'مولود جديد'},
-  {key:'anniversary', icon:'❤️', label:'ذكرى سنوية'},
+  {key:'graduation',  icon:'🎓', label:'تخرج / نجاح', alt:{toys:'نجاح / تفوق'}},
+  {key:'eid',         icon:'🌙', label:'عيد / رمضان', alt:{toys:'عيد / عيدية'}},
+  {key:'wedding',     icon:'💍', label:'زفاف / خطوبة', only:['men','women']},
+  {key:'anniversary', icon:'❤️', label:'ذكرى سنوية',   only:['men','women']},
+  {key:'newborn',     icon:'👶', label:'مولود جديد',    only:['toys']},
+  {key:'reward',      icon:'⭐', label:'مكافأة وتشجيع', only:['toys']},
   {key:'any',         icon:'🎁', label:'بدون مناسبة محددة'},
 ];
+/* المناسبات المناسبة لكل فئة (مثلًا: الأطفال من غير زفاف أو ذكرى سنوية) */
+function giftOccList(target){
+  return GIFT_OCCASIONS.filter(o=>!o.only || o.only.includes(target))
+    .map(o=>({key:o.key, icon:o.icon, label:(o.alt && o.alt[target]) || o.label}));
+}
 const GIFT_BUDGETS = [
   {key:'b1', icon:'🪙', label:'حتى 100 ج.م',  min:0,   max:100},
   {key:'b2', icon:'💵', label:'100 – 250 ج.م', min:100, max:250},
@@ -1868,24 +1934,50 @@ function giftTargetCfg(key){
   if(Array.isArray(v)) return {all:v};
   return (v && typeof v==='object') ? v : {};
 }
+/* ترتيب تلقائي بالأدلة (مش عشوائي): المناسبة + وسم الهدية + المميز + الخصم + التقييم + الطلب */
+function giftScore(p, st){
+  const tags = Array.isArray(p.tags) ? p.tags : [];
+  const r = getRatingInfo(p.id);
+  let s = 0;
+  if(st.occasion!=='any' && tags.includes(st.occasion)) s += 50;
+  if(tags.includes('gift')) s += 15;
+  if(p.featured) s += 10;
+  if(isDiscountActive(p)) s += 8;
+  if(r.count) s += r.avg * Math.min(r.count,5) / 5 * 6;
+  s += Math.log10((p.views||0)+1) * 5;
+  return s;
+}
+function giftReasons(p, st, curatedSet, topViewed){
+  const tags = Array.isArray(p.tags) ? p.tags : [];
+  const r = getRatingInfo(p.id);
+  const out = [];
+  const oc = giftOccList(st.target).find(o=>o.key===st.occasion);
+  if(st.occasion!=='any' && oc && tags.includes(st.occasion)) out.push(`${oc.icon} يناسب ${oc.label}`);
+  else if(curatedSet.has(p.id)) out.push('✨ اختيارنا لك');
+  if(tags.includes('gift')) out.push('🎁 هدية مناسبة');
+  if(isDiscountActive(p)) out.push(`🔥 خصم ${discPct(p.price, p.old_price)}%`);
+  if(r.count && r.avg>=4) out.push('⭐ تقييم عالي');
+  if(topViewed.has(p.id)) out.push('👀 الأكثر طلبًا');
+  if(p.featured) out.push('💎 منتج مميز');
+  if(!out.length) out.push('💰 ضمن ميزانيتك');
+  return out.slice(0,3);
+}
 function giftSuggestions(st){
   const b = GIFT_BUDGETS.find(x=>x.key===st.budget) || GIFT_BUDGETS[GIFT_BUDGETS.length-1];
-  const tagsOf = p=> Array.isArray(p.tags) ? p.tags : [];
   const inBudget = p=> p && p.status!=='out' && Number(p.price)>=b.min && Number(p.price)<=b.max;
-  const occ = p=> (st.occasion!=='any' && tagsOf(p).includes(st.occasion)) ? 2 : (tagsOf(p).includes('gift') ? 1 : 0);
   const tc = giftTargetCfg(st.target);
   /* منتجات المناسبة المحددة أولًا، وبعدها المنتجات العامة، بنفس ترتيب اختيار الأدمن */
   const ids = [].concat(tc[st.occasion]||[], tc.all||[]).filter((id,i,a)=>a.indexOf(id)===i);
   let list = ids.map(id=>PRODUCTS.find(p=>p.id===id)).filter(inBudget).slice(0,24);
   const minCount = ids.length ? 6 : 12;
   if(list.length < minCount){
-    const rest = shuffleArr(PRODUCTS.filter(p=> p.category===st.target && inBudget(p) && !list.includes(p)))
-      .sort((x,y)=> occ(y)-occ(x));
+    const rest = PRODUCTS.filter(p=> p.category===st.target && inBudget(p) && !list.includes(p))
+      .sort((x,y)=> giftScore(y,st)-giftScore(x,st) || new Date(y.created_at||0)-new Date(x.created_at||0));
     for(const p of rest){ if(list.length>=minCount) break; list.push(p); }
   }
   return list;
 }
-let GIFT_STATE = {step:1, target:'', occasion:'', budget:'', resultIds:[]};
+let GIFT_STATE = {step:1, target:'', occasion:'', budget:'', resultIds:[], sort:'best'};
 const GIFT_BOW = `<svg class="gf-bow" viewBox="0 0 120 70" aria-hidden="true">
   <path d="M56 44 42 68l13-6 6 8 2-26Z" fill="#C9461F"/>
   <path d="M64 44 78 68l-13-6-6 8-2-26Z" fill="#8E3F57"/>
@@ -1896,6 +1988,21 @@ const GIFT_BOW = `<svg class="gf-bow" viewBox="0 0 120 70" aria-hidden="true">
   <rect x="50" y="28" width="20" height="20" rx="6" fill="#B8892F"/>
   <rect x="53" y="31" width="14" height="6" rx="3" fill="rgba(255,255,255,.35)"/>
 </svg>`;
+function openGfSheet(title, list, selected, onPick){
+  document.getElementById('gfSheetTitle').textContent = title;
+  const body = document.getElementById('gfSheetBody');
+  body.innerHTML = list.map(o=>`<button type="button" class="sheet-opt ${o.key===selected?'sel':''}" data-v="${esc(o.key)}"><span class="so-ico">${o.icon||''}</span><span class="so-label">${esc(o.label)}</span><span class="so-check">${o.key===selected?'✓':''}</span></button>`).join('');
+  body.querySelectorAll('.sheet-opt').forEach(b=> b.onclick = ()=>{ closeGfSheet(); onPick(b.dataset.v); });
+  document.getElementById('gfSheetOverlay').classList.add('open');
+  document.getElementById('gfSheet').classList.add('open');
+}
+function closeGfSheet(){
+  const o = document.getElementById('gfSheetOverlay'), s = document.getElementById('gfSheet');
+  if(o) o.classList.remove('open');
+  if(s) s.classList.remove('open');
+}
+document.getElementById('gfSheetOverlay').onclick = closeGfSheet;
+
 async function renderGiftFinder(){
   viewEl.innerHTML = skeletonCards(4);
   try{
@@ -1906,8 +2013,18 @@ async function renderGiftFinder(){
     return;
   }
   const S = GIFT_STATE;
-  const labelOf = (list,key)=> (list.find(o=>o.key===key)||{}).label || '';
-  function progress(){ return `<div class="gf-progress">${[1,2,3].map(n=>`<i class="${n<=Math.min(S.step,3)?'on':''}"></i>`).join('')}</div>`; }
+  /* لو المناسبة المحفوظة مش مناسبة للفئة الحالية نرجعها للوضع الافتراضي */
+  if(S.target && S.occasion && !giftOccList(S.target).some(o=>o.key===S.occasion)) S.occasion = '';
+  const recompute = ()=>{ S.resultIds = giftSuggestions(S).map(p=>p.id); };
+  const find = (list,key)=> list.find(o=>o.key===key) || {};
+  const STEP_NAMES = ['لمين','المناسبة','الميزانية'];
+  function stepper(){
+    return `<div class="gf-stepper">${STEP_NAMES.map((n,i)=>{
+      const k = i+1, cls = S.step===k ? 'on' : (S.step>k ? 'done' : '');
+      return `<button type="button" class="gf-step ${cls}" ${S.step>k ? `data-gjump="${k}"` : 'disabled'}><span class="dot">${S.step>k ? '✓' : k}</span><span>${n}</span></button>` +
+        (k<3 ? `<span class="gf-step-line ${S.step>k?'done':''}"></span>` : '');
+    }).join('')}</div>`;
+  }
   function options(list, selected, cls){
     return `<div class="gf-options ${cls||''}">${list.map(o=>`<button type="button" class="gf-opt ${selected===o.key?'sel':''}" data-val="${esc(o.key)}"><span class="gf-ico">${o.icon||''}</span>${esc(o.label)}</button>`).join('')}</div>`;
   }
@@ -1915,52 +2032,93 @@ async function renderGiftFinder(){
   function draw(){
     let html = '';
     if(S.step===1){
-      html = progress() + `<h2 class="gf-q">الهدية لمين؟</h2>` + options(GIFT_TARGETS, S.target, 'three');
+      html = stepper() + `<h2 class="gf-q">الهدية لمين؟</h2>` + options(GIFT_TARGETS, S.target, 'three');
     }else if(S.step===2){
-      html = progress() + `<h2 class="gf-q">المناسبة إيه؟</h2>` + options(GIFT_OCCASIONS, S.occasion) + backBtn;
+      html = stepper() + `<h2 class="gf-q">المناسبة إيه؟</h2>` + options(giftOccList(S.target), S.occasion) + backBtn;
     }else if(S.step===3){
-      html = progress() + `<h2 class="gf-q">ميزانيتك كام؟</h2>` + options(GIFT_BUDGETS, S.budget) + backBtn;
+      html = stepper() + `<h2 class="gf-q">ميزانيتك كام؟</h2>` + options(GIFT_BUDGETS, S.budget) + backBtn;
     }else{
-      if(!S.resultIds.length) S.resultIds = giftSuggestions(S).map(p=>p.id);
-      const items = S.resultIds.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
-      html = `<div class="gf-hero">
+      if(!S.resultIds.length) recompute();
+      let items = S.resultIds.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+      const tc = giftTargetCfg(S.target);
+      const curatedSet = new Set([].concat(tc[S.occasion]||[], tc.all||[]));
+      const topViewed = new Set([...items].filter(p=>(p.views||0)>0).sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,3).map(p=>p.id));
+      const why = p=> giftReasons(p, S, curatedSet, topViewed);
+      const sortMode = S.sort || 'best';
+      if(sortMode==='price') items = [...items].sort((a,b)=>Number(a.price)-Number(b.price));
+      else if(sortMode==='popular') items = [...items].sort((a,b)=>(b.views||0)-(a.views||0) || getRatingInfo(b.id).avg-getRatingInfo(a.id).avg);
+      const tg = find(GIFT_TARGETS,S.target), oc = find(giftOccList(S.target),S.occasion), bd = find(GIFT_BUDGETS,S.budget);
+      html = `<div class="gf-hero compact">
           ${GIFT_BOW}
           <div class="gf-hero-body">
             <span class="gf-hero-kicker">اخترنالك ${items.length} اقتراح</span>
-            <h2>${esc((GIFT_TARGETS.find(o=>o.key===S.target)||{}).title||'اقتراحات الهدايا')}</h2>
-            <div class="gf-summary">
-              <span class="gf-tag">${(GIFT_TARGETS.find(o=>o.key===S.target)||{}).icon||''} ${esc(labelOf(GIFT_TARGETS,S.target))}</span>
-              <span class="gf-tag">${(GIFT_OCCASIONS.find(o=>o.key===S.occasion)||{}).icon||''} ${esc(labelOf(GIFT_OCCASIONS,S.occasion))}</span>
-              <span class="gf-tag">${(GIFT_BUDGETS.find(o=>o.key===S.budget)||{}).icon||''} ${esc(labelOf(GIFT_BUDGETS,S.budget))}</span>
-            </div>
+            <h2>${esc(tg.title||'اقتراحات الهدايا')}</h2>
           </div>
+        </div>
+        <div class="gf-filters">
+          <button type="button" class="gf-fchip" data-gedit="target"><small>الهدية لـ</small><b>${tg.icon||''} ${esc(tg.label||'')}</b><i>▾</i></button>
+          <button type="button" class="gf-fchip" data-gedit="occasion"><small>المناسبة</small><b>${oc.icon||''} ${esc(oc.label||'')}</b><i>▾</i></button>
+          <button type="button" class="gf-fchip" data-gedit="budget"><small>الميزانية</small><b>${bd.icon||''} ${esc(bd.label||'')}</b><i>▾</i></button>
         </div>`;
       if(!items.length){
-        html += `<div class="state-msg"><div class="big">🔍</div>مفيش منتجات متاحة بالاختيارات دي. جرّب ميزانية أكبر.</div>`;
+        html += `<div class="state-msg"><div class="big">🔍</div>مفيش منتجات متاحة بالاختيارات دي. جرّب تغيّر الميزانية من فوق.</div>`;
       }else{
-        html += `<div class="grid">${items.map(productCard).join('')}</div>`;
+        html += `<div class="gf-seg">${[['best','الأنسب لك'],['price','الأقل سعرًا'],['popular','الأكثر طلبًا']].map(([k,l])=>`<button type="button" class="${sortMode===k?'active':''}" data-gsort="${k}">${l}</button>`).join('')}</div>`;
+        let rest = items;
+        if(sortMode==='best'){
+          const f = items[0]; rest = items.slice(1);
+          const fr = getRatingInfo(f.id);
+          const fDisc = isDiscountActive(f);
+          html += `<a class="gf-feature" href="#/product/${esc(f.id)}">
+              <div class="gf-feature-img">${(f.images&&f.images[0]) ? `<img src="${esc(f.images[0])}" alt="${esc(f.name)}">` : noImagePlaceholder()}<span class="gf-feature-ribbon">⭐ اختيارنا الأفضل</span></div>
+              <div class="gf-feature-body">
+                <h3>${esc(f.name)}</h3>
+                ${fr.count ? starsHtml(fr.avg, fr.count) : ''}
+                <div class="price-row" style="margin:8px 0;"><span class="price">${fmtPrice(f.price)}</span>${fDisc ? `<span class="price-old">${fmtPrice(f.old_price)}</span>` : ''}</div>
+                <div class="gf-reasons">${why(f).map(x=>`<span class="gf-chip">${esc(x)}</span>`).join('')}</div>
+                <span class="btn-pill btn-gold" style="padding:9px 18px; font-size:13.5px;">عرض التفاصيل</span>
+              </div>
+            </a>`;
+          if(rest.length) html += `<div class="gf-sub-title">كمان ممكن يعجبك</div>`;
+        }
+        if(rest.length){
+          html += `<div class="grid">${rest.map(p=>productCard(p).replace('<div class="thumb">', `<div class="thumb"><span class="gf-why">${esc(why(p)[0])}</span>`)).join('')}</div>`;
+        }
       }
       html += `<div class="gf-actions">
-        <button type="button" class="btn-pill btn-outline" id="gfBudgetAgain">غيّر الميزانية</button>
-        <button type="button" class="btn-pill btn-gold" id="gfRestart">ابدأ من جديد</button>
+        <button type="button" class="btn-pill btn-outline" id="gfRestart">ابدأ من جديد</button>
       </div>`;
     }
     viewEl.innerHTML = `<div class="wrap"><div class="gf-wrap">${html}</div></div>`;
     viewEl.querySelectorAll('.gf-opt').forEach(b=>{
       b.onclick = ()=>{
         const v = b.dataset.val;
-        if(S.step===1) S.target = v;
-        else if(S.step===2) S.occasion = v;
-        else{ S.budget = v; S.resultIds = giftSuggestions(S).map(p=>p.id); }
+        if(S.step===1){
+          S.target = v;
+          if(S.occasion && !giftOccList(v).some(o=>o.key===S.occasion)) S.occasion = '';
+        }else if(S.step===2) S.occasion = v;
+        else{ S.budget = v; recompute(); }
         S.step++; draw(); window.scrollTo(0,0);
       };
     });
+    viewEl.querySelectorAll('[data-gjump]').forEach(b=>{ b.onclick = ()=>{ S.step = Number(b.dataset.gjump); draw(); }; });
+    viewEl.querySelectorAll('[data-gedit]').forEach(b=>{
+      b.onclick = ()=>{
+        const which = b.dataset.gedit;
+        if(which==='target') openGfSheet('الهدية لمين؟', GIFT_TARGETS, S.target, v=>{
+          S.target = v;
+          if(!giftOccList(v).some(o=>o.key===S.occasion)) S.occasion = 'any';
+          recompute(); draw();
+        });
+        else if(which==='occasion') openGfSheet('المناسبة', giftOccList(S.target), S.occasion, v=>{ S.occasion = v; recompute(); draw(); });
+        else openGfSheet('الميزانية', GIFT_BUDGETS, S.budget, v=>{ S.budget = v; recompute(); draw(); });
+      };
+    });
+    viewEl.querySelectorAll('[data-gsort]').forEach(b=>{ b.onclick = ()=>{ S.sort = b.dataset.gsort; draw(); }; });
     const back = document.getElementById('gfBack');
     if(back) back.onclick = ()=>{ S.step--; draw(); };
-    const again = document.getElementById('gfBudgetAgain');
-    if(again) again.onclick = ()=>{ S.step = 3; draw(); window.scrollTo(0,0); };
     const restart = document.getElementById('gfRestart');
-    if(restart) restart.onclick = ()=>{ S.step = 1; S.target = ''; S.occasion = ''; S.budget = ''; S.resultIds = []; draw(); window.scrollTo(0,0); };
+    if(restart) restart.onclick = ()=>{ S.step = 1; S.target = ''; S.occasion = ''; S.budget = ''; S.resultIds = []; S.sort = 'best'; draw(); window.scrollTo(0,0); };
     bindWishButtons();
   }
   draw();
@@ -2730,7 +2888,7 @@ async function renderAdminGifts(){
   const tg = GIFT_TARGETS.find(x=>x.key===adminGiftTarget) || GIFT_TARGETS[0];
   const tc = giftTargetCfg(tg.key);
   const countFor = key=> Object.values(giftTargetCfg(key)).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
-  const slots = [{key:'all', icon:'⭐', label:'عام (كل المناسبات)'}].concat(GIFT_OCCASIONS);
+  const slots = [{key:'all', icon:'⭐', label:'عام (كل المناسبات)'}].concat(giftOccList(tg.key));
   const rows = slots.map(sl=>{
     const picks = (tc[sl.key]||[]).map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
     const status = picks.length ? `${picks.length} منتج مختار` : (sl.key==='all' ? 'غير محدد' : 'غير محدد، بيستخدم «عام»');
@@ -2744,7 +2902,7 @@ async function renderAdminGifts(){
     </div>`;
   }).join('');
   document.getElementById('adminContent').innerHTML = `
-    <div class="ga-hint">اختار لكل فئة (رجالي / حريمي / طفل) المنتجات اللي هتظهر لكل مناسبة. «عام» بيظهر مع أي مناسبة وبيكمّل عليها، وأي مناسبة من غير تحديد بتستخدم «عام». لو الفئة كلها من غير تحديد بتظهر منتجات عشوائية من قسم «${esc(catName(tg.key))}». الميزانية بتفلتر المنتجات حسب اختيار العميل.</div>
+    <div class="ga-hint">اختار لكل فئة (رجالي / حريمي / طفل) المنتجات اللي هتظهر لكل مناسبة. «عام» بيظهر مع أي مناسبة وبيكمّل عليها، وأي مناسبة من غير تحديد بتستخدم «عام». لو الفئة كلها من غير تحديد بيرتّب الموقع منتجات قسم «${esc(catName(tg.key))}» تلقائيًا (مش عشوائي): المناسبة، ثم المميز والخصم والتقييم والأكثر طلبًا. الميزانية بتفلتر المنتجات حسب اختيار العميل.</div>
     <div class="chip-row">${GIFT_TARGETS.map(x=>`<button class="chip ${x.key===tg.key?'active':''}" data-gift-tg="${x.key}">${x.icon} ${esc(x.label)} (${countFor(x.key)})</button>`).join('')}</div>
     ${rows}`;
   document.querySelectorAll('[data-gift-tg]').forEach(b=> b.onclick = ()=>{ adminGiftTarget = b.dataset.giftTg; renderAdminGifts(); });
@@ -2752,7 +2910,7 @@ async function renderAdminGifts(){
 }
 function openGiftPicker(slotKey){
   const tg = GIFT_TARGETS.find(x=>x.key===adminGiftTarget);
-  const sl = slotKey==='all' ? {label:'عام (كل المناسبات)'} : GIFT_OCCASIONS.find(o=>o.key===slotKey);
+  const sl = slotKey==='all' ? {label:'عام (كل المناسبات)'} : giftOccList(tg.key).find(o=>o.key===slotKey);
   giftPickSlot = slotKey;
   giftPickSel = [...(giftTargetCfg(tg.key)[slotKey]||[])].filter(id=>PRODUCTS.some(p=>p.id===id));
   document.getElementById('giftPickTarget').value = tg.key;

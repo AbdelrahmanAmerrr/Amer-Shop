@@ -502,6 +502,46 @@ table th{background:var(--ivory-2); font-weight:700;}
 .tag-picks{display:flex; flex-wrap:wrap; gap:8px;}
 .field .tag-pick{display:inline-flex; align-items:center; gap:6px; margin:0; padding:6px 12px; border:1px solid var(--line); border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; background:#fff;}
 .field .tag-pick input{width:auto; padding:0;}
+
+/* ===================== Gift finder v2 ===================== */
+.gift-cta h3, .gf-q, .gf-hero h2{font-family:var(--font-body); font-weight:800; letter-spacing:0;}
+.gift-cta h3{font-size:17px;}
+.gf-q{font-size:24px; margin-bottom:16px;}
+.gf-options.three{grid-template-columns:repeat(3,1fr);}
+.gf-options.three .gf-opt{min-height:120px; font-size:17px;}
+.gf-options.three .gf-ico{font-size:36px;}
+@media (max-width:639px){
+  .gf-options:not(.three) .gf-opt:last-child:nth-child(odd){grid-column:1/-1;}
+}
+.gf-hero{position:relative; margin:34px 0 22px; padding:40px 18px 20px; border-radius:20px; text-align:center; color:#fff;
+  background:linear-gradient(145deg,#3a2d42,#241C28); box-shadow:0 14px 30px -14px rgba(36,28,40,.5); overflow:visible;}
+.gf-hero::before{content:''; position:absolute; top:0; inset-inline:0; height:16px; border-radius:20px 20px 0 0;
+  background:linear-gradient(180deg,#E4C88C,#B8892F);}
+.gf-hero::after{content:''; position:absolute; top:16px; bottom:0; left:50%; width:0;}
+.gf-bow{position:absolute; top:-34px; left:50%; width:96px; height:auto; transform:translateX(-50%); filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));}
+.gf-hero-kicker{display:inline-block; font-size:12.5px; font-weight:700; color:var(--gold-soft); margin-bottom:4px;}
+.gf-hero h2{font-size:23px; margin-bottom:12px; line-height:1.4;}
+.gf-hero .gf-summary{justify-content:center; margin-bottom:0;}
+.gf-hero .gf-tag{background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.18);}
+.gift-admin-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:12px;}
+.ga-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px;}
+.ga-head{display:flex; align-items:center; gap:12px;}
+.ga-ico{font-size:32px; line-height:1;}
+.ga-head b{display:block; font-size:16px;}
+.ga-head small{display:block; color:var(--ink-soft); font-size:12.5px; line-height:1.6;}
+.ga-thumbs{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
+.ga-thumbs img{width:44px; height:44px; border-radius:8px; object-fit:cover; background:var(--ivory-2);}
+.ga-thumbs span{font-size:12.5px; font-weight:800; color:var(--ink-soft);}
+.ga-hint{margin-bottom:16px; padding:12px 14px; border-radius:12px; background:#FFF9EC; border:1px solid var(--gold-soft); color:var(--ink-soft); font-size:13.5px; line-height:1.8;}
+.gp-list{max-height:52vh; overflow-y:auto; border:1px solid var(--line); border-radius:12px;}
+.gp-item{display:flex; align-items:center; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line); cursor:pointer;}
+.gp-item:last-child{border-bottom:none;}
+.gp-item.sel{background:#FFF9EC;}
+.gp-item img{width:46px; height:46px; border-radius:8px; object-fit:cover; background:var(--ivory-2); flex:none;}
+.gp-item .gp-name{flex:1; font-size:13.5px; font-weight:700; line-height:1.4;}
+.gp-item small{display:block; color:var(--ink-soft); font-weight:500; font-size:11.5px;}
+.gp-check{width:26px; height:26px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex:none; color:#fff;}
+.gp-item.sel .gp-check{background:var(--gold); border-color:var(--gold);}
 </style>
 </head>
 <body>
@@ -640,6 +680,7 @@ table th{background:var(--ivory-2); font-weight:700;}
       <button data-tab="categories" class="tab-btn">🗂️ الأقسام</button>
       <button data-tab="orders" class="tab-btn">📦 الطلبات <span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
       <button data-tab="banners" class="tab-btn">🏷️ العروض والبانرات</button>
+      <button data-tab="gifts" class="tab-btn">🎁 مساعد الهدايا</button>
       <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
     </aside>
@@ -729,6 +770,22 @@ table th{background:var(--ivory-2); font-weight:700;}
         <input type="text" id="newSubcatName" placeholder="مثلاً: ساعات" style="flex:1;">
         <button class="btn-pill btn-gold" id="addSubcatBtn">إضافة</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin: Gift picks modal -->
+<div class="modal-overlay" id="giftPickModal">
+  <div class="modal-box" style="max-width:520px;">
+    <button class="modal-close" data-close="giftPickModal">✕</button>
+    <h3 id="giftPickTitle">اختيار المنتجات</h3>
+    <input type="hidden" id="giftPickTarget">
+    <div class="field"><input type="text" id="giftPickSearch" placeholder="ابحث بالاسم..."></div>
+    <div id="giftPickCount" style="font-size:12.5px; color:var(--ink-soft); margin:-6px 0 8px;"></div>
+    <div id="giftPickList" class="gp-list"></div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn-pill btn-gold" style="flex:1; justify-content:center" id="giftPickSave">حفظ الاختيار</button>
+      <button class="btn-pill btn-outline" id="giftPickClear">مسح الكل</button>
     </div>
   </div>
 </div>
@@ -1757,9 +1814,9 @@ async function renderProductDetail(id){
 
 /* ---------- 11.4) Gift Finder (مساعد الهدايا) ---------- */
 const GIFT_TARGETS = [
-  {key:'women', icon:'👩', label:'حريمي', sub:'إكسسوارات حريمي'},
-  {key:'men',   icon:'👨', label:'رجالي', sub:'إكسسوارات رجالي'},
-  {key:'toys',  icon:'🧸', label:'أطفال', sub:'ألعاب أطفال'},
+  {key:'women', icon:'👩', label:'لها',   admin:'حريمي'},
+  {key:'men',   icon:'👨', label:'له',    admin:'رجالي'},
+  {key:'toys',  icon:'🧸', label:'لطفل', admin:'أطفال'},
 ];
 const GIFT_OCCASIONS = [
   {key:'birthday',    icon:'🎂', label:'عيد ميلاد'},
@@ -1784,27 +1841,41 @@ function renderProdTags(selected){
   document.getElementById('prodTags').innerHTML = GIFT_TAG_OPTIONS.map(o=>
     `<label class="tag-pick"><input type="checkbox" value="${o.key}" ${sel.includes(o.key)?'checked':''}> ${o.icon} ${esc(o.label)}</label>`).join('');
 }
+function giftCfg(){ const c = SETTINGS.gift_config; return (c && typeof c==='object' && !Array.isArray(c)) ? c : {}; }
+function shuffleArr(a){ a = [...a]; for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+/* الاقتراحات: لو الأدمن حدد منتجات للفئة بتظهر هي (حسب الميزانية)، وإلا منتجات عشوائية من القسم المناسب */
 function giftSuggestions(st){
   const b = GIFT_BUDGETS.find(x=>x.key===st.budget) || GIFT_BUDGETS[GIFT_BUDGETS.length-1];
   const tagsOf = p=> Array.isArray(p.tags) ? p.tags : [];
-  const pool = PRODUCTS.filter(p=> p.category===st.target && p.status!=='out' && Number(p.price)>=b.min && Number(p.price)<=b.max);
-  const base = p=> (tagsOf(p).includes('gift')?3:0) + (p.featured?2:0) + getRatingInfo(p.id).avg*0.5 + Math.log10((p.views||0)+1);
-  const score = p=> (st.occasion!=='any' && tagsOf(p).includes(st.occasion) ? 10 : 0) + base(p);
-  const sorted = [...pool].sort((a,b2)=>score(b2)-score(a));
-  if(st.occasion==='any') return {list:sorted.slice(0,6), exact:true};
-  const matched = sorted.filter(p=>tagsOf(p).includes(st.occasion));
-  const list = matched.slice(0,6);
-  if(list.length<3){
-    for(const p of sorted){ if(list.length>=3) break; if(!list.includes(p)) list.push(p); }
-    return {list, exact:false};
+  const inBudget = p=> p && p.status!=='out' && Number(p.price)>=b.min && Number(p.price)<=b.max;
+  const occ = p=> (st.occasion!=='any' && tagsOf(p).includes(st.occasion)) ? 2 : (tagsOf(p).includes('gift') ? 1 : 0);
+  const picks = giftCfg()[st.target] || [];
+  const curated = picks.map(id=>PRODUCTS.find(p=>p.id===id)).filter(inBudget);
+  /* ترتيب ثابت: المطابق للمناسبة أولًا مع الحفاظ على ترتيب اختيار الأدمن */
+  let list = curated.map((p,i)=>({p,i})).sort((x,y)=> occ(y.p)-occ(x.p) || x.i-y.i).map(x=>x.p).slice(0,6);
+  const minCount = picks.length ? 3 : 6;
+  if(list.length < minCount){
+    const rest = shuffleArr(PRODUCTS.filter(p=> p.category===st.target && inBudget(p) && !list.includes(p)))
+      .sort((x,y)=> occ(y)-occ(x));
+    for(const p of rest){ if(list.length>=minCount) break; list.push(p); }
   }
-  return {list, exact:true};
+  return list;
 }
-let GIFT_STATE = {step:1, target:'', occasion:'', budget:''};
+let GIFT_STATE = {step:1, target:'', occasion:'', budget:'', resultIds:[]};
+const GIFT_BOW = `<svg class="gf-bow" viewBox="0 0 120 70" aria-hidden="true">
+  <path d="M56 44 42 68l13-6 6 8 2-26Z" fill="#C9461F"/>
+  <path d="M64 44 78 68l-13-6-6 8-2-26Z" fill="#8E3F57"/>
+  <path d="M60 38C48 8 12 4 10 24c-2 17 32 20 50 14Z" fill="#E4572E"/>
+  <path d="M60 38C72 8 108 4 110 24c2 17-32 20-50 14Z" fill="#A8536B"/>
+  <path d="M60 38C50 20 28 14 22 24" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60 38C70 20 92 14 98 24" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+  <rect x="50" y="28" width="20" height="20" rx="6" fill="#B8892F"/>
+  <rect x="53" y="31" width="14" height="6" rx="3" fill="rgba(255,255,255,.35)"/>
+</svg>`;
 async function renderGiftFinder(){
   viewEl.innerHTML = skeletonCards(4);
   try{
-    await Promise.all([loadCategories(), loadProducts(), loadRatings()]);
+    await Promise.all([loadCategories(), loadProducts(), loadRatings(), loadSettings()]);
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل مساعد الهدايا، تحقق من اتصال الإنترنت', renderGiftFinder);
     bindRetry(renderGiftFinder);
@@ -1813,31 +1884,37 @@ async function renderGiftFinder(){
   const S = GIFT_STATE;
   const labelOf = (list,key)=> (list.find(o=>o.key===key)||{}).label || '';
   function progress(){ return `<div class="gf-progress">${[1,2,3].map(n=>`<i class="${n<=Math.min(S.step,3)?'on':''}"></i>`).join('')}</div>`; }
-  function options(list, selected){
-    return `<div class="gf-options">${list.map(o=>`<button type="button" class="gf-opt ${selected===o.key?'sel':''}" data-val="${esc(o.key)}"><span class="gf-ico">${o.icon||''}</span>${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
+  function options(list, selected, cls){
+    return `<div class="gf-options ${cls||''}">${list.map(o=>`<button type="button" class="gf-opt ${selected===o.key?'sel':''}" data-val="${esc(o.key)}"><span class="gf-ico">${o.icon||''}</span>${esc(o.label)}</button>`).join('')}</div>`;
   }
   const backBtn = `<button type="button" class="gf-back" id="gfBack">→ رجوع</button>`;
   function draw(){
     let html = '';
     if(S.step===1){
-      html = progress() + `<h2 class="gf-q">الهدية لمين؟</h2><p class="gf-sub">اختار الفئة اللي هتهديها</p>` + options(GIFT_TARGETS, S.target);
+      html = progress() + `<h2 class="gf-q">الهدية لمين؟</h2>` + options(GIFT_TARGETS, S.target, 'three');
     }else if(S.step===2){
-      html = progress() + `<h2 class="gf-q">المناسبة إيه؟</h2><p class="gf-sub">هنرتبلك المنتجات الأنسب للمناسبة</p>` + options(GIFT_OCCASIONS, S.occasion) + backBtn;
+      html = progress() + `<h2 class="gf-q">المناسبة إيه؟</h2>` + options(GIFT_OCCASIONS, S.occasion) + backBtn;
     }else if(S.step===3){
-      html = progress() + `<h2 class="gf-q">ميزانيتك كام؟</h2><p class="gf-sub">اختار الحد اللي مريحك</p>` + options(GIFT_BUDGETS, S.budget) + backBtn;
+      html = progress() + `<h2 class="gf-q">ميزانيتك كام؟</h2>` + options(GIFT_BUDGETS, S.budget) + backBtn;
     }else{
-      const r = giftSuggestions(S);
-      html = `<h2 class="gf-q">🎁 اقتراحاتنا ليك</h2>
-        <div class="gf-summary">
-          <span class="gf-tag">${esc(labelOf(GIFT_TARGETS,S.target))}</span>
-          <span class="gf-tag">${esc(labelOf(GIFT_OCCASIONS,S.occasion))}</span>
-          <span class="gf-tag">${esc(labelOf(GIFT_BUDGETS,S.budget))}</span>
+      if(!S.resultIds.length) S.resultIds = giftSuggestions(S).map(p=>p.id);
+      const items = S.resultIds.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+      html = `<div class="gf-hero">
+          ${GIFT_BOW}
+          <div class="gf-hero-body">
+            <span class="gf-hero-kicker">اخترنالك بعناية</span>
+            <h2>هدايا مناسبة ${esc(labelOf(GIFT_TARGETS,S.target))}</h2>
+            <div class="gf-summary">
+              <span class="gf-tag">${(GIFT_TARGETS.find(o=>o.key===S.target)||{}).icon||''} ${esc(labelOf(GIFT_TARGETS,S.target))}</span>
+              <span class="gf-tag">${(GIFT_OCCASIONS.find(o=>o.key===S.occasion)||{}).icon||''} ${esc(labelOf(GIFT_OCCASIONS,S.occasion))}</span>
+              <span class="gf-tag">${(GIFT_BUDGETS.find(o=>o.key===S.budget)||{}).icon||''} ${esc(labelOf(GIFT_BUDGETS,S.budget))}</span>
+            </div>
+          </div>
         </div>`;
-      if(!r.list.length){
-        html += `<div class="state-msg"><div class="big">🔍</div>مفيش منتجات متاحة بالاختيارات دي. جرّب ميزانية أكبر أو فئة تانية.</div>`;
+      if(!items.length){
+        html += `<div class="state-msg"><div class="big">🔍</div>مفيش منتجات متاحة بالاختيارات دي. جرّب ميزانية أكبر.</div>`;
       }else{
-        if(!r.exact) html += `<div class="gf-note">عدد المنتجات المخصصة للمناسبة دي قليل، فضفنا اقتراحات قريبة من اختياراتك.</div>`;
-        html += `<div class="grid">${r.list.map(productCard).join('')}</div>`;
+        html += `<div class="grid">${items.map(productCard).join('')}</div>`;
       }
       html += `<div class="gf-actions">
         <button type="button" class="btn-pill btn-outline" id="gfBudgetAgain">غيّر الميزانية</button>
@@ -1848,7 +1925,9 @@ async function renderGiftFinder(){
     viewEl.querySelectorAll('.gf-opt').forEach(b=>{
       b.onclick = ()=>{
         const v = b.dataset.val;
-        if(S.step===1) S.target = v; else if(S.step===2) S.occasion = v; else S.budget = v;
+        if(S.step===1) S.target = v;
+        else if(S.step===2) S.occasion = v;
+        else{ S.budget = v; S.resultIds = giftSuggestions(S).map(p=>p.id); }
         S.step++; draw(); window.scrollTo(0,0);
       };
     });
@@ -1857,7 +1936,7 @@ async function renderGiftFinder(){
     const again = document.getElementById('gfBudgetAgain');
     if(again) again.onclick = ()=>{ S.step = 3; draw(); window.scrollTo(0,0); };
     const restart = document.getElementById('gfRestart');
-    if(restart) restart.onclick = ()=>{ S.step = 1; S.target = ''; S.occasion = ''; S.budget = ''; draw(); window.scrollTo(0,0); };
+    if(restart) restart.onclick = ()=>{ S.step = 1; S.target = ''; S.occasion = ''; S.budget = ''; S.resultIds = []; draw(); window.scrollTo(0,0); };
     bindWishButtons();
   }
   draw();
@@ -1955,7 +2034,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   };
 });
 
-const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', banners:'العروض والبانرات', settings:'الإعدادات'};
+const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', banners:'العروض والبانرات', gifts:'مساعد الهدايا', settings:'الإعدادات'};
 async function loadAdminTab(tab){
   document.getElementById('adminTabTitle').textContent = TAB_TITLES[tab];
   const content = document.getElementById('adminContent');
@@ -1969,6 +2048,7 @@ async function loadAdminTab(tab){
   if(tab==='categories') return renderAdminCategories();
   if(tab==='orders') return renderAdminOrders();
   if(tab==='banners') return renderAdminBanners();
+  if(tab==='gifts') return renderAdminGifts();
   if(tab==='settings') return renderAdminSettings();
 }
 
@@ -2609,6 +2689,86 @@ document.getElementById('banSaveBtn').onclick = async ()=>{
     toast('تم حفظ البانر'); closeModal('bannerModal'); renderAdminBanners();
   }catch(e){ handleAdminError(e); }
   btn.disabled = false; btn.textContent = 'حفظ البانر';
+};
+
+/* ---------- Admin: مساعد الهدايا ---------- */
+let giftPickSel = [];
+async function renderAdminGifts(){
+  try{
+    await Promise.all([loadProducts(), loadCategories(), loadSettings()]);
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل مساعد الهدايا', renderAdminGifts);
+    bindRetry(renderAdminGifts);
+    return;
+  }
+  const cfg = giftCfg();
+  const cards = GIFT_TARGETS.map(tg=>{
+    const picks = (cfg[tg.key]||[]).map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+    return `<div class="gift-admin-card">
+      <div class="ga-head"><span class="ga-ico">${tg.icon}</span><div>
+        <b>${esc(tg.label)} (${esc(tg.admin)})</b>
+        <small>${picks.length ? `${picks.length} منتج مختار يدويًا` : `غير محدد: بتظهر منتجات عشوائية من قسم «${esc(catName(tg.key))}»`}</small>
+      </div></div>
+      ${picks.length ? `<div class="ga-thumbs">${picks.slice(0,8).map(p=>`<img src="${esc((p.images&&p.images[0])||'')}" title="${esc(p.name)}" alt="" onerror="this.style.visibility='hidden'">`).join('')}${picks.length>8 ? `<span>+${picks.length-8}</span>` : ''}</div>` : ''}
+      <button class="btn-pill btn-outline" data-gift-pick="${tg.key}" style="justify-content:center">اختيار المنتجات</button>
+    </div>`;
+  }).join('');
+  document.getElementById('adminContent').innerHTML = `
+    <div class="ga-hint">اختار المنتجات اللي هتظهر للعميل لما يختار (لها / له / لطفل) في مساعد الهدايا. المنتجات بتتفلتر حسب ميزانية العميل، والمناسبة بترتّب المنتجات الموسومة بيها الأول. أي فئة مش محددة بتعرض منتجات عشوائية من القسم المناسب.</div>
+    <div class="ga-grid">${cards}</div>`;
+  document.querySelectorAll('[data-gift-pick]').forEach(b=> b.onclick = ()=> openGiftPicker(b.dataset.giftPick));
+}
+function openGiftPicker(key){
+  const tg = GIFT_TARGETS.find(x=>x.key===key);
+  giftPickSel = [...(giftCfg()[key]||[])].filter(id=>PRODUCTS.some(p=>p.id===id));
+  document.getElementById('giftPickTarget').value = key;
+  document.getElementById('giftPickTitle').textContent = 'منتجات «' + tg.label + '»';
+  document.getElementById('giftPickSearch').value = '';
+  drawGiftPickList();
+  openModal('giftPickModal');
+}
+function drawGiftPickList(){
+  const key = document.getElementById('giftPickTarget').value;
+  const q = document.getElementById('giftPickSearch').value.trim();
+  let list = PRODUCTS.filter(p=> !q || (p.name||'').includes(q));
+  list.sort((a,b)=> (b.category===key) - (a.category===key));
+  const box = document.getElementById('giftPickList');
+  const top = box.scrollTop;
+  box.innerHTML = list.map(p=>{
+    const n = giftPickSel.indexOf(p.id);
+    return `<div class="gp-item ${n>=0?'sel':''}" data-gp="${esc(p.id)}">
+      <img src="${esc((p.images&&p.images[0])||'')}" alt="" onerror="this.style.visibility='hidden'">
+      <div class="gp-name">${esc(p.name)}<small>${esc(catName(p.category))} · ${fmtPrice(p.price)}${p.status==='out'?' · نفد':''}</small></div>
+      <span class="gp-check">${n>=0 ? (n+1) : ''}</span>
+    </div>`;
+  }).join('') || `<div style="padding:18px; text-align:center; color:var(--ink-soft);">لا توجد منتجات</div>`;
+  box.scrollTop = top;
+  document.getElementById('giftPickCount').textContent = giftPickSel.length ? `تم اختيار ${giftPickSel.length} منتج (الرقم = ترتيب الظهور)` : 'لم يتم اختيار أي منتج: هتظهر منتجات عشوائية';
+  box.querySelectorAll('[data-gp]').forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.dataset.gp, i = giftPickSel.indexOf(id);
+      if(i>=0) giftPickSel.splice(i,1); else giftPickSel.push(id);
+      drawGiftPickList();
+    };
+  });
+}
+document.getElementById('giftPickSearch').oninput = drawGiftPickList;
+document.getElementById('giftPickClear').onclick = ()=>{ giftPickSel = []; drawGiftPickList(); };
+document.getElementById('giftPickSave').onclick = async ()=>{
+  const key = document.getElementById('giftPickTarget').value;
+  const btn = document.getElementById('giftPickSave');
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
+  try{
+    const cfg = {...giftCfg(), [key]: giftPickSel};
+    const {error} = await withTimeout(supa.from('settings').upsert({id:'main', gift_config: cfg}), 15000, 'انتهت مهلة الاتصال');
+    if(error) throw error;
+    SETTINGS = {...SETTINGS, gift_config: cfg};
+    toast('تم حفظ الاختيار');
+    closeModal('giftPickModal');
+    renderAdminGifts();
+  }catch(e){ handleAdminError(e); }
+  btn.disabled = false; btn.textContent = 'حفظ الاختيار';
 };
 
 /* ---------- 12) Boot ---------- */

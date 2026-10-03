@@ -468,6 +468,40 @@ table th{background:var(--ivory-2); font-weight:700;}
 .color-panel .pd-label{margin-bottom:10px;}
 .color-panel .color-row{margin-bottom:0;}
 .color-swatch{width:42px; height:42px;}
+
+/* ===================== Gift finder + gift wrap ===================== */
+.gift-cta{display:flex; align-items:center; gap:14px; margin:0 0 30px; padding:16px 18px; border-radius:18px; background:linear-gradient(120deg,var(--ink),#3a2d42); color:#fff; transition:transform .25s;}
+.gift-cta:hover{transform:translateY(-3px);}
+.gift-cta .gc-ico{font-size:34px; line-height:1;}
+.gift-cta h3{font-family:var(--font-display); font-size:18px; margin-bottom:2px;}
+.gift-cta p{font-size:12.5px; opacity:.85; line-height:1.5;}
+.gift-cta .gc-arrow{margin-inline-start:auto; font-size:22px; color:var(--gold-soft);}
+.gf-wrap{max-width:720px; margin:0 auto; padding:26px 0 10px;}
+.gf-progress{display:flex; gap:6px; margin-bottom:22px;}
+.gf-progress i{flex:1; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+.gf-progress i.on{background:var(--gold);}
+.gf-q{font-family:var(--font-display); font-size:25px; margin-bottom:6px;}
+.gf-sub{color:var(--ink-soft); font-size:13.5px; margin-bottom:18px;}
+.gf-options{display:grid; grid-template-columns:repeat(2,1fr); gap:12px;}
+@media (min-width:640px){.gf-options{grid-template-columns:repeat(3,1fr);}}
+.gf-opt{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:18px 10px; min-height:104px; background:#fff; border:1.5px solid var(--line); border-radius:16px; font-weight:800; font-size:15px; color:var(--ink); transition:border-color .2s, transform .2s, box-shadow .2s;}
+.gf-opt:hover,.gf-opt.sel{border-color:var(--gold); transform:translateY(-2px); box-shadow:var(--shadow);}
+.gf-opt .gf-ico{font-size:30px; line-height:1;}
+.gf-opt small{font-weight:500; color:var(--ink-soft); font-size:12px;}
+.gf-back{display:inline-flex; align-items:center; gap:6px; margin-top:18px; padding:8px 16px; border:1.5px solid var(--line); border-radius:20px; background:#fff; font-weight:700; font-size:13.5px;}
+.gf-summary{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px;}
+.gf-tag{padding:5px 12px; border-radius:20px; background:var(--ivory-2); font-size:12.5px; font-weight:700;}
+.gf-note{margin-bottom:16px; padding:10px 14px; border-radius:12px; background:#FFF9EC; border:1px solid var(--gold-soft); color:var(--ink-soft); font-size:13px; line-height:1.7;}
+.gf-actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:22px;}
+.gift-opt{display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px dashed var(--gold); border-radius:12px; background:#FFF9EC; font-weight:700; font-size:14px; margin-bottom:14px; cursor:pointer;}
+.gift-opt input{width:20px; height:20px; accent-color:var(--gold); flex:none;}
+.gift-opt b{color:var(--gold); margin-inline-start:auto; font-weight:800;}
+.co-summary{margin:4px 0 14px; padding:12px 14px; border-radius:12px; background:var(--ivory-2); font-size:14px;}
+.co-summary > div{display:flex; justify-content:space-between; padding:3px 0;}
+.co-summary .co-total{border-top:1px solid var(--line); margin-top:6px; padding-top:8px; font-weight:800; font-size:16px;}
+.tag-picks{display:flex; flex-wrap:wrap; gap:8px;}
+.field .tag-pick{display:inline-flex; align-items:center; gap:6px; margin:0; padding:6px 12px; border:1px solid var(--line); border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; background:#fff;}
+.field .tag-pick input{width:auto; padding:0;}
 </style>
 </head>
 <body>
@@ -484,6 +518,7 @@ table th{background:var(--ivory-2); font-weight:700;}
       <a href="#/products?cat=toys" data-route="cat">ألعاب أطفال</a>
       <a href="#/products?cat=women" data-route="cat">إكسسوارات حريمي</a>
       <a href="#/products?cat=men" data-route="cat">إكسسوارات رجالي</a>
+      <a href="#/gifts" data-route="gifts">🎁 مساعد الهدايا</a>
       <a href="#/wishlist" data-route="wishlist">❤️ المفضلة</a>
     </nav>
     <div class="nav-actions">
@@ -561,6 +596,13 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field"><label>المدينة</label><input type="text" id="coCity"></div>
     <div class="field"><label>الشارع / الحي</label><input type="text" id="coStreet"></div>
     <div class="field"><label>ملاحظات (اختياري)</label><input type="text" id="coNotes"></div>
+    <label class="gift-opt"><input type="checkbox" id="coGift"> <span>🎁 تغليف كهدية</span> <b id="coGiftPrice"></b></label>
+    <div class="field hidden" id="coGiftMsgWrap">
+      <label>رسالة الإهداء (اختياري)</label>
+      <textarea id="coGiftMsg" maxlength="200" placeholder="اكتب الكلمة اللي هتتكتب على كارت الهدية..."></textarea>
+      <div style="font-size:12px; color:var(--ink-soft); margin-top:4px;" id="coGiftCount">0/200</div>
+    </div>
+    <div class="co-summary" id="coSummary"></div>
     <button class="btn-pill btn-whatsapp" style="width:100%; justify-content:center" id="coSubmit">أرسل الطلب على واتساب</button>
     <p style="font-size:12.5px; color:var(--ink-soft); margin-top:10px; text-align:center;">هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
   </div>
@@ -638,6 +680,10 @@ table th{background:var(--ivory-2); font-weight:700;}
     </div>
     <div class="field">
       <label><input type="checkbox" id="prodFeatured"> منتج مميز</label>
+    </div>
+    <div class="field">
+      <label>وسوم الهدايا (اختياري، بتساعد مساعد الهدايا يقترح المنتج)</label>
+      <div class="tag-picks" id="prodTags"></div>
     </div>
     <div class="field">
       <label>الألوان المتاحة (اختياري)</label>
@@ -938,13 +984,45 @@ function renderCart(){
   document.getElementById('goCheckout').onclick = ()=>{
     const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
     if(!wa){ toast('رقم واتساب المتجر لسه مش متضبط'); return; }
-    closeCart(); openModal('checkoutModal');
+    closeCart(); updateCheckoutSummary(); openModal('checkoutModal');
   };
 }
 document.getElementById('cartBtn').onclick = openCart;
 document.getElementById('bnCartBtn').onclick = openCart;
 document.getElementById('drawerClose').onclick = closeCart;
 document.getElementById('drawerOverlay').onclick = closeCart;
+function giftWrapPrice(){ return Math.max(0, Number(SETTINGS.gift_wrap_price)||0); }
+function checkoutTotals(){
+  const lines = cartLines();
+  const subtotal = lines.reduce((s,l)=>s+Number(l.p.price)*l.qty,0);
+  const gift = document.getElementById('coGift').checked;
+  const wrap = gift ? giftWrapPrice() : 0;
+  return {lines, subtotal, gift, wrap, total: subtotal + wrap};
+}
+function updateCheckoutSummary(){
+  const t = checkoutTotals();
+  document.getElementById('coGiftPrice').textContent = giftWrapPrice() ? `+${fmtPrice(giftWrapPrice())}` : 'مجاني';
+  document.getElementById('coGiftMsgWrap').classList.toggle('hidden', !t.gift);
+  document.getElementById('coSummary').innerHTML =
+    `<div><span>المنتجات</span><span>${fmtPrice(t.subtotal)}</span></div>` +
+    (t.gift ? `<div><span>تغليف كهدية</span><span>${t.wrap ? fmtPrice(t.wrap) : 'مجاني'}</span></div>` : '') +
+    `<div class="co-total"><span>الإجمالي</span><span>${fmtPrice(t.total)}</span></div>`;
+}
+document.getElementById('coGift').onchange = updateCheckoutSummary;
+document.getElementById('coGiftMsg').oninput = e=>{ document.getElementById('coGiftCount').textContent = `${e.target.value.length}/200`; };
+/* قالب رسالة الواتساب */
+function buildOrderMessage(o){
+  let msg = `طلب جديد من Amer Shop\n\n` +
+    o.lines.map(l=>`• ${l.p.name}${l.color?` (${l.color})`:''} × ${l.qty} = ${fmtPrice(Number(l.p.price)*l.qty)}`).join('\n');
+  if(o.gift){
+    msg += `\n\n🎁 تغليف كهدية: نعم (${o.wrap ? fmtPrice(o.wrap) : 'مجاني'})`;
+    if(o.giftMsg) msg += `\n💌 رسالة الإهداء: ${o.giftMsg}`;
+  }else{
+    msg += `\n\n🎁 تغليف كهدية: لا`;
+  }
+  msg += `\n\nالإجمالي: ${fmtPrice(o.total)}\n\nالاسم: ${o.name}\nالموبايل: ${o.phone}\nالمحافظة: ${o.gov}\nالمدينة: ${o.city}\nالشارع/الحي: ${o.street}` + (o.notes ? `\nملاحظات: ${o.notes}` : '');
+  return msg;
+}
 document.getElementById('coSubmit').onclick = async ()=>{
   const name = document.getElementById('coName').value.trim();
   const phone = document.getElementById('coPhone').value.trim();
@@ -953,21 +1031,30 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const street = document.getElementById('coStreet').value.trim();
   const notes = document.getElementById('coNotes').value.trim();
   if(!name || !phone || !city || !street){ toast('اكتب الاسم والموبايل والمدينة والشارع'); return; }
-  const lines = cartLines(); if(!lines.length){ toast('السلة فاضية'); return; }
+  const {lines, gift, wrap, total} = checkoutTotals();
+  if(!lines.length){ toast('السلة فاضية'); return; }
+  const giftMsg = gift ? document.getElementById('coGiftMsg').value.trim().slice(0,200) : '';
   const btn = document.getElementById('coSubmit'); if(btn.disabled) return;
   btn.disabled = true; btn.textContent = 'جارِ الإرسال...';
   const address = `${gov} - ${city} - ${street}`;
-  const total = lines.reduce((s,l)=>s+Number(l.p.price)*l.qty,0);
   const items = lines.map(l=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price)}));
+  const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null};
   try{
-    const {error} = await withTimeout(supa.from('orders').insert({customer_name:name, phone, address, notes, items, total, status:'new'}), 15000, 'انتهت مهلة الاتصال');
+    let {error} = await withTimeout(supa.from('orders').insert(row), 15000, 'انتهت مهلة الاتصال');
+    if(error){
+      /* احتياطي: لو أعمدة الهدايا لسه متضافتش في قاعدة البيانات، نحفظ بياناتها داخل الملاحظات */
+      const {gift_wrap, gift_wrap_cost, gift_message, ...legacy} = row;
+      legacy.notes = [notes, gift ? `[تغليف هدية${giftMsg ? ': ' + giftMsg : ''}]` : ''].filter(Boolean).join(' | ');
+      ({error} = await withTimeout(supa.from('orders').insert(legacy), 15000, 'انتهت مهلة الاتصال'));
+    }
     if(error) throw error;
   }catch(e){ toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
-  const msg = `طلب جديد من Amer Shop\n\n` +
-    lines.map(l=>`• ${l.p.name}${l.color?` (${l.color})`:''} × ${l.qty} = ${fmtPrice(Number(l.p.price)*l.qty)}`).join('\n') +
-    `\n\nالإجمالي: ${fmtPrice(total)}\n\nالاسم: ${name}\nالموبايل: ${phone}\nالمحافظة: ${gov}\nالمدينة: ${city}\nالشارع/الحي: ${street}` + (notes?`\nملاحظات: ${notes}`:'');
+  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes});
   saveCart([]); closeModal('checkoutModal');
+  document.getElementById('coGift').checked = false;
+  document.getElementById('coGiftMsg').value = '';
+  document.getElementById('coGiftCount').textContent = '0/200';
   btn.disabled = false; btn.textContent = 'أرسل الطلب على واتساب';
   location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
 };
@@ -1110,6 +1197,7 @@ function updateBottomNav(path){
   let key = 'home';
   if(path==='/products' || path.startsWith('/product/')) key = 'products';
   else if(path==='/wishlist') key = 'wishlist';
+  else if(path==='/gifts') key = 'products';
   else if(path==='/') key = 'home';
   else key = null;
 
@@ -1129,6 +1217,7 @@ async function route(){
   if(path==='/products') return renderProducts(params);
   if(path.startsWith('/product/')) return renderProductDetail(path.split('/product/')[1]);
   if(path==='/wishlist') return renderWishlist();
+  if(path==='/gifts') return renderGiftFinder();
   if(path==='/admin') return showAdmin();
   renderHome();
 }
@@ -1227,6 +1316,13 @@ async function renderHome(){
     </section>
     <section class="wrap">
       <div class="windows">${windows}</div>
+    </section>
+    <section class="wrap">
+      <a href="#/gifts" class="gift-cta">
+        <span class="gc-ico">🎁</span>
+        <div><h3>مش عارف تختار هدية؟</h3><p>جاوب على 3 أسئلة وهنقترحلك أنسب هدية</p></div>
+        <span class="gc-arrow">⟵</span>
+      </a>
     </section>
 
     ${ACTIVE_BANNER ? `
@@ -1659,6 +1755,114 @@ async function renderProductDetail(id){
 }
 
 
+/* ---------- 11.4) Gift Finder (مساعد الهدايا) ---------- */
+const GIFT_TARGETS = [
+  {key:'women', icon:'👩', label:'حريمي', sub:'إكسسوارات حريمي'},
+  {key:'men',   icon:'👨', label:'رجالي', sub:'إكسسوارات رجالي'},
+  {key:'toys',  icon:'🧸', label:'أطفال', sub:'ألعاب أطفال'},
+];
+const GIFT_OCCASIONS = [
+  {key:'birthday',    icon:'🎂', label:'عيد ميلاد'},
+  {key:'wedding',     icon:'💍', label:'زفاف / خطوبة'},
+  {key:'graduation',  icon:'🎓', label:'تخرج / نجاح'},
+  {key:'eid',         icon:'🌙', label:'عيد / رمضان'},
+  {key:'newborn',     icon:'👶', label:'مولود جديد'},
+  {key:'anniversary', icon:'❤️', label:'ذكرى سنوية'},
+  {key:'any',         icon:'🎁', label:'بدون مناسبة محددة'},
+];
+const GIFT_BUDGETS = [
+  {key:'b1', icon:'🪙', label:'حتى 100 ج.م',  min:0,   max:100},
+  {key:'b2', icon:'💵', label:'100 – 250 ج.م', min:100, max:250},
+  {key:'b3', icon:'💎', label:'250 – 500 ج.م', min:250, max:500},
+  {key:'b4', icon:'👑', label:'أكتر من 500 ج.م', min:500, max:Infinity},
+  {key:'b5', icon:'✨', label:'الميزانية مش فارقة', min:0, max:Infinity},
+];
+/* الوسوم المتاحة للمنتج في الأدمن (tags): gift = مناسب كهدية عامة + مفاتيح المناسبات */
+const GIFT_TAG_OPTIONS = [{key:'gift', icon:'🎁', label:'مناسب كهدية عامة'}].concat(GIFT_OCCASIONS.filter(o=>o.key!=='any'));
+function renderProdTags(selected){
+  const sel = Array.isArray(selected) ? selected : [];
+  document.getElementById('prodTags').innerHTML = GIFT_TAG_OPTIONS.map(o=>
+    `<label class="tag-pick"><input type="checkbox" value="${o.key}" ${sel.includes(o.key)?'checked':''}> ${o.icon} ${esc(o.label)}</label>`).join('');
+}
+function giftSuggestions(st){
+  const b = GIFT_BUDGETS.find(x=>x.key===st.budget) || GIFT_BUDGETS[GIFT_BUDGETS.length-1];
+  const tagsOf = p=> Array.isArray(p.tags) ? p.tags : [];
+  const pool = PRODUCTS.filter(p=> p.category===st.target && p.status!=='out' && Number(p.price)>=b.min && Number(p.price)<=b.max);
+  const base = p=> (tagsOf(p).includes('gift')?3:0) + (p.featured?2:0) + getRatingInfo(p.id).avg*0.5 + Math.log10((p.views||0)+1);
+  const score = p=> (st.occasion!=='any' && tagsOf(p).includes(st.occasion) ? 10 : 0) + base(p);
+  const sorted = [...pool].sort((a,b2)=>score(b2)-score(a));
+  if(st.occasion==='any') return {list:sorted.slice(0,6), exact:true};
+  const matched = sorted.filter(p=>tagsOf(p).includes(st.occasion));
+  const list = matched.slice(0,6);
+  if(list.length<3){
+    for(const p of sorted){ if(list.length>=3) break; if(!list.includes(p)) list.push(p); }
+    return {list, exact:false};
+  }
+  return {list, exact:true};
+}
+let GIFT_STATE = {step:1, target:'', occasion:'', budget:''};
+async function renderGiftFinder(){
+  viewEl.innerHTML = skeletonCards(4);
+  try{
+    await Promise.all([loadCategories(), loadProducts(), loadRatings()]);
+  }catch(e){
+    viewEl.innerHTML = errorState('تعذّر تحميل مساعد الهدايا، تحقق من اتصال الإنترنت', renderGiftFinder);
+    bindRetry(renderGiftFinder);
+    return;
+  }
+  const S = GIFT_STATE;
+  const labelOf = (list,key)=> (list.find(o=>o.key===key)||{}).label || '';
+  function progress(){ return `<div class="gf-progress">${[1,2,3].map(n=>`<i class="${n<=Math.min(S.step,3)?'on':''}"></i>`).join('')}</div>`; }
+  function options(list, selected){
+    return `<div class="gf-options">${list.map(o=>`<button type="button" class="gf-opt ${selected===o.key?'sel':''}" data-val="${esc(o.key)}"><span class="gf-ico">${o.icon||''}</span>${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`;
+  }
+  const backBtn = `<button type="button" class="gf-back" id="gfBack">→ رجوع</button>`;
+  function draw(){
+    let html = '';
+    if(S.step===1){
+      html = progress() + `<h2 class="gf-q">الهدية لمين؟</h2><p class="gf-sub">اختار الفئة اللي هتهديها</p>` + options(GIFT_TARGETS, S.target);
+    }else if(S.step===2){
+      html = progress() + `<h2 class="gf-q">المناسبة إيه؟</h2><p class="gf-sub">هنرتبلك المنتجات الأنسب للمناسبة</p>` + options(GIFT_OCCASIONS, S.occasion) + backBtn;
+    }else if(S.step===3){
+      html = progress() + `<h2 class="gf-q">ميزانيتك كام؟</h2><p class="gf-sub">اختار الحد اللي مريحك</p>` + options(GIFT_BUDGETS, S.budget) + backBtn;
+    }else{
+      const r = giftSuggestions(S);
+      html = `<h2 class="gf-q">🎁 اقتراحاتنا ليك</h2>
+        <div class="gf-summary">
+          <span class="gf-tag">${esc(labelOf(GIFT_TARGETS,S.target))}</span>
+          <span class="gf-tag">${esc(labelOf(GIFT_OCCASIONS,S.occasion))}</span>
+          <span class="gf-tag">${esc(labelOf(GIFT_BUDGETS,S.budget))}</span>
+        </div>`;
+      if(!r.list.length){
+        html += `<div class="state-msg"><div class="big">🔍</div>مفيش منتجات متاحة بالاختيارات دي. جرّب ميزانية أكبر أو فئة تانية.</div>`;
+      }else{
+        if(!r.exact) html += `<div class="gf-note">عدد المنتجات المخصصة للمناسبة دي قليل، فضفنا اقتراحات قريبة من اختياراتك.</div>`;
+        html += `<div class="grid">${r.list.map(productCard).join('')}</div>`;
+      }
+      html += `<div class="gf-actions">
+        <button type="button" class="btn-pill btn-outline" id="gfBudgetAgain">غيّر الميزانية</button>
+        <button type="button" class="btn-pill btn-gold" id="gfRestart">ابدأ من جديد</button>
+      </div>`;
+    }
+    viewEl.innerHTML = `<div class="wrap"><div class="gf-wrap">${html}</div></div>`;
+    viewEl.querySelectorAll('.gf-opt').forEach(b=>{
+      b.onclick = ()=>{
+        const v = b.dataset.val;
+        if(S.step===1) S.target = v; else if(S.step===2) S.occasion = v; else S.budget = v;
+        S.step++; draw(); window.scrollTo(0,0);
+      };
+    });
+    const back = document.getElementById('gfBack');
+    if(back) back.onclick = ()=>{ S.step--; draw(); };
+    const again = document.getElementById('gfBudgetAgain');
+    if(again) again.onclick = ()=>{ S.step = 3; draw(); window.scrollTo(0,0); };
+    const restart = document.getElementById('gfRestart');
+    if(restart) restart.onclick = ()=>{ S.step = 1; S.target = ''; S.occasion = ''; S.budget = ''; draw(); window.scrollTo(0,0); };
+    bindWishButtons();
+  }
+  draw();
+}
+
 /* ---------- 11.5) Wishlist page ---------- */
 async function renderWishlist(){
   viewEl.innerHTML = skeletonCards(4);
@@ -2004,6 +2208,7 @@ function openProductModal(p){
   document.getElementById('prodQty').value = p ? (p.quantity??'') : '';
   document.getElementById('prodStatus').value = p ? p.status : 'available';
   document.getElementById('prodFeatured').checked = p ? !!p.featured : false;
+  renderProdTags(p ? p.tags : []);
   document.getElementById('prodImageFile').value = '';
   document.getElementById('prodUploadStatus').textContent = '';
   currentProdColors = p ? [...(p.colors||[])] : [];
@@ -2053,6 +2258,7 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     quantity: Number(document.getElementById('prodQty').value)||0,
     status: document.getElementById('prodStatus').value,
     featured: document.getElementById('prodFeatured').checked,
+    tags: Array.from(document.querySelectorAll('#prodTags input:checked')).map(i=>i.value),
     images: currentProdImages,
     keywords: document.getElementById('prodName').value.trim(),
     archived: false,
@@ -2210,6 +2416,7 @@ async function renderAdminSettings(){
       <div class="field"><label>العنوان</label><input type="text" id="setAddress" value="${esc(SETTINGS.address||'')}"></div>
       <div class="field"><label>رابط فيسبوك (اختياري)</label><input type="text" id="setFacebook" value="${esc(SETTINGS.facebook||'')}"></div>
       <div class="field"><label>رابط انستجرام (اختياري)</label><input type="text" id="setInstagram" value="${esc(SETTINGS.instagram||'')}"></div>
+      <div class="field"><label>سعر تغليف الهدية (ج.م للطلب، 0 = مجاني)</label><input type="number" min="0" id="setGiftWrap" value="${esc(SETTINGS.gift_wrap_price ?? 0)}"></div>
       <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="setSaveBtn">حفظ الإعدادات</button>
     </div>
   `;
@@ -2221,6 +2428,7 @@ async function renderAdminSettings(){
       address: document.getElementById('setAddress').value.trim(),
       facebook: document.getElementById('setFacebook').value.trim(),
       instagram: document.getElementById('setInstagram').value.trim(),
+      gift_wrap_price: Math.max(0, Number(document.getElementById('setGiftWrap').value)||0),
     };
     const btn = document.getElementById('setSaveBtn');
     if(btn.disabled) return;
@@ -2260,7 +2468,7 @@ async function renderAdminOrders(){
     const pageItems = orders.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
     document.getElementById('ordersTableBody').innerHTML = pageItems.map(o=>`
         <tr>
-          <td><b>${esc(o.customer_name||'')}</b><br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
+          <td><b>${esc(o.customer_name||'')}</b><br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}${o.gift_wrap?`<br><small>🎁 تغليف هدية${o.gift_wrap_cost?` (+${fmtPrice(o.gift_wrap_cost)})`:''}${o.gift_message?` — ${esc(o.gift_message)}`:''}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
           <td>${itemsLine(o)}</td>
           <td>${fmtPrice(o.total)}</td>
           <td>

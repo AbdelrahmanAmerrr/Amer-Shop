@@ -318,8 +318,7 @@ footer a:hover{opacity:1; color:var(--gold-soft);}
 .pd-back-btn{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:8px 16px; font-family:var(--font-body); font-weight:700; font-size:13.5px; color:var(--ink); margin:14px 0 -8px;}
 .pd-back-btn:active{background:var(--ivory-2);}
 .pd-gallery{position:relative; aspect-ratio:1/1; border-radius:var(--radius); overflow:hidden; background:var(--ivory-2);}
-.pd-track{display:flex; height:100%; direction:ltr; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; transform:scaleX(-1);}
-.pd-slide{transform:scaleX(-1);}
+.pd-track{display:flex; height:100%; direction:rtl; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y;}
 .pd-track::-webkit-scrollbar{display:none;}
 .pd-slide{flex:0 0 100%; height:100%; scroll-snap-align:center; scroll-snap-stop:always; cursor:zoom-in; display:flex; align-items:center; justify-content:center;}
 .pd-slide img{width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none;}
@@ -659,6 +658,19 @@ table th{background:var(--ivory-2); font-weight:700;}
 .img-pick-grid button{aspect-ratio:1/1; border-radius:10px; overflow:hidden; padding:0; border:2px solid transparent; background:var(--ivory-2);}
 .img-pick-grid button:active{border-color:var(--gold);}
 .img-pick-grid img{width:100%; height:100%; object-fit:cover;}
+
+/* ===================== Admin products: compact rows ===================== */
+.arow-list{display:flex; flex-direction:column; gap:8px;}
+.arow{display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 10px;}
+.arow-img{width:52px; height:52px; border-radius:9px; object-fit:cover; background:var(--ivory-2); flex:none;}
+.arow-main{flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px;}
+.arow-main b{flex:0 0 100%; font-size:13.5px; font-weight:800; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.arow-main small{flex:0 0 100%; color:var(--ink-soft); font-size:12px;}
+.arow-st{font-size:11px; font-weight:800; padding:1px 8px; border-radius:10px; background:#E7F6EC; color:#1f7a42;}
+.arow-st.out{background:#FCE4E4; color:#C0392B;}
+.arow-st.res,.arow-st.star{background:#FFF2D6; color:#8a6516;}
+.arow-actions{display:flex; flex-direction:column; gap:5px; flex:none;}
+.arow-actions button{padding:5px 12px; border-radius:7px; font-size:12px; font-weight:700;}
 </style>
 </head>
 <body>
@@ -1870,7 +1882,7 @@ async function renderProductDetail(id){
           <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div></div>` : ''}
         <div class="pd-actions">
           ${p.status!=='out' ? `<button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>` : ''}
-          ${igLink ? `<a class="btn-pill btn-instagram" target="_blank" href="${esc(igLink)}">اطلب عبر انستجرام</a>` : ''}
+          ${waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="waOrderBtn">اطلب عبر واتساب</button>` : ''}
           <button class="btn-pill btn-outline" id="shareBtn">مشاركة</button>
           <button class="wish-btn-lg ${isWished(p.id)?'active':''}" id="pdWishBtn" data-wish="${p.id}">${isWished(p.id)?'♥':'♡'}</button>
         </div>
@@ -1909,6 +1921,13 @@ async function renderProductDetail(id){
     document.getElementById('addCartBtn').onclick = ()=>{ addToCart(p, qty, selectedColor); toast('أضيف للسلة'); };
   }
 
+  const waBtn = document.getElementById('waOrderBtn');
+  if(waBtn) waBtn.onclick = ()=>{
+    let msg = `السلام عليكم، عايز أطلب المنتج ده من Amer Shop:\n\n• ${p.name}`;
+    if(selectedColor) msg += `\nاللون: ${selectedColor}`;
+    msg += `\nالكمية: ${qty}\nالسعر: ${fmtPrice(p.price)}\n\nالرابط: ${location.href}`;
+    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
   const track = document.getElementById('pdTrack');
   let ci = 0, raf = 0;
   function paintGallery(i){
@@ -1922,12 +1941,12 @@ async function renderProductDetail(id){
   }
   function goToImage(i){
     i = (i + images.length) % images.length;
-    track.scrollTo({left: i*track.clientWidth, behavior:'smooth'});
+    track.scrollTo({left: -i*track.clientWidth, behavior:'smooth'});
   }
   if(track){
     track.addEventListener('scroll', ()=>{
       if(raf) return;
-      raf = requestAnimationFrame(()=>{ raf = 0; const i = Math.round(track.scrollLeft/track.clientWidth); if(i!==ci) paintGallery(i); });
+      raf = requestAnimationFrame(()=>{ raf = 0; const i = Math.round(Math.abs(track.scrollLeft)/track.clientWidth); if(i!==ci) paintGallery(i); });
     }, {passive:true});
     document.querySelectorAll('.pd-thumbs img').forEach(im=>{ im.onclick = ()=> goToImage(Number(im.dataset.i)); });
     const prevBtn = document.getElementById('pdPrevBtn');
@@ -2419,25 +2438,30 @@ async function renderAdminProducts(){
   function filtered(){
     let list = activeCat ? PRODUCTS.filter(p=>p.category===activeCat) : PRODUCTS;
     if(searchQ) list = list.filter(p=> (p.name||'').includes(searchQ));
-    return list;
+    /* الأحدث أولًا */
+    return [...list].sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
   }
   function draw(){
     const list = filtered();
     const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     if(page>totalPages) page = totalPages;
     const pageItems = list.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
-    document.getElementById('prodTableBody').innerHTML = pageItems.map(p=>`
-        <tr>
-          <td class="td-title">${esc(p.name)}</td>
-          <td data-label="القسم">${esc(catName(p.category))}</td>
-          <td data-label="السعر">${fmtPrice(p.price)}</td>
-          <td data-label="الكمية">${p.quantity??'—'}</td>
-          <td data-label="الحالة">${p.status==='available'?'متوفر':p.status==='out'?'نفد':'محجوز'}</td>
-          <td class="row-actions">
-            <button class="act-edit" data-edit="${p.id}">تعديل</button>
-            <button class="act-del" data-del="${p.id}">حذف</button>
-          </td>
-        </tr>`).join('') || `<tr><td colspan=6>${searchQ ? 'لا توجد منتجات مطابقة للبحث' : 'لا توجد منتجات في هذا القسم'}</td></tr>`;
+    document.getElementById('prodTableBody').innerHTML = pageItems.map(p=>{
+      const st = p.status==='available' ? ['متوفر',''] : p.status==='out' ? ['نفد','out'] : ['محجوز','res'];
+      const img = (p.images && p.images[0]) || '';
+      return `<div class="arow">
+        ${img ? `<img class="arow-img" src="${esc(img)}" alt="" loading="lazy">` : `<div class="arow-img"></div>`}
+        <div class="arow-main">
+          <b>${esc(p.name)}</b>
+          <small>${esc(catName(p.category))} · ${fmtPrice(p.price)} · الكمية ${p.quantity??'—'}</small>
+          <span class="arow-st ${st[1]}">${st[0]}</span>${p.featured ? '<span class="arow-st star">★ مميز</span>' : ''}
+        </div>
+        <div class="arow-actions">
+          <button class="act-edit" data-edit="${p.id}">تعديل</button>
+          <button class="act-del" data-del="${p.id}">حذف</button>
+        </div>
+      </div>`;
+    }).join('') || `<div class="state-msg" style="padding:30px 10px;">${searchQ ? 'لا توجد منتجات مطابقة للبحث' : 'لا توجد منتجات في هذا القسم'}</div>`;
     bindRowActions();
     document.getElementById('prodPagination').innerHTML = renderPaginationControls(page, totalPages);
     bindPaginationClicks('prodPagination', p=>{ page=p; draw(); });
@@ -2463,10 +2487,7 @@ async function renderAdminProducts(){
       <button class="chip prod-cat-tab" data-cat="">الكل (${PRODUCTS.length})</button>
       ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(c.name)} (${PRODUCTS.filter(p=>p.category===c.key).length})</button>`).join('')}
     </div>
-    <div class="table-wrap cards"><table>
-      <tr class="thead-row"><th>المنتج</th><th>القسم</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th></th></tr>
-      <tbody id="prodTableBody"></tbody>
-    </table></div>
+    <div class="arow-list" id="prodTableBody"></div>
     <div id="prodPagination" style="margin-top:14px;"></div>
   `;
   document.getElementById('addProdBtn').onclick = ()=> openProductModal(null);

@@ -319,7 +319,7 @@ footer a:hover{opacity:1; color:var(--gold-soft);}
 .pd-back-btn:active{background:var(--ivory-2);}
 .pd-gallery{position:relative; aspect-ratio:1/1; border-radius:var(--radius); overflow:hidden; background:var(--ivory-2);}
 .pd-track{display:flex; height:100%; direction:ltr; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; transform:scaleX(-1);}
-.pd-slide, .pd-slide img, .pd-slide .no-image{transform:scaleX(-1);}
+.pd-slide{transform:scaleX(-1);}
 .pd-track::-webkit-scrollbar{display:none;}
 .pd-slide{flex:0 0 100%; height:100%; scroll-snap-align:center; scroll-snap-stop:always; cursor:zoom-in; display:flex; align-items:center; justify-content:center;}
 .pd-slide img{width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none;}
@@ -609,6 +609,38 @@ table th{background:var(--ivory-2); font-weight:700;}
 .so-ico{font-size:24px; line-height:1;}
 .so-label{flex:1;}
 .so-check{color:var(--gold); font-weight:900;}
+
+/* ===================== Lists v2: view toggle, quick add, scroll chips, admin cards ===================== */
+.chip-row.scroll{flex-wrap:nowrap; overflow-x:auto; margin-inline:-20px; padding:2px 20px 4px; margin-bottom:14px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+.chip-row.scroll::-webkit-scrollbar{display:none;}
+.chip-row.scroll .chip{flex:none; white-space:nowrap;}
+.view-toggle{display:inline-flex; background:var(--ivory-2); border-radius:10px; padding:3px; margin-inline-start:auto;}
+.view-toggle button{width:38px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--ink-soft);}
+.view-toggle button.active{background:#fff; color:var(--ink); box-shadow:0 1px 6px rgba(36,28,40,.15);}
+.card-actions{display:flex; gap:8px; align-items:stretch; margin-top:8px;}
+.card-actions .btn{flex:1; margin-top:0; padding:9px 4px; font-size:13px; min-width:0;}
+.quick-add{width:40px; flex:none; border-radius:9px; background:var(--gold); color:#fff; font-size:22px; font-weight:800; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; transition:transform .15s, background .2s;}
+.quick-add:active{transform:scale(.92);}
+.quick-add.added{background:#2e9d57; transform:scale(1.1);}
+.grid.list-view{grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px;}
+.grid.list-view .card > a{display:flex; align-items:stretch; width:100%;}
+.grid.list-view .card .thumb{width:128px; flex:none; aspect-ratio:1/1;}
+.grid.list-view .card .body{padding:10px 12px; min-width:0;}
+.grid.list-view .card .body h4{min-height:0;}
+.grid.list-view .card:hover{transform:none;}
+.cat-thumb{display:inline-block; width:44px; height:30px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-inline-end:8px;}
+@media (max-width:860px){
+  .table-wrap.cards{border:none; border-radius:0; overflow:visible;}
+  .table-wrap.cards table, .table-wrap.cards tbody{display:block; background:none; border-radius:0;}
+  .table-wrap.cards .thead-row{display:none;}
+  .table-wrap.cards tr{display:block; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px 14px; margin-bottom:10px;}
+  .table-wrap.cards td{display:flex; justify-content:space-between; align-items:center; gap:12px; border:none; border-bottom:1px dashed var(--line); padding:9px 0; text-align:end;}
+  .table-wrap.cards td:last-child{border-bottom:none;}
+  .table-wrap.cards td::before{content:attr(data-label); color:var(--ink-soft); font-size:12px; font-weight:700; flex:none; text-align:start;}
+  .table-wrap.cards td:not([data-label])::before{display:none;}
+  .table-wrap.cards td.td-title{display:block; text-align:start; font-weight:800; font-size:14.5px; padding-top:12px;}
+  .table-wrap.cards td.row-actions{justify-content:flex-start;}
+}
 </style>
 </head>
 <body>
@@ -827,6 +859,14 @@ table th{background:var(--ivory-2); font-weight:700;}
     <input type="hidden" id="catId">
     <div class="field"><label>اسم القسم</label><input type="text" id="catName"></div>
     <div class="field"><label>المفتاح (بالإنجليزية، بدون مسافات)</label><input type="text" id="catKey" placeholder="toys"></div>
+    <div class="field">
+      <label>صورة القسم في الرئيسية (اختياري)</label>
+      <input type="file" id="catImageFile" accept="image/*">
+      <div id="catImagePreviewWrap" class="img-upload-row"></div>
+      <div id="catUploadStatus" style="font-size:12.5px; color:var(--ink-soft); margin-top:6px;"></div>
+      <input type="hidden" id="catImage">
+      <div style="font-size:12px; color:var(--ink-soft); margin-top:4px;">لو ما اخترتش صورة، بيستخدم الموقع صورة أول منتج في القسم.</div>
+    </div>
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="catSaveBtn">حفظ القسم</button>
   </div>
 </div>
@@ -1369,7 +1409,7 @@ async function renderHome(){
   const LOGO_SRC = (document.querySelector('header.site .brand img')||{}).src || '';
   const windows = CATEGORIES.map(c=>{
     const sample = PRODUCTS.find(p=>p.category===c.key && p.images && p.images[0]);
-    const img = sample ? sample.images[0] : '';
+    const img = c.image_url || (sample ? sample.images[0] : '');
     const decorIcon = `<div class="window-icon">${CAT_ICONS[c.key] || CAT_ICON_DEFAULT}</div>`;
     return `<div class="window-card ${CAT_CLASS[c.key]||'default'}" style="--img:url('${esc(img)}')" data-goto="products?cat=${esc(c.key)}">
       <div class="pane"></div>
@@ -1546,7 +1586,7 @@ function productCard(p){
         ${hasDiscount ? `<span class="price-old">${fmtPrice(p.old_price)}</span>` : ''}
       </div>
       ${hasDiscount ? `<span class="save-line">وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
-      <div class="btn">عرض التفاصيل</div>
+      <div class="card-actions"><div class="btn">عرض التفاصيل</div>${p.status!=='out' ? `<span class="quick-add" role="button" tabindex="0" data-qadd="${p.id}" aria-label="أضف للسلة">+</span>` : ''}</div>
     </div>
     </a>
   </div>`;
@@ -1562,6 +1602,19 @@ function bindWishButtons(){
     };
   });
 }
+
+/* إضافة سريعة للسلة من بطاقة المنتج */
+document.addEventListener('click', e=>{
+  const q = e.target.closest('[data-qadd]');
+  if(!q) return;
+  e.preventDefault(); e.stopPropagation();
+  const p = PRODUCTS.find(x=>x.id===q.dataset.qadd);
+  if(!p) return;
+  if(p.colors && p.colors.length){ toast('اختار اللون الأول'); location.hash = '#/product/' + p.id; return; }
+  addToCart(p, 1, null);
+  toast('أضيف للسلة 🛒');
+  q.classList.add('added'); setTimeout(()=> q.classList.remove('added'), 700);
+});
 
 /* ---------- 8) All products view ---------- */
 async function renderProducts(params){
@@ -1579,6 +1632,7 @@ async function renderProducts(params){
   let sort = 'newest';
   let maxPrice = '';
   let visibleCount = 12;
+  let view = (localStorage.getItem('as_view')==='list') ? 'list' : 'grid';
   const PAGE_SIZE = 12;
 
   function syncUrl(){
@@ -1617,6 +1671,8 @@ async function renderProducts(params){
     if(sort==='views') list.sort((a,b)=>(b.views||0)-(a.views||0));
 
     const visible = list.slice(0, visibleCount);
+    document.getElementById('resultsGrid').classList.toggle('list-view', view==='list');
+    document.querySelectorAll('[data-view]').forEach(b=> b.classList.toggle('active', b.dataset.view===view));
     document.getElementById('resultsGrid').innerHTML = list.length
       ? visible.map(productCard).join('')
       : `<div class="state-msg" style="grid-column:1/-1"><div class="big">🔍</div>لا توجد منتجات مطابقة</div>`;
@@ -1649,17 +1705,24 @@ async function renderProducts(params){
           <option value="views">الأكثر مشاهدة</option>
         </select>
         <input type="number" id="maxPriceInput" placeholder="السعر الأقصى" style="width:130px; padding:10px; border:1px solid var(--line); border-radius:9px;">
+        <div class="view-toggle">
+          <button type="button" data-view="grid" aria-label="عرض شبكة"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+          <button type="button" data-view="list" aria-label="عرض قائمة"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/></svg></button>
+        </div>
       </div>
-      <div class="chip-row">
+      <div class="chip-row scroll">
         <button class="chip ${cat===''?'active':''}" data-cat="">الكل</button>
         ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(c.name)}</button>`).join('')}
       </div>
-      <div class="chip-row hidden" id="subChipRow"></div>
+      <div class="chip-row scroll hidden" id="subChipRow"></div>
       <div class="grid" id="resultsGrid"></div>
       <div style="text-align:center; margin-top:22px;" id="loadMoreWrap"></div>
     </div>
   `;
   draw();
+  document.querySelectorAll('[data-view]').forEach(b=>{
+    b.onclick = ()=>{ view = b.dataset.view; try{ localStorage.setItem('as_view', view); }catch(e){} draw(); };
+  });
   let searchTimer;
   const searchInput = document.getElementById('searchInput');
   const suggestBox = document.getElementById('searchSuggestions');
@@ -2335,11 +2398,11 @@ async function renderAdminProducts(){
     const pageItems = list.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
     document.getElementById('prodTableBody').innerHTML = pageItems.map(p=>`
         <tr>
-          <td>${esc(p.name)}</td>
-          <td>${esc(catName(p.category))}</td>
-          <td>${fmtPrice(p.price)}</td>
-          <td>${p.quantity??'—'}</td>
-          <td>${p.status==='available'?'متوفر':p.status==='out'?'نفد':'محجوز'}</td>
+          <td class="td-title">${esc(p.name)}</td>
+          <td data-label="القسم">${esc(catName(p.category))}</td>
+          <td data-label="السعر">${fmtPrice(p.price)}</td>
+          <td data-label="الكمية">${p.quantity??'—'}</td>
+          <td data-label="الحالة">${p.status==='available'?'متوفر':p.status==='out'?'نفد':'محجوز'}</td>
           <td class="row-actions">
             <button class="act-edit" data-edit="${p.id}">تعديل</button>
             <button class="act-del" data-del="${p.id}">حذف</button>
@@ -2370,8 +2433,8 @@ async function renderAdminProducts(){
       <button class="chip prod-cat-tab" data-cat="">الكل (${PRODUCTS.length})</button>
       ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(c.name)} (${PRODUCTS.filter(p=>p.category===c.key).length})</button>`).join('')}
     </div>
-    <div class="table-wrap"><table>
-      <tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th></th></tr>
+    <div class="table-wrap cards"><table>
+      <tr class="thead-row"><th>المنتج</th><th>القسم</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th></th></tr>
       <tbody id="prodTableBody"></tbody>
     </table></div>
     <div id="prodPagination" style="margin-top:14px;"></div>
@@ -2555,15 +2618,15 @@ async function renderAdminCategories(){
   }
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addCatBtn" style="margin-bottom:16px;">+ إضافة قسم</button>
-    <div class="table-wrap"><table>
-      <tr><th>الاسم</th><th>المفتاح</th><th>الفئات الفرعية</th><th></th></tr>
+    <div class="table-wrap cards"><table>
+      <tr class="thead-row"><th>الاسم</th><th>المفتاح</th><th>الفئات الفرعية</th><th></th></tr>
       ${CATEGORIES.map(c=>{
         const count = SUBCATEGORIES.filter(s=>s.category_key===c.key).length;
         return `
         <tr>
-          <td>${esc(c.name)}</td>
-          <td>${esc(c.key)}</td>
-          <td><button class="btn-pill btn-outline" data-subcat="${esc(c.key)}" style="padding:5px 12px; font-size:12.5px;">إدارة (${count})</button></td>
+          <td class="td-title">${c.image_url ? `<img class="cat-thumb" src="${esc(c.image_url)}" alt="">` : ''}${esc(c.name)}</td>
+          <td data-label="المفتاح">${esc(c.key)}</td>
+          <td data-label="الفئات الفرعية"><button class="btn-pill btn-outline" data-subcat="${esc(c.key)}" style="padding:5px 12px; font-size:12.5px;">إدارة (${count})</button></td>
           <td class="row-actions">
             <button class="act-edit" data-edit="${c.id}">تعديل</button>
             <button class="act-del" data-del="${c.id}">حذف</button>
@@ -2642,16 +2705,51 @@ document.getElementById('addSubcatBtn').onclick = async ()=>{
   }catch(e){ handleAdminError(e); }
   btn.disabled = false;
 };
+function renderCatImagePreview(){
+  const url = document.getElementById('catImage').value;
+  document.getElementById('catImagePreviewWrap').innerHTML = url
+    ? `<div style="position:relative;"><img src="${esc(url)}" style="width:96px; height:64px;"><button type="button" id="catRmImg" style="position:absolute; top:-6px; left:-6px; width:20px; height:20px; background:#C0392B; color:#fff; border-radius:50%; font-size:11px;">✕</button></div>`
+    : '';
+  const rm = document.getElementById('catRmImg');
+  if(rm) rm.onclick = ()=>{ document.getElementById('catImage').value=''; renderCatImagePreview(); };
+}
+document.getElementById('catImageFile').onchange = async (e)=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('catUploadStatus');
+  statusEl.textContent = 'جارِ رفع الصورة...';
+  try{
+    const blob = await withTimeout(compressImage(file, 1200, 0.8), 20000, 'استغرقت معالجة الصورة وقتًا طويلاً جدًا');
+    const path = `categories/${Date.now()}.jpg`;
+    const {error: upErr} = await withTimeout(
+      supa.storage.from('products').upload(path, blob, {contentType:'image/jpeg', upsert:true}),
+      20000, 'استغرق رفع الصورة وقتًا طويلاً جدًا (تحقق من الاتصال)'
+    );
+    if(upErr) throw upErr;
+    const {data} = supa.storage.from('products').getPublicUrl(path);
+    document.getElementById('catImage').value = data.publicUrl;
+    renderCatImagePreview();
+    statusEl.textContent = 'تم رفع الصورة ✔ (اضغط حفظ القسم)';
+  }catch(err){
+    statusEl.textContent = 'فشل رفع الصورة: ' + ((err && err.message) ? err.message : 'خطأ غير معروف');
+  }
+  e.target.value = '';
+};
 function openCatModal(c){
   document.getElementById('catId').value = c ? c.id : '';
   document.getElementById('catName').value = c ? c.name : '';
   document.getElementById('catKey').value = c ? c.key : '';
+  document.getElementById('catImage').value = c ? (c.image_url||'') : '';
+  document.getElementById('catImageFile').value = '';
+  document.getElementById('catUploadStatus').textContent = '';
+  renderCatImagePreview();
   openModal('catModal');
 }
 document.getElementById('catSaveBtn').onclick = async ()=>{
   const id = document.getElementById('catId').value;
   const name = document.getElementById('catName').value.trim();
   const key = document.getElementById('catKey').value.trim();
+  const image_url = document.getElementById('catImage').value.trim() || null;
   if(!name || !key){ toast('أدخل الاسم والمفتاح'); return; }
   const btn = document.getElementById('catSaveBtn');
   if(btn.disabled) return;
@@ -2659,9 +2757,9 @@ document.getElementById('catSaveBtn').onclick = async ()=>{
   try{
     let error;
     if(id){
-      ({error} = await withTimeout(supa.from('categories').update({name, key}).eq('id', id), 15000, 'انتهت مهلة الاتصال'));
+      ({error} = await withTimeout(supa.from('categories').update({name, key, image_url}).eq('id', id), 15000, 'انتهت مهلة الاتصال'));
     }else{
-      ({error} = await withTimeout(supa.from('categories').insert({name, key, order_index: CATEGORIES.length+1}), 15000, 'انتهت مهلة الاتصال'));
+      ({error} = await withTimeout(supa.from('categories').insert({name, key, image_url, order_index: CATEGORIES.length+1}), 15000, 'انتهت مهلة الاتصال'));
     }
     if(error) throw error;
     toast('تم الحفظ'); closeModal('catModal'); renderAdminCategories();
@@ -2730,10 +2828,10 @@ async function renderAdminOrders(){
     const pageItems = orders.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
     document.getElementById('ordersTableBody').innerHTML = pageItems.map(o=>`
         <tr>
-          <td><b>${esc(o.customer_name||'')}</b><br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}${o.gift_wrap?`<br><small>🎁 تغليف هدية${o.gift_wrap_cost?` (+${fmtPrice(o.gift_wrap_cost)})`:''}${o.gift_message?` — ${esc(o.gift_message)}`:''}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
-          <td>${itemsLine(o)}</td>
-          <td>${fmtPrice(o.total)}</td>
-          <td>
+          <td class="td-title"><b>${esc(o.customer_name||'')}</b><br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}${o.gift_wrap?`<br><small>🎁 تغليف هدية${o.gift_wrap_cost?` (+${fmtPrice(o.gift_wrap_cost)})`:''}${o.gift_message?` — ${esc(o.gift_message)}`:''}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
+          <td data-label="المنتجات">${itemsLine(o)}</td>
+          <td data-label="الإجمالي">${fmtPrice(o.total)}</td>
+          <td data-label="الحالة">
             <select class="select-status" data-order="${o.id}">
               ${Object.keys(ORDER_STATUS_LABELS).map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${ORDER_STATUS_LABELS[s]}</option>`).join('')}
             </select>
@@ -2764,8 +2862,8 @@ async function renderAdminOrders(){
     bindPaginationClicks('ordersPagination', p=>{ page=p; draw(); });
   }
   document.getElementById('adminContent').innerHTML = `
-    <div class="table-wrap"><table>
-      <tr><th>العميل</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th></th></tr>
+    <div class="table-wrap cards"><table>
+      <tr class="thead-row"><th>العميل</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th></th></tr>
       <tbody id="ordersTableBody"></tbody>
     </table></div>
     <div id="ordersPagination" style="margin-top:14px;"></div>
@@ -2785,12 +2883,12 @@ async function renderAdminBanners(){
   const banners = data || [];
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addBanBtn" style="margin-bottom:16px;">+ إضافة بانر</button>
-    <div class="table-wrap"><table>
-      <tr><th>العنوان</th><th>الحالة</th><th></th></tr>
+    <div class="table-wrap cards"><table>
+      <tr class="thead-row"><th>العنوان</th><th>الحالة</th><th></th></tr>
       ${banners.map(b=>`
         <tr>
-          <td>${esc(b.title||'—')}</td>
-          <td>${b.active ? 'نشط' : 'غير نشط'}</td>
+          <td class="td-title">${esc(b.title||'—')}</td>
+          <td data-label="الحالة">${b.active ? 'نشط' : 'غير نشط'}</td>
           <td class="row-actions">
             <button class="act-edit" data-edit="${b.id}">تعديل</button>
             <button class="act-del" data-del="${b.id}">حذف</button>

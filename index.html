@@ -671,6 +671,30 @@ table th{background:var(--ivory-2); font-weight:700;}
 .arow-st.res,.arow-st.star{background:#FFF2D6; color:#8a6516;}
 .arow-actions{display:flex; flex-direction:column; gap:5px; flex:none;}
 .arow-actions button{padding:5px 12px; border-radius:7px; font-size:12px; font-weight:700;}
+
+/* ===================== Subcategory circles ===================== */
+.sub-wrap{position:relative; margin:0 -20px 16px;}
+.sub-rail{display:flex; gap:14px; overflow-x:auto; padding:4px 20px 6px; scroll-snap-type:x proximity; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+.sub-rail::-webkit-scrollbar{display:none;}
+.sub-tile{flex:none; width:74px; display:flex; flex-direction:column; align-items:center; gap:6px; scroll-snap-align:start; background:none; padding:0;}
+.sub-circle{width:62px; height:62px; border-radius:50%; overflow:hidden; background:var(--ivory-2); border:2px solid var(--line); display:flex; align-items:center; justify-content:center; transition:border-color .2s, box-shadow .2s, transform .2s;}
+.sub-circle img{width:100%; height:100%; object-fit:cover;}
+.sub-circle b{font-family:var(--font-display); font-size:22px; color:var(--gold);}
+.sub-circle.all{color:var(--gold);}
+.sub-circle.all svg{width:26px; height:26px;}
+.sub-tile.active .sub-circle{border-color:var(--gold); box-shadow:0 0 0 3px rgba(184,137,47,.2); transform:scale(1.04);}
+.sub-name{font-size:12px; font-weight:700; line-height:1.3; text-align:center; max-width:74px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:var(--ink-soft);}
+.sub-tile.active .sub-name{color:var(--ink); font-weight:800;}
+.sub-arrow{display:none; position:absolute; top:20px; width:30px; height:30px; border-radius:50%; background:var(--gold); color:#fff; font-size:20px; line-height:1; align-items:center; justify-content:center; z-index:2; box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.sub-arrow.l{left:6px;} .sub-arrow.r{right:6px;}
+@media (hover:hover) and (min-width:861px){
+  .sub-arrow{display:flex;}
+  .sub-wrap{margin:0 0 16px;}
+  .sub-rail{padding-inline:40px;}
+}
+#imgPickModal{z-index:215;}
+.subcat-img{width:42px; height:42px; border-radius:50%; border:1.5px dashed var(--line); overflow:hidden; flex:none; font-size:18px; color:var(--ink-soft); background:var(--ivory-2); display:flex; align-items:center; justify-content:center;}
+.subcat-img img{width:100%; height:100%; object-fit:cover;}
 </style>
 </head>
 <body>
@@ -902,11 +926,17 @@ table th{background:var(--ivory-2); font-weight:700;}
   </div>
 </div>
 
-<!-- Admin: pick image from products -->
+<!-- Admin: image picker (upload / from products) -->
 <div class="modal-overlay" id="imgPickModal">
   <div class="modal-box" style="max-width:520px;">
     <button class="modal-close" data-close="imgPickModal">✕</button>
-    <h3>اختار صورة من صور المنتجات</h3>
+    <h3>اختيار صورة</h3>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <label class="btn-pill btn-gold" style="cursor:pointer; font-size:13px; padding:9px 18px;">📤 رفع صورة جديدة<input type="file" id="imgPickUpload" accept="image/*" hidden></label>
+      <button type="button" class="btn-pill btn-outline hidden" id="imgPickClear" style="font-size:13px; padding:9px 18px; color:#C0392B; border-color:#C0392B;">إزالة الصورة الحالية</button>
+    </div>
+    <div id="imgPickStatus" style="font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;"></div>
+    <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">أو اختار من صور المنتجات</div>
     <div id="imgPickGrid" class="img-pick-grid"></div>
   </div>
 </div>
@@ -1687,16 +1717,16 @@ async function renderProducts(params){
   }
 
   function drawSubcatRow(){
+    const wrapEl = document.getElementById('subWrap');
     const row = document.getElementById('subChipRow');
-    if(!row) return;
+    if(!row || !wrapEl) return;
     const subs = cat ? SUBCATEGORIES.filter(s=>s.category_key===cat) : [];
-    if(!subs.length){ row.innerHTML=''; row.classList.add('hidden'); return; }
-    row.classList.remove('hidden');
-    row.innerHTML = `
-      <button class="chip sub-chip ${subcat===''?'active':''}" data-subcat="">الكل</button>
-      ${subs.map(s=>`<button class="chip sub-chip ${subcat===s.id?'active':''}" data-subcat="${esc(s.id)}">${esc(s.name)}</button>`).join('')}
-    `;
-    row.querySelectorAll('.sub-chip').forEach(c=>{
+    if(!subs.length){ row.innerHTML=''; wrapEl.classList.add('hidden'); return; }
+    wrapEl.classList.remove('hidden');
+    const circle = s=> s.image_url ? `<img src="${esc(s.image_url)}" alt="" loading="lazy">` : `<b>${esc((s.name||'').trim().charAt(0))}</b>`;
+    row.innerHTML = `<button type="button" class="sub-tile ${subcat===''?'active':''}" data-subcat=""><span class="sub-circle all"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span class="sub-name">الكل</span></button>` +
+      subs.map(s=>`<button type="button" class="sub-tile ${subcat===s.id?'active':''}" data-subcat="${esc(s.id)}"><span class="sub-circle">${circle(s)}</span><span class="sub-name">${esc(s.name)}</span></button>`).join('');
+    row.querySelectorAll('.sub-tile').forEach(c=>{
       c.onclick = ()=>{ subcat = c.dataset.subcat; visibleCount=PAGE_SIZE; syncUrl(); draw(); };
     });
   }
@@ -1756,7 +1786,11 @@ async function renderProducts(params){
         <button class="chip ${cat===''?'active':''}" data-cat="">الكل</button>
         ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(c.name)}</button>`).join('')}
       </div>
-      <div class="chip-row scroll hidden" id="subChipRow"></div>
+      <div class="sub-wrap hidden" id="subWrap">
+        <button type="button" class="sub-arrow l" data-dir="-1" aria-label="يسار">‹</button>
+        <div class="sub-rail" id="subChipRow"></div>
+        <button type="button" class="sub-arrow r" data-dir="1" aria-label="يمين">›</button>
+      </div>
       <div class="grid" id="resultsGrid"></div>
       <div style="text-align:center; margin-top:22px;" id="loadMoreWrap"></div>
     </div>
@@ -1764,6 +1798,9 @@ async function renderProducts(params){
   draw();
   document.querySelectorAll('[data-view]').forEach(b=>{
     b.onclick = ()=>{ view = b.dataset.view; try{ localStorage.setItem('as_view', view); }catch(e){} draw(); };
+  });
+  document.querySelectorAll('.sub-arrow').forEach(b=>{
+    b.onclick = ()=>{ document.getElementById('subChipRow').scrollBy({left: Number(b.dataset.dir)*220, behavior:'smooth'}); };
   });
   let searchTimer;
   const searchInput = document.getElementById('searchInput');
@@ -2727,10 +2764,24 @@ function renderSubcatList(){
   const wrap = document.getElementById('subcatList');
   wrap.innerHTML = list.length ? list.map(s=>`
     <div style="display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line);">
+      <button type="button" class="subcat-img" data-subcat-img="${s.id}" title="صورة الفئة">${s.image_url ? `<img src="${esc(s.image_url)}" alt="">` : '+'}</button>
       <input type="text" value="${esc(s.name)}" data-subcat-rename="${s.id}" style="flex:1; padding:6px 8px;">
       <button class="act-del" data-subcat-del="${s.id}">حذف</button>
     </div>`).join('') : `<div style="color:var(--ink-soft); font-size:13px;">لا توجد فئات فرعية بعد</div>`;
 
+  wrap.querySelectorAll('[data-subcat-img]').forEach(b=> b.onclick = ()=>{
+    const id = b.dataset.subcatImg;
+    const cur = SUBCATEGORIES.find(x=>x.id===id) || {};
+    const save = async (url)=>{
+      try{
+        const {error} = await withTimeout(supa.from('subcategories').update({image_url: url}).eq('id', id), 15000, 'انتهت مهلة الاتصال');
+        if(error) throw error;
+        await loadSubcategories();
+        toast('تم تحديث الصورة'); renderSubcatList();
+      }catch(e){ handleAdminError(e); }
+    };
+    openImagePicker(categoryKey, 'subcategories', url=>save(url), cur.image_url ? ()=>save(null) : null);
+  });
   wrap.querySelectorAll('[data-subcat-del]').forEach(b=> b.onclick = async ()=>{
     if(!confirm('حذف هذه الفئة الفرعية؟')) return;
     try{
@@ -2801,12 +2852,15 @@ document.getElementById('catImageFile').onchange = async (e)=>{
   }
   e.target.value = '';
 };
-document.getElementById('catPickProductImg').onclick = async ()=>{
+let imgPickCb = null, imgPickClearCb = null, imgPickFolder = 'misc';
+async function openImagePicker(keyHint, folder, onPick, onClear){
   if(!PRODUCTS.length){
     try{ await loadProducts(); }catch(e){ toast('تعذّر تحميل صور المنتجات'); return; }
   }
-  const key = document.getElementById('catKey').value.trim();
-  const sorted = [...PRODUCTS].sort((a,b)=> (b.category===key) - (a.category===key));
+  imgPickCb = onPick; imgPickClearCb = onClear || null; imgPickFolder = folder || 'misc';
+  document.getElementById('imgPickClear').classList.toggle('hidden', !onClear);
+  document.getElementById('imgPickStatus').textContent = '';
+  const sorted = [...PRODUCTS].sort((a,b)=> (b.category===keyHint) - (a.category===keyHint));
   const seen = new Set(), imgs = [];
   sorted.forEach(p=> (p.images||[]).forEach(u=>{ if(u && !seen.has(u)){ seen.add(u); imgs.push({u, n:p.name}); } }));
   const shown = imgs.slice(0,150);
@@ -2815,13 +2869,39 @@ document.getElementById('catPickProductImg').onclick = async ()=>{
     ? shown.map((x,i)=>`<button type="button" data-pi="${i}" title="${esc(x.n)}"><img src="${esc(x.u)}" loading="lazy" alt=""></button>`).join('')
     : `<div style="grid-column:1/-1; padding:18px; text-align:center; color:var(--ink-soft);">لا توجد صور منتجات</div>`;
   grid.querySelectorAll('[data-pi]').forEach(b=>{
-    b.onclick = ()=>{
-      document.getElementById('catImage').value = shown[Number(b.dataset.pi)].u;
-      renderCatImagePreview();
-      closeModal('imgPickModal');
-    };
+    b.onclick = ()=>{ const url = shown[Number(b.dataset.pi)].u; closeModal('imgPickModal'); if(imgPickCb) imgPickCb(url); };
   });
   openModal('imgPickModal');
+}
+document.getElementById('imgPickUpload').onchange = async (e)=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('imgPickStatus');
+  statusEl.textContent = 'جارِ رفع الصورة...';
+  try{
+    const maxDim = imgPickFolder==='categories' ? 1200 : 600;
+    const blob = await withTimeout(compressImage(file, maxDim, 0.8), 20000, 'استغرقت معالجة الصورة وقتًا طويلاً جدًا');
+    const path = `${imgPickFolder}/${Date.now()}.jpg`;
+    const {error: upErr} = await withTimeout(
+      supa.storage.from('products').upload(path, blob, {contentType:'image/jpeg', upsert:true}),
+      20000, 'استغرق رفع الصورة وقتًا طويلاً جدًا (تحقق من الاتصال)'
+    );
+    if(upErr) throw upErr;
+    const {data} = supa.storage.from('products').getPublicUrl(path);
+    closeModal('imgPickModal');
+    if(imgPickCb) imgPickCb(data.publicUrl);
+  }catch(err){
+    statusEl.textContent = 'فشل رفع الصورة: ' + ((err && err.message) ? err.message : 'خطأ غير معروف');
+  }
+  e.target.value = '';
+};
+document.getElementById('imgPickClear').onclick = ()=>{ closeModal('imgPickModal'); if(imgPickClearCb) imgPickClearCb(); };
+document.getElementById('catPickProductImg').onclick = ()=>{
+  const key = document.getElementById('catKey').value.trim();
+  openImagePicker(key, 'categories', url=>{
+    document.getElementById('catImage').value = url;
+    renderCatImagePreview();
+  });
 };
 function openCatModal(c){
   document.getElementById('catId').value = c ? c.id : '';

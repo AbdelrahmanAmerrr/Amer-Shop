@@ -15,9 +15,11 @@
 <meta property="og:title" content="Amer Shop">
 <meta property="og:description" content="ألعاب أطفال، إكسسوارات حريمي، إكسسوارات رجالي">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://mcvfblcvczqhqhovwzik.supabase.co/storage/v1/object/public/products/Brand/IMG_8297.png">
+<meta property="og:image" content="https://mcvfblcvczqhqhovwzik.supabase.co/storage/v1/object/public/products/97ffcc36-9f00-4901-84d8-afdeca9931fa/06866a39-ca05-48ad-9731-5ce314e51e06.jpeg">
+<meta property="og:image:alt" content="Amer Shop">
 <meta property="og:url" content="https://amer-shop-nine.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mcvfblcvczqhqhovwzik.supabase.co/storage/v1/object/public/products/97ffcc36-9f00-4901-84d8-afdeca9931fa/06866a39-ca05-48ad-9731-5ce314e51e06.jpeg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -695,6 +697,14 @@ table th{background:var(--ivory-2); font-weight:700;}
 #imgPickModal{z-index:215;}
 .subcat-img{width:42px; height:42px; border-radius:50%; border:1.5px dashed var(--line); overflow:hidden; flex:none; font-size:18px; color:var(--ink-soft); background:var(--ivory-2); display:flex; align-items:center; justify-content:center;}
 .subcat-img img{width:100%; height:100%; object-fit:cover;}
+
+.hero-logo{object-fit:cover;}
+.ga-toggle{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; margin-bottom:14px; border:1.5px solid var(--line); background:#fff;}
+.ga-toggle > div{flex:1; min-width:0;}
+.ga-toggle b{display:block; font-size:14.5px;}
+.ga-toggle small{display:block; color:var(--ink-soft); font-size:12px; margin-top:2px;}
+.ga-toggle.on{border-color:#bfe3cb; background:#F2FBF5;}
+.ga-toggle.off{border-color:#f0c4c4; background:#FFF5F5;}
 </style>
 </head>
 <body>
@@ -704,14 +714,14 @@ table th{background:var(--ivory-2); font-weight:700;}
 
 <header class="site">
   <div class="wrap nav">
-    <a href="#/" class="brand" data-nav="home"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAVrUlEQVR4nNV6eXCd13XfOffeb3s78LAQBECCpBaKlCiRkajFotaITiNbUW3XraykcWfsuq3raSf2pK2maWfauJl4kvHYY4/cTupU7jT2WKrkpoljS7IU2RIpiaREiRtIkIAAYl/ee3jbt9x7z+kfDyABCSRB223HZwYP8733ffc7v3PuPTvqZhl+lUmtvmTg/z98XAXh0l+LVgEQygcU/68ZuloiSza+gGEVAFQe/vIAMAAv6xMBEC979/qXtQZsfOFy9RZihl/OaxgYEHE108zEiLgOKAyAy59r/nqR1Fp3/PzERMCMUgLCdD2cKS02otiRsj2f7e/IuwIBAJiZCAReWtu44vMK9EsCwMxEKCUKAQDEPH7uzLf/5vWGmwHPlQLsYmX/puDXbrzeLW5MF4ooJbTQArQeuRpaBewXBnCBdSkJeP6dIwuvv1w+/mZ4fnRfTJjJkecxikZ5BqPqmWwKi0Xu25a+YW//Xb9e6B9YWoPo6mEsEa70A9LLopBXwby1LVmGldL0y38z96PnkuGT1oRaU6AC31VIBogsAaS82SjOGM750rAxnghTOf+627c98lj33ruXBMG8HhhsjU1qF/SwBgBmxiues5Z9QQzLCyPPPLXwo+dwfDTfkUtcp74YpRwHkC0QskAGYLCWnIxbDSPPsOcoJdHJuDPl0uxC1L/37mv+0T/ruuN+BGCyV5TglQFc6vgzMwAgIjO1zt/oXz09+udf5/Fh1w+8YiHWGhqhoxwL4uICtGQ0kFlk/YVytd1xCZAsuWlf+6I8PpVzvNx9v7HpM1/Mb9q2EsOaolwPgMuLnhExadZO/fETi8//wA8CUo6bcstxLOo6m3INsxBKSEnEwATETIQIzCCVilxolmodqZQFYMtCiaA7NzdTUpUqFLv6/+W/37z/0dbOvCCvDwDQNqmv7ciuTMzAbKLm0X/9ufj1lzPFLqNN4KkmANeTdNo3DFKKJNGLMzMspAxSadcNlGgpzWqT9rxm4ISJ8VyHJVhLzcnF9q7cuKFCvTb6h1/kKBx45DG2FqVYjyW9urPfOmenn/zj+OBLfrFLayMFUNqNK/W2wLMEQshaIxqtRpv/1Zfz+x9pNhvlJAmtBUQGFgKpqQuZoGkSYAAGFEDIyVxtQ2e2qkQmCCa++gfnf/QcSsm0rrDsKgAwWRRi+sBL888+FRQ7wFokFvlUqVRLKccIIRAt8Uy50nn//r5Hf7tw+72sm/Fieb5aJ4EsmAUbIpcEeNKSRgGMiJItAleTro1ti0mS8fzhrzwx/+5hFKLlKH5JAJgRhYnDkf/8FVcqZgGW3ZRbjWMVE0rJDIgYJ1p5fvXQa6M/enb8nbdw9929n/k91duv41AIAQAoADT5KT+2ViAAI7BAIXVsVUgqH1Q1p8EMf+PL1mhsHZ3306p9tV4ATASIUy/8bz14XAYZJCsFgK+SWhi4HjEgAzBLBBesE1WZbGNuZsMDD3udHaK2oKRaCmEEkrauIzUiEiIQMgOzVCKqhBnfrdpYBBl96ujkj58FxCsqYb0AUAiydu4Hf+E6HhEzk/JUaExAAsVFkfgCvXxb4eGPh+VSV19fc/iMMcZzXInIzK04jJhdlijF0iZHALDETAjY0Nm83wjjwPWmn/mOSWIUYi0lXKQ1rNAHrW/L1ZdPvB2eOeYEATMxA/hOUm8GjmJmhFYASkqqIIpNNZx64xlz9qTKZ8X8rT4ACZeZEAGXciZigcTMAoBaKCxKTCKd78iUm2V0/XBocOHom91795G1Ql7SuK+hgTV9GADMvvoC6BiEAAApVUTEsRFSMgAzMjKDiAlSKVf87IfF+dGBDYWBjMyfPJJj9sB6SApYILJARgGAS8iRAVoWk5lJGnbTQayttGbu1VfW5ufyGnh/vM6MUpK1i0cPCcfhloocGYZagKCWMURWwAoIgHTC2UIhkSq0qsbYEKANeWBdZB9sWlCKkpxyEkHKCguCABEBW1gEUTNSGa9ajtsCv3H67bXEf5X5QCuuCOdn9OSY5/otbbASSTPJSeGCVswxqmnyRiA94xdL2e64sCFJ57Tjk1IkBDMDkTDaiUM/rGbrpWKyEMRjO7leFCYtyABqlAASEJKE2FiNJFyXZt5rzkxmNvZfCF7Wp4H3IyBA2RwfgXoFvRQBMyIgeayF9IdsasjvGe+6plzsSwodXnt7KpMJHCcjlrJrsSwFBiAGS9BIzGy1qkulg1NjhbmRndHkjmS2h+tSUARCW1CM0hUGBFQX68ODmY39l0kV1wMAAKA5dg7ihP2MZO1LO2edl+yG8a5d1c03pvo35duzm1wpmK3RxhoyhpZfaAEQWxeIAA6wJzBfzGJXwVx/bZjER0qLb5wf6ZscvHnh5I2wkJHWEmdzKVONwdra8NCGux+6TK1kvbFQbWKCiLNSL1r1Y2/L4Y6b9F07O/t6i64CNsbaKLQSBYOwCBZAIIrWwWZAwRIQGFvhGQGAIdZWIKYV5De0wcaOhdqu7509l373wAN66A5T78iq+RoTYXNyfBn7BbrajAyRGWStIhhe0J1v9N6Ou/b2bex0JTRCvRhF1dhEYaKjGI0RZInZEFglnSAoZIJC2vMFAsOKkgEjIghEZCLW1hidBBLdfFvvjTsx2P702dGb9LkBbKQF62b98tytCWB1PoCICJMLle913Dl9y0MDN2wruBjppBTCXKVRm5tN1ea2uHZzLugIZMoBCRAbKiVmcpEnFvxpN8fZQqE9HygQlpQjFDKgEAwIgIShMU1NE+en9nLlS/f2pX1x6pqO5w4VXq/4D9HgdZ5aZml9ALhll5f5JyIhxNDQ8JPhpo6Pf2JXNmg2G9MNOV9p6Omp3UF0T5+8Pt+ed9CRgFJya7MDMyMTR4QjNfOTsZGXx9h29XZ2F32rHQQpBDK0ChiNyE6dHXkwqHzutg3pnjb23O0u/p7fd3Bb5wuHN1dl97UAfOlSzOUSmpZLLi1WP/uHf9Z9/c6OnFsPdUXj0OnhLbWxz96Y393fJoKA/AA9F6VAKVpJLRNZY2wYcyMUzaaw9mw5fvpc9ZAppDb25bIpJYQmiBNdn5svVGc/tSW4b2tWdrerbJqsAaU4TvxEj45XRnKb7nvwvpXBwXozMgYmYgT4/B/9l4rbvqV/Q6LjhQSnBk9/xF947Kb2dDFnM3knk1nKxAkYLgZeSwUsZhNG0UIZ6zXFOLiofzoHg01RS8hEzS6h7+x07u1Ld7SnYUOXTPlgLCADAwgkVI1TZ1ID1wZ7HgC+qIP1ZmRkWUrxje/+9az1tm/aUIvimYZunBn84vXeQ7tujDxXBr5CtJbJmFbBdWUpjpmAAQCl72f6eyhuD0vV61PxDV1UrSe1RuSgl/c8N3Aom8cNHdJRpGnpeQQmlgow8CuTE/4tl8v01wZAxFKKH/7s8E9OnN/9azdVm+FYqVk7+uZ/uKPjQ3dujV1HAbCxDOw6CpULiEBktdHEiAJbpYiWE2Mmw+h6mY2dWlO8WPOg4vuAUoggEIW8l0kBMZvWJlmuACAAsvLcpLSom1U307ZCCVcyo8wsBJ6fmv360y/tuuO2eqzH5pvizLE/ua9r9+5tseMgM1lyXcVeany2trAwTczpXLajmC1m0DQjS4ACARhaCYkAspYtBZ4KeovQ3wGWwRhtiADJ0EVf976SqJIch7ZRg0zbVWiAiKXE7794ML2xv8nqzOnRgebsv/vY9r7NxTgxApiJ3JQ/OB0NvvhX+ujrC7MlEOgHPvT0d91z/91378zKJDGEuFTLZyLfc7R0z05VZ8fH4jhO53M9fV29xUDFUWxZiJboL2qgBQKBBRMnMQAwMK4VTqwBQAgBwKfHy6Fxj7x68MG8+dLDOwo9+SgxyGwN+Sn/teMzQ//tKX/mnN11Z9c9HyUh6hPjfPzN6DtPPn3svo98+pHOlNDaIiIQ+Sn/1Pnq6//rBzh4nOvlWmw93x3u2+jtuf3W+/b251UUaiFxhbHnpQ9iRMFXndAAI+CuLV3+2Ozj/+SRPTgpMI4SKxiU64i0f+L07OC3nvQ5yTzxtQ99+KE2VwBAAnB2ZPL1r/9J24G/fD4TfOLTH1XYsJb8lP/mienT//Xb6ZmR0va9Pb/1ya3dPWF5fuHwa6Vnv/vcm2//xj//9HU96SjSK8uKCADMrDVKKZR34bsP0pULW9HwIazOglSO6w+eX5yeq1TeOFh/46e5f/uNRx++HwCAeXp2fkNXByBO1eK//v0vpE8d3vD5L953cw8Zc3bO/PQrX2uvTcrP/cG+T3y86MmEQSDUE/rhU/9dfveb4dYbf/MLv92utLYg5UUQzByOjBoNuQc/7ubbLxzi9/mBS+bEzExEBKCyHQAgBSxG9OKfPz32p1/uPPoS3/ORhx++HwDOT82+eOBQrRmeG5soVRZ7st7O3/2nOtHTbx/DdE7m2975ycH8zNnkd7706OOfLLp44PA7bxx+e3pyOq4sfOqzvyv+3mfp2JsHXzuhOjf4gYfLWwAQKIwpjDlIqUwW4JIdnksCQEQEhiRkREIhpGpUKtMy4/+LPzquMz0373GATw0Nnx2d6GxvPzs2kWiTz2aYedvOHaJ/qx0ZeubZA8/85aHk2JHwut1/53cer1QWn3/tkO97QsgTw+c93wemvZ/8B7B5Kx18+X98/fs/eeUYKwdaASzKZLFmw0gWOoV0gFfWJq6ckTEA6tqsmR6COEQAFBKRE6Fy0aJz+k1CUJkCM7YXcguL9aHRiftvv6XYlm+ZjnTKc9q7Np18ZfEvjrHn5djO7v+HBV9Vtezb0P3umZGBjV0fvvs2AACiTcVs6oabC688XZ6Yemewf+ct13enhbYEyCrlhwJS3b0AcJnW45oA0EY1/d5baEl5PjORZWttoT1fKKSbP3t+iwp1rYwIkzNz+Vz67lt3wXLtmgHqjUjPz1bSxZk9t3mVucyZt91cDphrjebcfOnBO/d0tuUvxDbIDEIOi0Lxia9O/eB/YhJBJg2IbMltyxd27aR4pjncdLuvUem2i9b1ilvIlCYEWa25cn7GRpGQ0hBmRfLY5z858G/+41y6d/LVv61ZuHn7tTddt41bvQlEawwinjh0xAyfLt22/7En/vHWxx+fxnQ8ed4ituez996xp7MtT7TEPSMkiEmpvI2q9W/9p3yz7GdzTLbFAxFJz3OAZHVGjxyxUX1NQ7Q2AE6aQiqJQI1qbXwahUAAspRRsG9np7p5rzjyygvffUYoBStkohzn3Mzi9He+qXL5Tbt3erXZLV1pZ9MAHXtjdKYUBIHWuuXmmcFogyjePX42Pn64tGlHUmjfuGNb2oULyagQaMOoNjYTVZrSxqY8cYG7KwBY6nFaa43O9HSzTmwYoRAohLZoj568Y6An6t9OT33l+09+e3hqIUE0iOWED7z+zqu//4Xg9NviwY/csas3qiedWbf9rn2p0szLX/vT+cg4jtMKeBBBOWqqGh771lc5bOR23/P4Zz710YduBbYrd3L59DA160GxgFLZWnlNf/YBP4ACEJPpMzw9JDxfKKd87r2gWHAzaWDkM2MwM+em/eN1PPDy36bHh7B3i7/lWnDd6vlx771TSon6Xfsf/fsP5ITRlpWAKnhPf+N7uSMvx/c8svPxT197w3W+J5uhPv3O8RN/9s3c2cN864f/7s1bnKiRKBe29YquPBkrlIyrYWNqzsv46LmZ9vxindr27scPhNNrOzIb1ZKhgxIYlIoqdS/tC1dRpSlODAmlLJHriMlYHh2Zrrx3trkw7wjkIMUbN23ed+e9tw5g0tS61ZVh15HTdfrx95+HV18kJf1t202QiUvz3uyEtezs3Ptbd+1K29AySmKNgDdtg8BBFI25kvT8VDEHxNF8qYmZzjv3w/oAMADq8oQZPy6BhHSJGCTSbEmcGRWuC8zE4AoAx51PoNLQuj2f3b65Iy19B5pT8xAETuCQNohIAL6r5mZqR4dnSydOhqPDkMSsPL+9a9u119/SGSjSFqRAQBRWax7YCP2dkmxUrSNKv6Nd18PK4Olg977ctbuAmclcMaFBAHbaetFN2flxE9cwrgMLDDwWEgkYhUDQlsHGHVJ2BASbcpDhJGpY9OfPjCX1aMv+O4QniMFznem3TpdPnXvoU7+ZfGhHqR6DkLJULYyNOQKNNhYltlLxVg5nSTpeY2JaskElG+NT8VwJUoX05usA1vDHl4mFluJyq+P41CsSE5Qejc6K8VkhJQgAQGCwcUJdbXL7ZmJCABTIiR176RDV6m07tkHg1YZGw8VG/wO3Bx051FpKhVJQo2neHZatLICh1ehAFEaT3LU1ZmqMTQAZ0Jq15mx7/t6Hg46eVjh0VV1KBmZAsTh42KmPqWweLPPkPMyUQRtgZteFzoLc2M4CmQGX/JLgJCmdHG4sVInZTfvFGwb8YsHGFkWrCA+oJM2UxLnzEhGEAiYisobEQC/0dVZPn6M4dHfdjtKlJEpv2e5m2y4VzF0xGmUA1FFz8dAL+faAhAAGYQjihIHBc9Fz2ZolZTEwC2BGgdJ1gCwTC1eRMTYhRGxV5ZZfJqBU5fkqhDEws+NgW0Z1t1dHJ7jW0G2dnb/+MXGBmVVJ/dX2iZkBsTk7UX/rlUJPEVzF1qIQrY43E8DKTInF8kPcKk0w01JkiO9vFqGUTAjaABD6vgConhuhxYpxg/wDH/PbOpnsUlF6xdZfbzi94j0IzKmu3vRNd1VGp81CWSkFwGQtEOP78rxlLhGxldojIgr+IPcAwMaCNSwFuh6FzerZUWhEBjC1Z5/f1snMKCRcab5ofcVdRCZK9w4oPygd+LEzN5/p75OZAFrNP1qam1iBYTmwvwQxA7ZGoqQEy7pUjmYXOAyN66Vufyi7ZQcwI+IlpjZWLXsVowbL3fa4cvRgPHzK852gq0Nl06hkaxqrFcozLNcXL7yaV/xDXBrlQmRjTa0ZLyzYeg0s2EIxs2dfumfzBb4vMSuxDk98SVo+TFFptnbyLTM5Kqz2C1mnkBeBJx0F8uKcxtL9S1iWdwIzGWuj2NZDU6tSIyIy5PnOlh25G29TXrDyvK7Nwi8EYDWMuFoKR4fiiWGqzAsm5Xky5UvPE56LykGJLd6ZgY1hYygxFCe2GXIcgSWSgjN5t/+a9Nadbq5t5cr/lwHAxXkhAGDgpDIXz04ls5O6NAPNBuq41VQVKBiAcWl3AQMIiV6Ambwsdns9m/3uPuV6y6zDeqY7ftFxm0vBaBGRMY2aqVZMY5GiJmvNZBkRpZBOIIKUTGdVOq8yOXEhS1yyxOsa8fsggPVYoYsN9fcTXiwjtFyeEMrNtrnZS1YCV6xKS8v+YpOqqwGsLYYrygbX0D5f/HG50LbaOv38fF+6uMsm5sute6lJ1PXQUuvn53tw1Rerxz9WASAT/WoPf68Oa3416P8AtZyGyftX34kAAAAASUVORK5CYII=" style="width:32px; height:32px; border-radius:9px;" alt="Amer Shop">Amer Shop</a>
+    <a href="#/" class="brand" data-nav="home"><img src="https://mcvfblcvczqhqhovwzik.supabase.co/storage/v1/object/public/products/97ffcc36-9f00-4901-84d8-afdeca9931fa/06866a39-ca05-48ad-9731-5ce314e51e06.jpeg" style="width:32px; height:32px; border-radius:9px; object-fit:cover;" alt="Amer Shop">Amer Shop</a>
     <nav class="nav-links">
       <a href="#/" data-route="home">الرئيسية</a>
       <a href="#/products" data-route="products">كل المنتجات</a>
       <a href="#/products?cat=toys" data-route="cat">ألعاب أطفال</a>
       <a href="#/products?cat=women" data-route="cat">إكسسوارات حريمي</a>
       <a href="#/products?cat=men" data-route="cat">إكسسوارات رجالي</a>
-      <a href="#/gifts" data-route="gifts">🎁 مساعد الهدايا</a>
+      <a href="#/gifts" data-route="gifts" id="navGiftLink">🎁 مساعد الهدايا</a>
       <a href="#/wishlist" data-route="wishlist">❤️ المفضلة</a>
     </nav>
     <div class="nav-actions">
@@ -864,6 +874,10 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field"><label>الوصف</label><textarea id="prodDesc"></textarea></div>
     <div class="field"><label>القسم</label><select id="prodCat"></select></div>
     <div class="field"><label>الفئة الفرعية (اختياري)</label><select id="prodSubcat"></select></div>
+    <div class="field">
+      <label>نشر المنتج أيضًا في أقسام أخرى (اختياري)</label>
+      <div class="tag-picks" id="prodExtraCats"></div>
+    </div>
     <div style="display:flex; gap:10px;">
       <div class="field" style="flex:1"><label>السعر</label><input type="number" id="prodPrice"></div>
       <div class="field" style="flex:1"><label>السعر قبل الخصم (اختياري)</label><input type="number" id="prodOldPrice"></div>
@@ -1094,6 +1108,8 @@ async function handleAdminError(e){
 }
 
 /* ---------- 2) Helpers ---------- */
+/* المنتج يظهر في قسمه الأساسي وأي أقسام إضافية */
+function inCat(p, key){ return p.category===key || (Array.isArray(p.extra_categories) && p.extra_categories.includes(key)); }
 function esc(str){
   if(str===undefined || str===null) return '';
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -1346,11 +1362,17 @@ async function loadProducts(){
   if(error) throw error;
   PRODUCTS = data || [];
 }
+function giftEnabled(){ return SETTINGS.gift_finder_enabled !== false; }
+function applyGiftVisibility(){
+  const el = document.getElementById('navGiftLink');
+  if(el) el.classList.toggle('hidden', !giftEnabled());
+}
 async function loadSettings(){
   try{
     const {data} = await withTimeout(supa.from('settings').select('*').eq('id','main').single(), 15000, 'انتهت مهلة الاتصال');
     if(data) SETTINGS = {...SETTINGS, ...data};
   }catch(e){ /* الإعدادات ثانوية، متعملش فشل كامل للصفحة بسببها */ }
+  applyGiftVisibility();
   renderFooterSocial();
 }
 function renderFooterSocial(){
@@ -1478,9 +1500,9 @@ async function renderHome(){
 
   const LOGO_SRC = (document.querySelector('header.site .brand img')||{}).src || '';
   const windows = CATEGORIES.map(c=>{
-    const sample = PRODUCTS.find(p=>p.category===c.key && p.images && p.images[0]);
+    const sample = PRODUCTS.find(p=>inCat(p,c.key) && p.images && p.images[0]);
     const img = c.image_url || (sample ? sample.images[0] : '');
-    const count = PRODUCTS.filter(p=>p.category===c.key).length;
+    const count = PRODUCTS.filter(p=>inCat(p,c.key)).length;
     const decorIcon = `<div class="window-icon">${CAT_ICONS[c.key] || CAT_ICON_DEFAULT}</div>`;
     return `<div class="window-card ${CAT_CLASS[c.key]||'default'}" style="--img:url('${esc(img)}')" data-goto="products?cat=${esc(c.key)}">
       <div class="pane"></div>
@@ -1560,13 +1582,13 @@ async function renderHome(){
         </div>
       </div>
     </section>
-    <section class="wrap">
+    ${giftEnabled() ? `<section class="wrap">
       <a href="#/gifts" class="gift-cta">
         <span class="gc-ico">🎁</span>
         <div><h3>مش عارف تختار هدية؟</h3><p>جاوب على 3 أسئلة وهنقترحلك أنسب هدية</p></div>
         <span class="gc-arrow">⟵</span>
       </a>
-    </section>
+    </section>` : ''}
     <section class="wrap">
       <div class="windows">${windows}</div>
     </section>
@@ -1733,7 +1755,7 @@ async function renderProducts(params){
 
   function draw(){
     let list = [...PRODUCTS];
-    if(cat) list = list.filter(p=>p.category===cat);
+    if(cat) list = list.filter(p=>inCat(p,cat));
     if(subcat) list = list.filter(p=>p.subcategory_id===subcat);
     if(search) list = list.filter(p=> (p.name||'').includes(search) || (p.keywords||'').includes(search));
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
@@ -1882,7 +1904,7 @@ async function renderProductDetail(id){
   const images = (p.images && p.images.length) ? p.images : [''];
   const catNameStr = catName(p.category);
   const hasDiscount = isDiscountActive(p);
-  const similar = PRODUCTS.filter(x=>x.category===p.category && x.id!==p.id).slice(0,4);
+  const similar = PRODUCTS.filter(x=>inCat(x,p.category) && x.id!==p.id).slice(0,4);
   const waNum = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
   const igLink = (SETTINGS.instagram||'').trim();
 
@@ -2120,7 +2142,7 @@ function giftSuggestions(st){
   let list = ids.map(id=>PRODUCTS.find(p=>p.id===id)).filter(inBudget).slice(0,24);
   const minCount = ids.length ? 6 : 12;
   if(list.length < minCount){
-    const rest = PRODUCTS.filter(p=> p.category===st.target && inBudget(p) && !list.includes(p))
+    const rest = PRODUCTS.filter(p=> inCat(p,st.target) && inBudget(p) && !list.includes(p))
       .sort((x,y)=> giftScore(y,st)-giftScore(x,st) || new Date(y.created_at||0)-new Date(x.created_at||0));
     for(const p of rest){ if(list.length>=minCount) break; list.push(p); }
   }
@@ -2161,6 +2183,7 @@ async function renderGiftFinder(){
     bindRetry(renderGiftFinder);
     return;
   }
+  if(!giftEnabled()){ location.hash = '#/'; return; }
   const S = GIFT_STATE;
   /* لو المناسبة المحفوظة مش مناسبة للفئة الحالية نرجعها للوضع الافتراضي */
   if(S.target && S.occasion && !giftOccList(S.target).some(o=>o.key===S.occasion)) S.occasion = '';
@@ -2473,7 +2496,7 @@ async function renderAdminProducts(){
   let activeCat = '';
   let searchQ = '';
   function filtered(){
-    let list = activeCat ? PRODUCTS.filter(p=>p.category===activeCat) : PRODUCTS;
+    let list = activeCat ? PRODUCTS.filter(p=>inCat(p,activeCat)) : PRODUCTS;
     if(searchQ) list = list.filter(p=> (p.name||'').includes(searchQ));
     /* الأحدث أولًا */
     return [...list].sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
@@ -2490,7 +2513,7 @@ async function renderAdminProducts(){
         ${img ? `<img class="arow-img" src="${esc(img)}" alt="" loading="lazy">` : `<div class="arow-img"></div>`}
         <div class="arow-main">
           <b>${esc(p.name)}</b>
-          <small>${esc(catName(p.category))} · ${fmtPrice(p.price)} · الكمية ${p.quantity??'—'}</small>
+          <small>${esc(catName(p.category))}${(p.extra_categories||[]).length ? ` +${p.extra_categories.length}` : ''} · ${fmtPrice(p.price)} · الكمية ${p.quantity??'—'}</small>
           <span class="arow-st ${st[1]}">${st[0]}</span>${p.featured ? '<span class="arow-st star">★ مميز</span>' : ''}
         </div>
         <div class="arow-actions">
@@ -2522,7 +2545,7 @@ async function renderAdminProducts(){
     </div>
     <div class="chip-row" id="prodCatTabs">
       <button class="chip prod-cat-tab" data-cat="">الكل (${PRODUCTS.length})</button>
-      ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(c.name)} (${PRODUCTS.filter(p=>p.category===c.key).length})</button>`).join('')}
+      ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(c.name)} (${PRODUCTS.filter(p=>inCat(p,c.key)).length})</button>`).join('')}
     </div>
     <div class="arow-list" id="prodTableBody"></div>
     <div id="prodPagination" style="margin-top:14px;"></div>
@@ -2599,6 +2622,14 @@ function renderImagePreview(){
   });
   renderColorsList();
 }
+function renderExtraCats(selected){
+  const primary = document.getElementById('prodCat').value;
+  const sel = Array.isArray(selected) ? selected : Array.from(document.querySelectorAll('#prodExtraCats input:checked')).map(i=>i.value);
+  const others = CATEGORIES.filter(c=>c.key!==primary);
+  document.getElementById('prodExtraCats').innerHTML = others.length
+    ? others.map(c=>`<label class="tag-pick"><input type="checkbox" value="${esc(c.key)}" ${sel.includes(c.key)?'checked':''}> ${esc(c.name)}</label>`).join('')
+    : `<span style="font-size:12.5px; color:var(--ink-soft);">لا توجد أقسام أخرى</span>`;
+}
 function populateProdSubcat(selectedId){
   const catKey = document.getElementById('prodCat').value;
   const subs = SUBCATEGORIES.filter(s=>s.category_key===catKey);
@@ -2614,7 +2645,8 @@ function openProductModal(p){
   document.getElementById('prodCat').innerHTML = CATEGORIES.map(c=>`<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
   document.getElementById('prodCat').value = p ? p.category : (CATEGORIES[0]?.key||'');
   populateProdSubcat(p ? p.subcategory_id : '');
-  document.getElementById('prodCat').onchange = ()=> populateProdSubcat('');
+  renderExtraCats(p ? p.extra_categories : []);
+  document.getElementById('prodCat').onchange = ()=>{ populateProdSubcat(''); renderExtraCats(); };
   document.getElementById('prodPrice').value = p ? p.price : '';
   document.getElementById('prodOldPrice').value = p ? (p.old_price||'') : '';
   document.getElementById('prodOfferEnds').value = (p && p.offer_ends_at) ? new Date(p.offer_ends_at).toISOString().slice(0,16) : '';
@@ -2663,6 +2695,7 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     name: document.getElementById('prodName').value.trim(),
     description: document.getElementById('prodDesc').value.trim(),
     category: document.getElementById('prodCat').value,
+    extra_categories: Array.from(document.querySelectorAll('#prodExtraCats input:checked')).map(i=>i.value),
     subcategory_id: document.getElementById('prodSubcat').value || null,
     price: Number(document.getElementById('prodPrice').value)||0,
     old_price: Number(document.getElementById('prodOldPrice').value)||0,
@@ -2860,7 +2893,7 @@ async function openImagePicker(keyHint, folder, onPick, onClear){
   imgPickCb = onPick; imgPickClearCb = onClear || null; imgPickFolder = folder || 'misc';
   document.getElementById('imgPickClear').classList.toggle('hidden', !onClear);
   document.getElementById('imgPickStatus').textContent = '';
-  const sorted = [...PRODUCTS].sort((a,b)=> (b.category===keyHint) - (a.category===keyHint));
+  const sorted = [...PRODUCTS].sort((a,b)=> inCat(b,keyHint) - inCat(a,keyHint));
   const seen = new Set(), imgs = [];
   sorted.forEach(p=> (p.images||[]).forEach(u=>{ if(u && !seen.has(u)){ seen.add(u); imgs.push({u, n:p.name}); } }));
   const shown = imgs.slice(0,150);
@@ -3167,10 +3200,29 @@ async function renderAdminGifts(){
       ${picks.length ? `<div class="ga-thumbs" style="margin-top:10px;">${picks.slice(0,7).map(p=>`<img src="${esc((p.images&&p.images[0])||'')}" title="${esc(p.name)}" alt="" onerror="this.style.visibility='hidden'">`).join('')}${picks.length>7 ? `<span>+${picks.length-7}</span>` : ''}</div>` : ''}
     </div>`;
   }).join('');
+  const gOn = giftEnabled();
   document.getElementById('adminContent').innerHTML = `
+    <div class="ga-toggle ${gOn?'on':'off'}">
+      <div><b>${gOn ? '✅ مساعد الهدايا ظاهر للعملاء' : '⛔ مساعد الهدايا مخفي عن العملاء'}</b><small>${gOn ? 'الكارت في الرئيسية ورابط القائمة شغالين' : 'الكارت والرابط مخفيين، وفتح الصفحة بيرجّع للرئيسية'}</small></div>
+      <button type="button" class="btn-pill ${gOn?'btn-outline':'btn-gold'}" id="giftToggleBtn">${gOn ? 'إخفاء' : 'إظهار'}</button>
+    </div>
     <div class="ga-hint">اختار لكل فئة (رجالي / حريمي / طفل) المنتجات اللي هتظهر لكل مناسبة. «عام» بيظهر مع أي مناسبة وبيكمّل عليها، وأي مناسبة من غير تحديد بتستخدم «عام». لو الفئة كلها من غير تحديد بيرتّب الموقع منتجات قسم «${esc(catName(tg.key))}» تلقائيًا (مش عشوائي): المناسبة، ثم المميز والخصم والتقييم والأكثر طلبًا. الميزانية بتفلتر المنتجات حسب اختيار العميل.</div>
     <div class="chip-row">${GIFT_TARGETS.map(x=>`<button class="chip ${x.key===tg.key?'active':''}" data-gift-tg="${x.key}">${x.icon} ${esc(x.label)} (${countFor(x.key)})</button>`).join('')}</div>
     ${rows}`;
+  document.getElementById('giftToggleBtn').onclick = async ()=>{
+    const btn = document.getElementById('giftToggleBtn');
+    if(btn.disabled) return;
+    btn.disabled = true;
+    const next = !giftEnabled();
+    try{
+      const {error} = await withTimeout(supa.from('settings').upsert({id:'main', gift_finder_enabled: next}), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      SETTINGS = {...SETTINGS, gift_finder_enabled: next};
+      applyGiftVisibility();
+      toast(next ? 'تم إظهار مساعد الهدايا' : 'تم إخفاء مساعد الهدايا');
+      renderAdminGifts();
+    }catch(e){ handleAdminError(e); btn.disabled = false; }
+  };
   document.querySelectorAll('[data-gift-tg]').forEach(b=> b.onclick = ()=>{ adminGiftTarget = b.dataset.giftTg; renderAdminGifts(); });
   document.querySelectorAll('[data-gift-slot]').forEach(b=> b.onclick = ()=> openGiftPicker(b.dataset.giftSlot));
 }
@@ -3190,7 +3242,7 @@ function drawGiftPickList(){
   const q = document.getElementById('giftPickSearch').value.trim();
   const tagged = p=> Array.isArray(p.tags) && p.tags.includes(giftPickSlot);
   let list = PRODUCTS.filter(p=> !q || (p.name||'').includes(q));
-  list.sort((a,b)=> ((b.category===key) - (a.category===key)) || (tagged(b) - tagged(a)));
+  list.sort((a,b)=> (inCat(b,key) - inCat(a,key)) || (tagged(b) - tagged(a)));
   const box = document.getElementById('giftPickList');
   const top = box.scrollTop;
   box.innerHTML = list.map(p=>{

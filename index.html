@@ -705,6 +705,9 @@ table th{background:var(--ivory-2); font-weight:700;}
 .ga-toggle small{display:block; color:var(--ink-soft); font-size:12px; margin-top:2px;}
 .ga-toggle.on{border-color:#bfe3cb; background:#F2FBF5;}
 .ga-toggle.off{border-color:#f0c4c4; background:#FFF5F5;}
+
+.xs-group{margin-bottom:10px;}
+.xs-title{font-size:12px; font-weight:800; color:var(--ink-soft); margin-bottom:6px;}
 </style>
 </head>
 <body>
@@ -875,8 +878,8 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field"><label>القسم</label><select id="prodCat"></select></div>
     <div class="field"><label>الفئة الفرعية (اختياري)</label><select id="prodSubcat"></select></div>
     <div class="field">
-      <label>نشر المنتج أيضًا في أقسام أخرى (اختياري)</label>
-      <div class="tag-picks" id="prodExtraCats"></div>
+      <label>نشر المنتج أيضًا في فئات فرعية أخرى (اختياري)</label>
+      <div class="xs-wrap" id="prodExtraCats"></div>
     </div>
     <div style="display:flex; gap:10px;">
       <div class="field" style="flex:1"><label>السعر</label><input type="number" id="prodPrice"></div>
@@ -1756,7 +1759,7 @@ async function renderProducts(params){
   function draw(){
     let list = [...PRODUCTS];
     if(cat) list = list.filter(p=>inCat(p,cat));
-    if(subcat) list = list.filter(p=>p.subcategory_id===subcat);
+    if(subcat) list = list.filter(p=> p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat)));
     if(search) list = list.filter(p=> (p.name||'').includes(search) || (p.keywords||'').includes(search));
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
     if(sort==='newest') list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
@@ -2513,7 +2516,7 @@ async function renderAdminProducts(){
         ${img ? `<img class="arow-img" src="${esc(img)}" alt="" loading="lazy">` : `<div class="arow-img"></div>`}
         <div class="arow-main">
           <b>${esc(p.name)}</b>
-          <small>${esc(catName(p.category))}${(p.extra_categories||[]).length ? ` +${p.extra_categories.length}` : ''} · ${fmtPrice(p.price)} · الكمية ${p.quantity??'—'}</small>
+          <small>${esc(catName(p.category))}${(p.extra_subcategories||[]).length ? ` +${p.extra_subcategories.length} فئة` : ''} · ${fmtPrice(p.price)} · الكمية ${p.quantity??'—'}</small>
           <span class="arow-st ${st[1]}">${st[0]}</span>${p.featured ? '<span class="arow-st star">★ مميز</span>' : ''}
         </div>
         <div class="arow-actions">
@@ -2622,13 +2625,15 @@ function renderImagePreview(){
   });
   renderColorsList();
 }
-function renderExtraCats(selected){
-  const primary = document.getElementById('prodCat').value;
+function renderExtraSubs(selected){
+  const primarySub = document.getElementById('prodSubcat').value;
   const sel = Array.isArray(selected) ? selected : Array.from(document.querySelectorAll('#prodExtraCats input:checked')).map(i=>i.value);
-  const others = CATEGORIES.filter(c=>c.key!==primary);
-  document.getElementById('prodExtraCats').innerHTML = others.length
-    ? others.map(c=>`<label class="tag-pick"><input type="checkbox" value="${esc(c.key)}" ${sel.includes(c.key)?'checked':''}> ${esc(c.name)}</label>`).join('')
-    : `<span style="font-size:12.5px; color:var(--ink-soft);">لا توجد أقسام أخرى</span>`;
+  const groups = CATEGORIES
+    .map(c=>({c, subs: SUBCATEGORIES.filter(s=>s.category_key===c.key && s.id!==primarySub)}))
+    .filter(g=>g.subs.length);
+  document.getElementById('prodExtraCats').innerHTML = groups.length
+    ? groups.map(g=>`<div class="xs-group"><div class="xs-title">${esc(g.c.name)}</div><div class="tag-picks">${g.subs.map(s=>`<label class="tag-pick"><input type="checkbox" value="${esc(s.id)}" ${sel.includes(s.id)?'checked':''}> ${esc(s.name)}</label>`).join('')}</div></div>`).join('')
+    : `<span style="font-size:12.5px; color:var(--ink-soft);">لا توجد فئات فرعية أخرى. أضفها من تبويب الأقسام.</span>`;
 }
 function populateProdSubcat(selectedId){
   const catKey = document.getElementById('prodCat').value;
@@ -2645,8 +2650,9 @@ function openProductModal(p){
   document.getElementById('prodCat').innerHTML = CATEGORIES.map(c=>`<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
   document.getElementById('prodCat').value = p ? p.category : (CATEGORIES[0]?.key||'');
   populateProdSubcat(p ? p.subcategory_id : '');
-  renderExtraCats(p ? p.extra_categories : []);
-  document.getElementById('prodCat').onchange = ()=>{ populateProdSubcat(''); renderExtraCats(); };
+  renderExtraSubs(p ? p.extra_subcategories : []);
+  document.getElementById('prodSubcat').onchange = ()=> renderExtraSubs();
+  document.getElementById('prodCat').onchange = ()=>{ populateProdSubcat(''); renderExtraSubs(); };
   document.getElementById('prodPrice').value = p ? p.price : '';
   document.getElementById('prodOldPrice').value = p ? (p.old_price||'') : '';
   document.getElementById('prodOfferEnds').value = (p && p.offer_ends_at) ? new Date(p.offer_ends_at).toISOString().slice(0,16) : '';
@@ -2695,7 +2701,6 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     name: document.getElementById('prodName').value.trim(),
     description: document.getElementById('prodDesc').value.trim(),
     category: document.getElementById('prodCat').value,
-    extra_categories: Array.from(document.querySelectorAll('#prodExtraCats input:checked')).map(i=>i.value),
     subcategory_id: document.getElementById('prodSubcat').value || null,
     price: Number(document.getElementById('prodPrice').value)||0,
     old_price: Number(document.getElementById('prodOldPrice').value)||0,
@@ -2709,6 +2714,9 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     keywords: document.getElementById('prodName').value.trim(),
     archived: false,
   };
+  /* الفئات الفرعية الإضافية، والأقسام التابعة لها بتتحسب تلقائيًا علشان المنتج يظهر في القسم الأب كمان */
+  data.extra_subcategories = Array.from(document.querySelectorAll('#prodExtraCats input:checked')).map(i=>i.value).filter(id=>id!==data.subcategory_id);
+  data.extra_categories = [...new Set(data.extra_subcategories.map(id=>(SUBCATEGORIES.find(s=>s.id===id)||{}).category_key).filter(k=>k && k!==data.category))];
   if(!data.name || !data.category){ toast('أدخل اسم المنتج والقسم'); return; }
   const btn = document.getElementById('prodSaveBtn');
   if(btn.disabled) return;

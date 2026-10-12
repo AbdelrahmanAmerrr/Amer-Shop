@@ -708,6 +708,43 @@ table th{background:var(--ivory-2); font-weight:700;}
 
 .xs-group{margin-bottom:10px;}
 .xs-title{font-size:12px; font-weight:800; color:var(--ink-soft); margin-bottom:6px;}
+
+/* ===================== Perfume details ===================== */
+.pf-card-meta{font-size:11.5px; font-weight:700; color:var(--gold); margin-top:-2px;}
+.perfume-sec{padding-top:6px; padding-bottom:24px;}
+.pf-head{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+.pf-head h2{font-family:var(--font-body); font-weight:800; font-size:20px; white-space:nowrap;}
+.pf-head::after{content:''; flex:1; height:1px; background:var(--line);}
+.pf-layout{display:grid; grid-template-columns:1fr; gap:18px; align-items:start;}
+@media (min-width:820px){ .pf-layout{grid-template-columns:1fr 1fr; gap:34px;} }
+.pf-pyramid{max-width:460px; margin:0 auto; clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);}
+.pf-tier{padding-top:14px; padding-bottom:14px; text-align:center; border-top:3px solid var(--ivory);}
+.pf-tier:first-child{border-top:none; padding-top:20px;}
+.pf-tier.top{background:#F7ECD0; color:var(--ink);}
+.pf-tier.heart{background:#E4C88C; color:var(--ink);}
+.pf-tier.base{background:#B8892F; color:#fff;}
+.pf-tier-label{font-weight:800; font-size:13.5px;}
+.pf-tier-label small{display:block; font-weight:600; font-size:10.5px; opacity:.75; margin-top:1px;}
+.pf-notes{display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:8px;}
+.pf-note{background:rgba(255,255,255,.55); padding:3px 9px; border-radius:14px; font-size:12px; font-weight:700;}
+.pf-tier.base .pf-note{background:rgba(255,255,255,.22); color:#fff;}
+.pf-specs{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;}
+.pf-spec{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 12px;}
+.pf-spec small{display:block; color:var(--ink-soft); font-size:11px; font-weight:600;}
+.pf-spec b{font-size:14px; font-weight:800;}
+.pf-meters{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
+.pf-meter{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; font-size:12px; color:var(--ink-soft); font-weight:600;}
+.pf-meter b{display:inline-block; margin-inline-start:6px; color:var(--ink); font-size:13.5px;}
+.pf-dots{display:inline-flex; gap:5px;}
+.pf-dots i{width:11px; height:11px; border-radius:50%; background:var(--line);}
+.pf-dots i.on{background:var(--gold);}
+.pf-sub{font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:8px;}
+.pf-when{display:flex; flex-wrap:wrap; gap:8px;}
+.pf-chip{padding:6px 12px; border-radius:20px; border:1.5px solid var(--line); font-size:12.5px; font-weight:700; color:#b3a79a; background:#fff;}
+.pf-chip.on{border-color:var(--gold); background:#FFF2D6; color:#8a6516;}
+.field .pf-toggle{display:flex; align-items:center; gap:8px; padding:10px 12px; border:1.5px dashed var(--gold); border-radius:12px; background:#FFF9EC; font-weight:700; cursor:pointer;}
+.field .pf-toggle input{width:auto; padding:0;}
+.pf-fields{padding:12px; margin-bottom:14px; border:1px solid var(--line); border-radius:12px; background:var(--ivory);}
 </style>
 </head>
 <body>
@@ -902,6 +939,29 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field">
       <label>وسوم الهدايا (اختياري، بتساعد مساعد الهدايا يقترح المنتج)</label>
       <div class="tag-picks" id="prodTags"></div>
+    </div>
+    <div class="field">
+      <label class="pf-toggle"><input type="checkbox" id="prodIsPerfume"> 🧴 هذا المنتج عطر (إضافة الهرم العطري والتفاصيل)</label>
+    </div>
+    <div id="perfumeFields" class="pf-fields hidden">
+      <div style="display:flex; gap:10px;">
+        <div class="field" style="flex:1"><label>العائلة العطرية</label><input type="text" id="pfFamily" list="pfFamilies" placeholder="مثلاً: شرقي خشبي"></div>
+        <div class="field" style="flex:1"><label>التركيز</label><select id="pfConc"></select></div>
+      </div>
+      <datalist id="pfFamilies"></datalist>
+      <div style="display:flex; gap:10px;">
+        <div class="field" style="flex:1"><label>الحجم</label><input type="text" id="pfSize" placeholder="مثلاً: 100 مل"></div>
+        <div class="field" style="flex:1"><label>مناسب لـ</label><select id="pfGender"></select></div>
+      </div>
+      <div class="field"><label>المقدمة (Top Notes)، افصل بفاصلة</label><input type="text" id="pfTop" placeholder="برغموت، ليمون، نعناع"></div>
+      <div class="field"><label>القلب (Heart Notes)</label><input type="text" id="pfHeart" placeholder="ورد، ياسمين، لافندر"></div>
+      <div class="field"><label>القاعدة (Base Notes)</label><input type="text" id="pfBase" placeholder="عنبر، مسك، خشب الصندل"></div>
+      <div style="display:flex; gap:10px;">
+        <div class="field" style="flex:1"><label>الثبات</label><select id="pfLong"></select></div>
+        <div class="field" style="flex:1"><label>الفوحان</label><select id="pfSill"></select></div>
+      </div>
+      <div class="field"><label>الموسم المناسب</label><div class="tag-picks" id="pfSeasons"></div></div>
+      <div class="field"><label>الوقت المناسب</label><div class="tag-picks" id="pfTimes"></div></div>
     </div>
     <div class="field">
       <label>الألوان المتاحة (اختياري)</label>
@@ -1677,6 +1737,7 @@ function productCard(p){
     </div>
     <div class="body">
       <h4>${esc(p.name)}</h4>
+      ${(p.perfume && (p.perfume.concentration || p.perfume.size)) ? `<div class="pf-card-meta">🧴 ${esc([pfShortConc(p.perfume.concentration), p.perfume.size].filter(Boolean).join(' · '))}</div>` : ''}
       ${(()=>{const r=getRatingInfo(p.id); return r.count ? starsHtml(r.avg, r.count) : '';})()}
       <div class="price-row">
         <span class="price">${fmtPrice(p.price)}</span>
@@ -1958,6 +2019,7 @@ async function renderProductDetail(id){
         </div>
       </div>
     </div>
+    ${perfumeSection(p)}
     ${similar.length ? sectionRow('منتجات مشابهة', similar, 'products') : ''}
   `;
 
@@ -2063,6 +2125,67 @@ async function renderProductDetail(id){
   bindWishButtons();
 }
 
+
+/* ---------- Perfume details (الهرم العطري) ---------- */
+const PF_FAMILIES = ['شرقي','شرقي خشبي','خشبي','زهري','زهري فواكه','حمضي منعش','أكواتيك / بحري','فانيلي / جورماند','مسكي','جلدي','عودي','أروماتيك'];
+const PF_CONCENTRATIONS = ['Extrait de Parfum','Eau de Parfum (EDP)','Eau de Toilette (EDT)','Eau de Cologne (EDC)','Body Mist','زيت عطري'];
+const PF_GENDERS = ['للجنسين','رجالي','حريمي'];
+const PF_LONGEVITY = ['','ضعيف','متوسط','جيد','قوي','ممتاز'];
+const PF_SILLAGE = ['','هادئ','خفيف','متوسط','قوي','فواح'];
+const PF_SEASONS = [{key:'spring',label:'ربيع',icon:'🌸'},{key:'summer',label:'صيف',icon:'☀️'},{key:'autumn',label:'خريف',icon:'🍂'},{key:'winter',label:'شتاء',icon:'❄️'}];
+const PF_TIMES = [{key:'day',label:'نهار',icon:'☀️'},{key:'night',label:'ليل',icon:'🌙'}];
+/* أيقونات للنوتات الشائعة (البحث بعد توحيد الحروف العربية) */
+const PF_NOTE_ICONS = [
+  ['زهر البرتقال','🌸'],['زهر','🌸'],['ورد','🌹'],['ياسمين','🌼'],['زنبق','🌷'],['لوتس','🪷'],['اوركيد','🌸'],['لافندر','💜'],
+  ['فانيليا','🍦'],['فانيلا','🍦'],['كراميل','🍯'],['عسل','🍯'],['قهوه','☕'],['شوكولاته','🍫'],['جوز الهند','🥥'],
+  ['ليمون','🍋'],['برتقال','🍊'],['برغموت','🍊'],['جريب فروت','🍊'],['تفاح','🍎'],['كمثري','🍐'],['خوخ','🍑'],['توت','🍓'],['فراوله','🍓'],['كرز','🍒'],['اناناس','🍍'],['مانجو','🥭'],
+  ['نعناع','🌿'],['باتشولي','🌿'],['صندل','🪵'],['عود','🪵'],['خشب','🪵'],['ارز','🌲'],['فلفل','🌶️'],['مسك','🤍'],['عنبر','🧡']
+];
+function pfNorm(s){ return String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim().toLowerCase(); }
+function pfNoteIcon(name){
+  const n = pfNorm(name);
+  const hit = PF_NOTE_ICONS.find(([k])=> n.includes(k));
+  return hit ? hit[1] : '';
+}
+function pfShortConc(c){ const m = /\(([^)]+)\)/.exec(c||''); return m ? m[1] : (c||''); }
+function perfumeSection(p){
+  const pf = p.perfume;
+  if(!pf || typeof pf!=='object') return '';
+  const notes = pf.notes || {};
+  const tiersAll = [
+    {k:'top',   label:'المقدمة', en:'Top Notes',   when:'أول ١٥ دقيقة',            list:notes.top||[]},
+    {k:'heart', label:'القلب',   en:'Heart Notes', when:'من ساعة إلى ٣ ساعات',     list:notes.heart||[]},
+    {k:'base',  label:'القاعدة', en:'Base Notes',  when:'تدوم ساعات طويلة',        list:notes.base||[]},
+  ].filter(x=>Array.isArray(x.list) && x.list.length);
+  const pads = {3:[23,16,9], 2:[19,8], 1:[12]}[tiersAll.length] || [];
+  const pyramid = tiersAll.length ? `<div class="pf-pyramid">${tiersAll.map((x,i)=>`
+      <div class="pf-tier ${x.k}" style="padding-inline:${pads[i]}%">
+        <div class="pf-tier-label">${x.label} · ${x.en}<small>${x.when}</small></div>
+        <div class="pf-notes">${x.list.map(n=>`<span class="pf-note">${pfNoteIcon(n) ? pfNoteIcon(n)+' ' : ''}${esc(n)}</span>`).join('')}</div>
+      </div>`).join('')}</div>` : '';
+  const specs = [['العائلة العطرية',pf.family],['التركيز',pf.concentration],['الحجم',pf.size],['مناسب لـ',pf.gender]].filter(x=>x[1]);
+  const dots = n => `<span class="pf-dots">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+  const meters = [];
+  if(pf.longevity) meters.push(`<div class="pf-meter"><span>الثبات<b>${esc(PF_LONGEVITY[pf.longevity]||'')}</b></span>${dots(pf.longevity)}</div>`);
+  if(pf.sillage) meters.push(`<div class="pf-meter"><span>الفوحان<b>${esc(PF_SILLAGE[pf.sillage]||'')}</b></span>${dots(pf.sillage)}</div>`);
+  const seasons = Array.isArray(pf.seasons) ? pf.seasons : [], times = Array.isArray(pf.times) ? pf.times : [];
+  const when = (seasons.length || times.length) ? `<div class="pf-when-wrap">
+      <div class="pf-sub">الأنسب لـ</div>
+      <div class="pf-when">${PF_SEASONS.map(s=>`<span class="pf-chip ${seasons.includes(s.key)?'on':''}">${s.icon} ${s.label}</span>`).join('')}${PF_TIMES.map(s=>`<span class="pf-chip ${times.includes(s.key)?'on':''}">${s.icon} ${s.label}</span>`).join('')}</div>
+    </div>` : '';
+  if(!pyramid && !specs.length && !meters.length && !when) return '';
+  return `<section class="wrap perfume-sec">
+    <div class="pf-head"><h2>🧴 تفاصيل العطر</h2></div>
+    <div class="pf-layout">
+      ${pyramid ? `<div>${pyramid}</div>` : ''}
+      <div>
+        ${specs.length ? `<div class="pf-specs">${specs.map(s=>`<div class="pf-spec"><small>${s[0]}</small><b>${esc(s[1])}</b></div>`).join('')}</div>` : ''}
+        ${meters.length ? `<div class="pf-meters">${meters.join('')}</div>` : ''}
+        ${when}
+      </div>
+    </div>
+  </section>`;
+}
 
 /* ---------- 11.4) Gift Finder (مساعد الهدايا) ---------- */
 const GIFT_TARGETS = [
@@ -2635,6 +2758,46 @@ function renderExtraSubs(selected){
     ? groups.map(g=>`<div class="xs-group"><div class="xs-title">${esc(g.c.name)}</div><div class="tag-picks">${g.subs.map(s=>`<label class="tag-pick"><input type="checkbox" value="${esc(s.id)}" ${sel.includes(s.id)?'checked':''}> ${esc(s.name)}</label>`).join('')}</div></div>`).join('')
     : `<span style="font-size:12.5px; color:var(--ink-soft);">لا توجد فئات فرعية أخرى. أضفها من تبويب الأقسام.</span>`;
 }
+function fillPerfumeForm(pf){
+  const x = (pf && typeof pf==='object') ? pf : {};
+  const opts = (arr, sel, blank)=> (blank ? `<option value="">${blank}</option>` : '') + arr.map(v=>`<option ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
+  document.getElementById('prodIsPerfume').checked = !!pf;
+  document.getElementById('perfumeFields').classList.toggle('hidden', !pf);
+  document.getElementById('pfFamilies').innerHTML = PF_FAMILIES.map(f=>`<option value="${esc(f)}">`).join('');
+  document.getElementById('pfFamily').value = x.family || '';
+  document.getElementById('pfConc').innerHTML = opts(PF_CONCENTRATIONS, x.concentration, 'غير محدد');
+  document.getElementById('pfSize').value = x.size || '';
+  document.getElementById('pfGender').innerHTML = opts(PF_GENDERS, x.gender || 'للجنسين');
+  const n = x.notes || {};
+  document.getElementById('pfTop').value = (n.top||[]).join('، ');
+  document.getElementById('pfHeart').value = (n.heart||[]).join('، ');
+  document.getElementById('pfBase').value = (n.base||[]).join('، ');
+  const lv = (arr, sel)=> arr.map((l,i)=>`<option value="${i}" ${i===Number(sel||0)?'selected':''}>${i ? i+' · '+l : 'غير محدد'}</option>`).join('');
+  document.getElementById('pfLong').innerHTML = lv(PF_LONGEVITY, x.longevity);
+  document.getElementById('pfSill').innerHTML = lv(PF_SILLAGE, x.sillage);
+  const chk = (list, sel)=> list.map(s=>`<label class="tag-pick"><input type="checkbox" value="${s.key}" ${(sel||[]).includes(s.key)?'checked':''}> ${s.icon} ${s.label}</label>`).join('');
+  document.getElementById('pfSeasons').innerHTML = chk(PF_SEASONS, x.seasons);
+  document.getElementById('pfTimes').innerHTML = chk(PF_TIMES, x.times);
+}
+function readPerfumeForm(){
+  if(!document.getElementById('prodIsPerfume').checked) return null;
+  const split = id => document.getElementById(id).value.split(/[,،\n]/).map(s=>s.trim()).filter(Boolean);
+  const checked = id => Array.from(document.querySelectorAll('#'+id+' input:checked')).map(i=>i.value);
+  return {
+    family: document.getElementById('pfFamily').value.trim(),
+    concentration: document.getElementById('pfConc').value,
+    size: document.getElementById('pfSize').value.trim(),
+    gender: document.getElementById('pfGender').value,
+    notes: {top: split('pfTop'), heart: split('pfHeart'), base: split('pfBase')},
+    longevity: Number(document.getElementById('pfLong').value)||0,
+    sillage: Number(document.getElementById('pfSill').value)||0,
+    seasons: checked('pfSeasons'),
+    times: checked('pfTimes'),
+  };
+}
+document.getElementById('prodIsPerfume').onchange = (e)=>{
+  document.getElementById('perfumeFields').classList.toggle('hidden', !e.target.checked);
+};
 function populateProdSubcat(selectedId){
   const catKey = document.getElementById('prodCat').value;
   const subs = SUBCATEGORIES.filter(s=>s.category_key===catKey);
@@ -2652,7 +2815,13 @@ function openProductModal(p){
   populateProdSubcat(p ? p.subcategory_id : '');
   renderExtraSubs(p ? p.extra_subcategories : []);
   document.getElementById('prodSubcat').onchange = ()=> renderExtraSubs();
-  document.getElementById('prodCat').onchange = ()=>{ populateProdSubcat(''); renderExtraSubs(); };
+  document.getElementById('prodCat').onchange = ()=>{
+    populateProdSubcat(''); renderExtraSubs();
+    /* لو القسم المختار عطور، نفعّل تفاصيل العطر تلقائيًا */
+    const cn = catName(document.getElementById('prodCat').value);
+    const box = document.getElementById('prodIsPerfume');
+    if(!box.checked && /عطر|عطور|برفيوم|perfume/i.test(cn)){ box.checked = true; document.getElementById('perfumeFields').classList.remove('hidden'); }
+  };
   document.getElementById('prodPrice').value = p ? p.price : '';
   document.getElementById('prodOldPrice').value = p ? (p.old_price||'') : '';
   document.getElementById('prodOfferEnds').value = (p && p.offer_ends_at) ? new Date(p.offer_ends_at).toISOString().slice(0,16) : '';
@@ -2660,6 +2829,7 @@ function openProductModal(p){
   document.getElementById('prodStatus').value = p ? p.status : 'available';
   document.getElementById('prodFeatured').checked = p ? !!p.featured : false;
   renderProdTags(p ? p.tags : []);
+  fillPerfumeForm(p ? p.perfume : null);
   document.getElementById('prodImageFile').value = '';
   document.getElementById('prodUploadStatus').textContent = '';
   currentProdColors = p ? [...(p.colors||[])] : [];
@@ -2710,6 +2880,7 @@ document.getElementById('prodSaveBtn').onclick = async ()=>{
     status: document.getElementById('prodStatus').value,
     featured: document.getElementById('prodFeatured').checked,
     tags: Array.from(document.querySelectorAll('#prodTags input:checked')).map(i=>i.value),
+    perfume: readPerfumeForm(),
     images: currentProdImages,
     keywords: document.getElementById('prodName').value.trim(),
     archived: false,

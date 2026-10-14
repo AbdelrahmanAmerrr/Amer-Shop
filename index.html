@@ -748,24 +748,33 @@ table th{background:var(--ivory-2); font-weight:700;}
 
 /* ===================== Campaign banner (flash sale) ===================== */
 .camp-wrap{display:flex; flex-direction:column; gap:12px; margin-top:6px;}
-.camp-banner{position:relative; display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"badge body img" "timer timer timer"; gap:12px; align-items:center; padding:16px; border-radius:22px; color:#fff; background:linear-gradient(120deg,#D12A55,#7D1537); overflow:hidden; box-shadow:0 18px 30px -16px rgba(199,35,75,.75); transition:transform .25s;}
+.camp-banner{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:14px; border-radius:22px; color:#fff; background:linear-gradient(240deg,#DE3562 0%,#9A1D44 52%,#5E0F28 100%); overflow:hidden; box-shadow:0 20px 30px -16px rgba(199,35,75,.7); transition:transform .25s;}
 .camp-banner:hover{transform:translateY(-2px);}
-.camp-banner::before{content:''; position:absolute; width:260px; height:260px; border-radius:50%; border:1px solid rgba(255,255,255,.14); inset-inline-start:-90px; top:-120px; pointer-events:none;}
-.camp-badge{grid-area:badge; position:relative; width:88px; height:88px; animation:dealPulse 2.2s ease-in-out infinite;}
-.camp-badge svg{position:absolute; inset:0; width:100%; height:100%; filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));}
-.cb-txt{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#5a1020; line-height:1.05;}
-.cb-txt small{font-size:11px; font-weight:800;}
-.cb-txt b{font-size:24px; font-weight:900;}
-.camp-body{grid-area:body; min-width:0;}
-.camp-body h3{font-family:var(--font-body); font-weight:800; font-size:17px; line-height:1.3; margin-bottom:2px;}
-.camp-body p{font-size:12.5px; opacity:.9; margin-bottom:8px;}
-.camp-go{display:inline-block; padding:5px 14px; border-radius:20px; background:rgba(255,255,255,.18); font-size:12.5px; font-weight:800;}
-.camp-img{grid-area:img; width:70px; height:70px; border-radius:14px; overflow:hidden; border:2.5px solid #fff; transform:rotate(-6deg); box-shadow:0 8px 16px rgba(0,0,0,.3);}
+.camp-banner::before{content:''; position:absolute; width:300px; height:300px; border-radius:50%; border:1.5px solid rgba(255,255,255,.14); left:-70px; top:-95px; pointer-events:none;}
+.camp-badge{position:relative; width:70px; height:70px; animation:dealPulse 2.2s ease-in-out infinite;}
+.camp-badge svg{position:absolute; inset:0; width:100%; height:100%; filter:drop-shadow(0 4px 8px rgba(0,0,0,.28));}
+.cb-txt{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#6B1230; line-height:1.05;}
+.cb-txt small{font-size:10.5px; font-weight:800;}
+.cb-txt b{font-size:21px; font-weight:900;}
+.camp-body{min-width:0; position:relative; z-index:1;}
+.camp-body h3{font-family:var(--font-body); font-weight:800; font-size:17px; line-height:1.3;}
+.camp-body p{font-size:13px; opacity:.85; margin:1px 0 8px;}
+.camp-timer{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; max-width:200px;}
+.camp-timer > div{background:rgba(60,0,20,.34); border-radius:11px; padding:5px 2px; text-align:center;}
+.camp-timer b{display:block; font-size:16px; font-weight:800; line-height:1.25;}
+.camp-timer small{display:block; font-size:9.5px; opacity:.85;}
+.camp-img{position:relative; z-index:1; width:78px; height:78px; border-radius:14px; overflow:hidden; border:3px solid #fff; transform:rotate(-6deg); box-shadow:0 8px 16px rgba(0,0,0,.35);}
 .camp-img img{width:100%; height:100%; object-fit:cover;}
-.camp-timer{grid-area:timer; display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
-.camp-timer > div{background:rgba(0,0,0,.26); border-radius:14px; padding:8px 4px; text-align:center;}
-.camp-timer b{display:block; font-size:20px; font-weight:800; line-height:1.2;}
-.camp-timer small{font-size:11px; opacity:.85;}
+@media (min-width:760px){
+  .camp-banner{padding:22px 28px; gap:22px;}
+  .camp-badge{width:100px; height:100px;}
+  .cb-txt small{font-size:14px;} .cb-txt b{font-size:30px;}
+  .camp-body h3{font-size:23px;}
+  .camp-body p{font-size:15px; margin-bottom:12px;}
+  .camp-timer{max-width:300px; gap:8px;}
+  .camp-timer b{font-size:22px;} .camp-timer small{font-size:11.5px;}
+  .camp-img{width:130px; height:130px;}
+}
 .camp-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:14px; border-radius:14px; background:linear-gradient(120deg,#FDECF0,#FFF5F7); border:1px solid #f4c4d0; color:#9a1f42; font-weight:800; font-size:13.5px;}
 .camp-bar button{font-size:12px; font-weight:800; color:#9a1f42; white-space:nowrap;}
 .camp-quick{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
@@ -1514,18 +1523,21 @@ function applyCampaigns(){
     }
   });
 }
-const CAMP_STAR = `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,1.0 58.0,9.8 68.8,4.7 72.8,15.9 84.6,15.4 84.1,27.2 95.3,31.2 90.2,42.0 99.0,50.0 90.2,58.0 95.3,68.8 84.1,72.8 84.6,84.6 72.8,84.1 68.8,95.3 58.0,90.2 50.0,99.0 42.0,90.2 31.2,95.3 27.2,84.1 15.4,84.6 15.9,72.8 4.7,68.8 9.8,58.0 1.0,50.0 9.8,42.0 4.7,31.2 15.9,27.2 15.4,15.4 27.2,15.9 31.2,4.7 42.0,9.8" fill="#F3C04E"/></svg>`;
+const CAMP_STAR = `<svg viewBox="-4 -4 108 108" aria-hidden="true"><defs><linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD97A"/><stop offset="1" stop-color="#E9A232"/></linearGradient></defs><polygon points="50.0,5.0 58.2,13.9 69.5,9.5 73.1,21.1 85.2,21.9 83.3,33.9 93.9,40.0 87.0,50.0 93.9,60.0 83.3,66.1 85.2,78.1 73.1,78.9 69.5,90.5 58.2,86.1 50.0,95.0 41.8,86.1 30.5,90.5 26.9,78.9 14.8,78.1 16.7,66.1 6.1,60.0 13.0,50.0 6.1,40.0 16.7,33.9 14.8,21.9 26.9,21.1 30.5,9.5 41.8,13.9" fill="url(#cbg)" stroke="url(#cbg)" stroke-width="5" stroke-linejoin="round"/></svg>`;
 function campaignBanner(c){
   const pct = Math.round(Number(c.percent));
   const small = c.scope==='all' ? 'خصم' : 'خصم حتى';
   const sub = c.subtitle || (c.scope==='all' ? 'على كل المنتجات' : c.scope==='categories' ? 'على أقسام مختارة' : 'على منتجات مختارة');
   return `<a class="camp-banner" href="#/products?campaign=${esc(c.id)}">
     <div class="camp-badge">${CAMP_STAR}<div class="cb-txt"><small>${small}</small><b>${pct.toLocaleString('ar-EG')}%</b></div></div>
-    <div class="camp-body"><h3>${esc(c.title||'عروض لفترة محدودة')}</h3><p>${esc(sub)}</p><span class="camp-go">تسوّق الآن ⟵</span></div>
-    ${c.image_url ? `<div class="camp-img"><img src="${esc(c.image_url)}" alt="" loading="lazy"></div>` : ''}
-    <div class="camp-timer" data-camp-end="${esc(c.ends_at)}">
-      ${[['d','يوم'],['h','ساعة'],['m','دقيقة'],['s','ثانية']].map(([u,l])=>`<div><b data-u="${u}">--</b><small>${l}</small></div>`).join('')}
+    <div class="camp-body">
+      <h3>${esc(c.title||'عروض لفترة محدودة')}</h3>
+      <p>${esc(sub)}</p>
+      <div class="camp-timer" data-camp-end="${esc(c.ends_at)}">
+        ${[['d','يوم'],['h','ساعة'],['m','دقيقة'],['s','ثانية']].map(([u,l])=>`<div><b data-u="${u}">--</b><small>${l}</small></div>`).join('')}
+      </div>
     </div>
+    ${c.image_url ? `<div class="camp-img"><img src="${esc(c.image_url)}" alt="" loading="lazy"></div>` : ''}
   </a>`;
 }
 function campaignBanners(){

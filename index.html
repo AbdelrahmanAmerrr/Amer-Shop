@@ -745,6 +745,34 @@ table th{background:var(--ivory-2); font-weight:700;}
 .field .pf-toggle{display:flex; align-items:center; gap:8px; padding:10px 12px; border:1.5px dashed var(--gold); border-radius:12px; background:#FFF9EC; font-weight:700; cursor:pointer;}
 .field .pf-toggle input{width:auto; padding:0;}
 .pf-fields{padding:12px; margin-bottom:14px; border:1px solid var(--line); border-radius:12px; background:var(--ivory);}
+
+/* ===================== Campaign banner (flash sale) ===================== */
+.camp-wrap{display:flex; flex-direction:column; gap:12px; margin-top:6px;}
+.camp-banner{position:relative; display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"badge body img" "timer timer timer"; gap:12px; align-items:center; padding:16px; border-radius:22px; color:#fff; background:linear-gradient(120deg,#D12A55,#7D1537); overflow:hidden; box-shadow:0 18px 30px -16px rgba(199,35,75,.75); transition:transform .25s;}
+.camp-banner:hover{transform:translateY(-2px);}
+.camp-banner::before{content:''; position:absolute; width:260px; height:260px; border-radius:50%; border:1px solid rgba(255,255,255,.14); inset-inline-start:-90px; top:-120px; pointer-events:none;}
+.camp-badge{grid-area:badge; position:relative; width:88px; height:88px; animation:dealPulse 2.2s ease-in-out infinite;}
+.camp-badge svg{position:absolute; inset:0; width:100%; height:100%; filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));}
+.cb-txt{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#5a1020; line-height:1.05;}
+.cb-txt small{font-size:11px; font-weight:800;}
+.cb-txt b{font-size:24px; font-weight:900;}
+.camp-body{grid-area:body; min-width:0;}
+.camp-body h3{font-family:var(--font-body); font-weight:800; font-size:17px; line-height:1.3; margin-bottom:2px;}
+.camp-body p{font-size:12.5px; opacity:.9; margin-bottom:8px;}
+.camp-go{display:inline-block; padding:5px 14px; border-radius:20px; background:rgba(255,255,255,.18); font-size:12.5px; font-weight:800;}
+.camp-img{grid-area:img; width:70px; height:70px; border-radius:14px; overflow:hidden; border:2.5px solid #fff; transform:rotate(-6deg); box-shadow:0 8px 16px rgba(0,0,0,.3);}
+.camp-img img{width:100%; height:100%; object-fit:cover;}
+.camp-timer{grid-area:timer; display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.camp-timer > div{background:rgba(0,0,0,.26); border-radius:14px; padding:8px 4px; text-align:center;}
+.camp-timer b{display:block; font-size:20px; font-weight:800; line-height:1.2;}
+.camp-timer small{font-size:11px; opacity:.85;}
+.camp-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:14px; border-radius:14px; background:linear-gradient(120deg,#FDECF0,#FFF5F7); border:1px solid #f4c4d0; color:#9a1f42; font-weight:800; font-size:13.5px;}
+.camp-bar button{font-size:12px; font-weight:800; color:#9a1f42; white-space:nowrap;}
+.camp-quick{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+.camp-quick button{padding:6px 12px; border-radius:20px; border:1.5px solid var(--line); background:#fff; font-size:12.5px; font-weight:700;}
+.camp-quick button:active{border-color:var(--gold); background:#FFF2D6;}
+.arow-img.camp-pct{display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#D12A55,#7D1537); color:#fff; font-weight:900; font-size:15px;}
+.arow-st.off{background:#ececec; color:#666;}
 </style>
 </head>
 <body>
@@ -890,6 +918,7 @@ table th{background:var(--ivory-2); font-weight:700;}
       <button data-tab="categories" class="tab-btn">🗂️ الأقسام</button>
       <button data-tab="orders" class="tab-btn">📦 الطلبات <span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
       <button data-tab="banners" class="tab-btn">🏷️ العروض والبانرات</button>
+      <button data-tab="campaigns" class="tab-btn">🔥 العروض والخصومات</button>
       <button data-tab="gifts" class="tab-btn">🎁 مساعد الهدايا</button>
       <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
@@ -1032,6 +1061,37 @@ table th{background:var(--ivory-2); font-weight:700;}
         <button class="btn-pill btn-gold" id="addSubcatBtn">إضافة</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Admin: Campaign (offer) modal -->
+<div class="modal-overlay" id="campModal">
+  <div class="modal-box" style="max-width:480px;">
+    <button class="modal-close" data-close="campModal">✕</button>
+    <h3 id="campModalTitle">عرض جديد</h3>
+    <input type="hidden" id="campId">
+    <div class="field"><label>عنوان العرض</label><input type="text" id="campTitle" placeholder="عروض لفترة محدودة"></div>
+    <div class="field"><label>وصف قصير (اختياري)</label><input type="text" id="campSub" placeholder="على كل العطور"></div>
+    <div class="field"><label>نسبة الخصم %</label><input type="number" id="campPercent" min="1" max="90" placeholder="مثلاً 22"></div>
+    <div class="field"><label>الخصم على</label>
+      <select id="campScope"><option value="all">كل المنتجات</option><option value="categories">أقسام محددة</option><option value="products">منتجات محددة</option></select>
+    </div>
+    <div class="field hidden" id="campCatsWrap"><label>اختار الأقسام</label><div class="tag-picks" id="campCats"></div></div>
+    <div class="field hidden" id="campProdsWrap"><label>المنتجات</label>
+      <button type="button" class="btn-pill btn-outline" id="campPickProds" style="font-size:13px; padding:9px 18px;">اختيار المنتجات (<span id="campProdsCount">0</span>)</button>
+    </div>
+    <div class="field"><label>بداية العرض</label><input type="datetime-local" id="campStart"></div>
+    <div class="field"><label>نهاية العرض</label><input type="datetime-local" id="campEnd">
+      <div class="camp-quick" id="campQuick">
+        <button type="button" data-h="24">24 ساعة</button><button type="button" data-h="72">3 أيام</button><button type="button" data-h="168">7 أيام</button><button type="button" data-h="336">14 يوم</button><button type="button" data-h="720">30 يوم</button>
+      </div>
+    </div>
+    <div class="field"><label>صورة صغيرة في البانر (اختياري)</label>
+      <div id="campImgPrev" class="img-upload-row"></div>
+      <button type="button" class="btn-pill btn-outline" id="campPickImg" style="font-size:13px; padding:8px 16px; margin-top:6px;">اختيار صورة</button>
+    </div>
+    <div class="field"><label><input type="checkbox" id="campActive" checked> العرض مفعّل</label></div>
+    <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="campSaveBtn">حفظ العرض</button>
   </div>
 </div>
 
@@ -1384,6 +1444,9 @@ updateCartBadge();
 let CATEGORIES = [];
 let SUBCATEGORIES = [];
 let PRODUCTS = [];
+let PRODUCTS_MODE = 'site';
+let CAMPAIGNS = [];
+let campTimer = null;
 let SETTINGS = {whatsapp:'', store_name:'Amer Shop'};
 
 async function loadCategories(){
@@ -1417,6 +1480,80 @@ async function loadSubcategories(){
     SUBCATEGORIES = [];
   }
 }
+/* ---------- العروض والحملات (خصم على الموقع كله / أقسام / منتجات) ---------- */
+function siteMode(){ return location.hash.replace('#','').startsWith('/admin') ? 'admin' : 'site'; }
+async function loadCampaigns(){
+  try{
+    const {data, error} = await withTimeout(supa.from('campaigns').select('*'), 15000, 'انتهت مهلة الاتصال');
+    CAMPAIGNS = (!error && data) ? data : [];
+  }catch(e){ CAMPAIGNS = []; }
+}
+function campaignLive(c){
+  const n = Date.now();
+  return !!c.active && new Date(c.starts_at).getTime() <= n && new Date(c.ends_at).getTime() > n;
+}
+function campaignApplies(c, p){
+  if(c.scope==='all') return true;
+  if(c.scope==='categories') return (c.category_keys||[]).some(k=>inCat(p,k));
+  if(c.scope==='products') return (c.product_ids||[]).includes(p.id);
+  return false;
+}
+/* الخصم بيتطبق على الأسعار في الذاكرة بس (للعميل)، وبياخد العميل أفضل خصم واحد من غير تراكم */
+function applyCampaigns(){
+  const live = CAMPAIGNS.filter(campaignLive);
+  if(!live.length) return;
+  PRODUCTS.forEach(p=>{
+    const base = isDiscountActive(p) ? Number(p.old_price) : Number(p.price);
+    if(!(base > 0)) return;
+    let best = null;
+    live.forEach(c=>{ if(campaignApplies(c,p) && (!best || Number(c.percent) > Number(best.percent))) best = c; });
+    if(!best) return;
+    const cPrice = Math.round(base * (1 - Number(best.percent)/100));
+    if(cPrice < Number(p.price)){
+      p.old_price = base; p.price = cPrice; p.offer_ends_at = best.ends_at; p._camp = best.id;
+    }
+  });
+}
+const CAMP_STAR = `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,1.0 58.0,9.8 68.8,4.7 72.8,15.9 84.6,15.4 84.1,27.2 95.3,31.2 90.2,42.0 99.0,50.0 90.2,58.0 95.3,68.8 84.1,72.8 84.6,84.6 72.8,84.1 68.8,95.3 58.0,90.2 50.0,99.0 42.0,90.2 31.2,95.3 27.2,84.1 15.4,84.6 15.9,72.8 4.7,68.8 9.8,58.0 1.0,50.0 9.8,42.0 4.7,31.2 15.9,27.2 15.4,15.4 27.2,15.9 31.2,4.7 42.0,9.8" fill="#F3C04E"/></svg>`;
+function campaignBanner(c){
+  const pct = Math.round(Number(c.percent));
+  const small = c.scope==='all' ? 'خصم' : 'خصم حتى';
+  const sub = c.subtitle || (c.scope==='all' ? 'على كل المنتجات' : c.scope==='categories' ? 'على أقسام مختارة' : 'على منتجات مختارة');
+  return `<a class="camp-banner" href="#/products?campaign=${esc(c.id)}">
+    <div class="camp-badge">${CAMP_STAR}<div class="cb-txt"><small>${small}</small><b>${pct.toLocaleString('ar-EG')}%</b></div></div>
+    <div class="camp-body"><h3>${esc(c.title||'عروض لفترة محدودة')}</h3><p>${esc(sub)}</p><span class="camp-go">تسوّق الآن ⟵</span></div>
+    ${c.image_url ? `<div class="camp-img"><img src="${esc(c.image_url)}" alt="" loading="lazy"></div>` : ''}
+    <div class="camp-timer" data-camp-end="${esc(c.ends_at)}">
+      ${[['d','يوم'],['h','ساعة'],['m','دقيقة'],['s','ثانية']].map(([u,l])=>`<div><b data-u="${u}">--</b><small>${l}</small></div>`).join('')}
+    </div>
+  </a>`;
+}
+function campaignBanners(){
+  const list = CAMPAIGNS.filter(campaignLive).sort((a,b)=>Number(b.percent)-Number(a.percent)).slice(0,2);
+  return list.length ? `<section class="wrap camp-wrap">${list.map(campaignBanner).join('')}</section>` : '';
+}
+function startCampTimers(){
+  clearInterval(campTimer);
+  const els = Array.from(document.querySelectorAll('[data-camp-end]'));
+  if(!els.length) return;
+  const pad = v => v.toLocaleString('ar-EG', {minimumIntegerDigits:2});
+  const tick = ()=>{
+    let alive = 0;
+    els.forEach(el=>{
+      const ms = new Date(el.dataset.campEnd).getTime() - Date.now();
+      if(ms <= 0) return;
+      alive++;
+      const vals = {d:Math.floor(ms/86400000), h:Math.floor(ms%86400000/3600000), m:Math.floor(ms%3600000/60000), s:Math.floor(ms%60000/1000)};
+      Object.keys(vals).forEach(u=>{ const n = el.querySelector(`[data-u="${u}"]`); if(n) n.textContent = pad(vals[u]); });
+    });
+    if(!alive){
+      clearInterval(campTimer);
+      setTimeout(()=>{ if(parseHash().path==='/') renderHome(); }, 1200);
+    }
+  };
+  tick();
+  campTimer = setInterval(tick, 1000);
+}
 async function loadProducts(){
   const {data, error} = await withTimeout(
     supa.from('products').select('*').eq('archived', false),
@@ -1424,6 +1561,9 @@ async function loadProducts(){
   );
   if(error) throw error;
   PRODUCTS = data || [];
+  PRODUCTS_MODE = siteMode();
+  if(PRODUCTS_MODE==='site'){ await loadCampaigns(); applyCampaigns(); }
+  else{ CAMPAIGNS = []; }
 }
 function giftEnabled(){ return SETTINGS.gift_finder_enabled !== false; }
 function applyGiftVisibility(){
@@ -1538,6 +1678,9 @@ function updateBottomNav(path){
 }
 async function route(){
   closeGfSheet();
+  clearInterval(campTimer);
+  const mode = siteMode();
+  if(mode !== PRODUCTS_MODE){ PRODUCTS = []; PRODUCTS_MODE = mode; }
   const {path, params} = parseHash();
   updateBottomNav(path);
   document.body.classList.toggle('home-view', path==='/');
@@ -1645,6 +1788,7 @@ async function renderHome(){
         </div>
       </div>
     </section>
+    ${campaignBanners()}
     ${giftEnabled() ? `<section class="wrap">
       <a href="#/gifts" class="gift-cta">
         <span class="gc-ico">🎁</span>
@@ -1680,6 +1824,7 @@ async function renderHome(){
     el.onclick = ()=> location.hash = '#/'+el.dataset.goto;
   });
   bindWishButtons();
+  startCampTimers();
 }
 
 function sectionRow(title, items, link){
@@ -1792,9 +1937,13 @@ async function renderProducts(params){
   let visibleCount = 12;
   let view = (localStorage.getItem('as_view')==='list') ? 'list' : 'grid';
   const PAGE_SIZE = 12;
+  let campId = params.get('campaign') || '';
+  const campObj = campId ? CAMPAIGNS.filter(campaignLive).find(c=>c.id===campId) : null;
+  if(campId && !campObj) campId = '';
 
   function syncUrl(){
     const qs = new URLSearchParams();
+    if(campId) qs.set('campaign', campId);
     if(cat) qs.set('cat', cat);
     if(subcat) qs.set('subcat', subcat);
     const qsStr = qs.toString();
@@ -1819,6 +1968,7 @@ async function renderProducts(params){
 
   function draw(){
     let list = [...PRODUCTS];
+    if(campId) list = list.filter(p=>p._camp===campId);
     if(cat) list = list.filter(p=>inCat(p,cat));
     if(subcat) list = list.filter(p=> p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat)));
     if(search) list = list.filter(p=> (p.name||'').includes(search) || (p.keywords||'').includes(search));
@@ -1851,6 +2001,7 @@ async function renderProducts(params){
   viewEl.innerHTML = `
     <div class="wrap section">
       <div class="section-head"><h2>كل المنتجات</h2><span id="resultsCount" style="color:var(--ink-soft); font-size:13.5px; font-weight:600;"></span></div>
+      ${campObj ? `<div class="camp-bar" id="campBar"><span>🔥 ${esc(campObj.title||'عرض')} · خصم ${Math.round(Number(campObj.percent)).toLocaleString('ar-EG')}%</span><button type="button" id="campClear">عرض كل المنتجات ✕</button></div>` : ''}
       <div class="toolbar">
         <div style="position:relative; flex:1; min-width:160px;">
           <input type="text" id="searchInput" placeholder="ابحث عن منتج..." style="width:100%;" autocomplete="off">
@@ -1888,6 +2039,8 @@ async function renderProducts(params){
   document.querySelectorAll('.sub-arrow').forEach(b=>{
     b.onclick = ()=>{ document.getElementById('subChipRow').scrollBy({left: Number(b.dataset.dir)*220, behavior:'smooth'}); };
   });
+  const campClear = document.getElementById('campClear');
+  if(campClear) campClear.onclick = ()=>{ campId = ''; const bar = document.getElementById('campBar'); if(bar) bar.remove(); visibleCount = PAGE_SIZE; syncUrl(); draw(); };
   let searchTimer;
   const searchInput = document.getElementById('searchInput');
   const suggestBox = document.getElementById('searchSuggestions');
@@ -2514,7 +2667,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   };
 });
 
-const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', banners:'العروض والبانرات', gifts:'مساعد الهدايا', settings:'الإعدادات'};
+const TAB_TITLES = {dashboard:'لوحة البيانات', products:'إدارة المنتجات', categories:'إدارة الأقسام', orders:'إدارة الطلبات', banners:'العروض والبانرات', gifts:'مساعد الهدايا', campaigns:'العروض والخصومات', settings:'الإعدادات'};
 async function loadAdminTab(tab){
   document.getElementById('adminTabTitle').textContent = TAB_TITLES[tab];
   const content = document.getElementById('adminContent');
@@ -2529,6 +2682,7 @@ async function loadAdminTab(tab){
   if(tab==='orders') return renderAdminOrders();
   if(tab==='banners') return renderAdminBanners();
   if(tab==='gifts') return renderAdminGifts();
+  if(tab==='campaigns') return renderAdminCampaigns();
   if(tab==='settings') return renderAdminSettings();
 }
 
@@ -3354,6 +3508,7 @@ document.getElementById('banSaveBtn').onclick = async ()=>{
 /* ---------- Admin: مساعد الهدايا ---------- */
 let giftPickSel = [];
 let giftPickSlot = 'all';
+let giftPickCustom = null;
 let adminGiftTarget = 'men';
 async function renderAdminGifts(){
   try{
@@ -3406,6 +3561,7 @@ async function renderAdminGifts(){
   document.querySelectorAll('[data-gift-slot]').forEach(b=> b.onclick = ()=> openGiftPicker(b.dataset.giftSlot));
 }
 function openGiftPicker(slotKey){
+  giftPickCustom = null;
   const tg = GIFT_TARGETS.find(x=>x.key===adminGiftTarget);
   const sl = slotKey==='all' ? {label:'عام (كل المناسبات)'} : giftOccList(tg.key).find(o=>o.key===slotKey);
   giftPickSlot = slotKey;
@@ -3445,6 +3601,7 @@ function drawGiftPickList(){
 document.getElementById('giftPickSearch').oninput = drawGiftPickList;
 document.getElementById('giftPickClear').onclick = ()=>{ giftPickSel = []; drawGiftPickList(); };
 document.getElementById('giftPickSave').onclick = async ()=>{
+  if(giftPickCustom){ const cb = giftPickCustom; giftPickCustom = null; closeModal('giftPickModal'); cb([...giftPickSel]); return; }
   const key = document.getElementById('giftPickTarget').value;
   const btn = document.getElementById('giftPickSave');
   if(btn.disabled) return;
@@ -3461,6 +3618,157 @@ document.getElementById('giftPickSave').onclick = async ()=>{
     renderAdminGifts();
   }catch(e){ handleAdminError(e); }
   btn.disabled = false; btn.textContent = 'حفظ الاختيار';
+};
+
+/* ---------- Admin: العروض والخصومات ---------- */
+let campProdSel = [], campImage = '';
+function toLocalInput(d){ return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
+const fmtDT = iso => new Date(iso).toLocaleString('ar-EG', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+function campStatus(c){
+  const n = Date.now(), s = new Date(c.starts_at).getTime(), e = new Date(c.ends_at).getTime();
+  if(!c.active) return ['متوقف','off'];
+  if(n < s) return ['مجدول','res'];
+  if(n >= e) return ['منتهي','out'];
+  return ['جارٍ الآن',''];
+}
+function campScopeText(c){
+  if(c.scope==='all') return 'كل المنتجات';
+  if(c.scope==='categories') return (c.category_keys||[]).map(k=>catName(k)).join('، ') || 'أقسام';
+  return `${(c.product_ids||[]).length} منتج`;
+}
+async function renderAdminCampaigns(){
+  let list;
+  try{
+    await Promise.all([loadCategories(), loadProducts()]);
+    const {data, error} = await withTimeout(supa.from('campaigns').select('*').order('created_at', {ascending:false}), 15000, 'انتهت مهلة الاتصال');
+    if(error) throw error;
+    list = data || [];
+  }catch(e){
+    document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل العروض. تأكد إنك شغّلت SQL جدول campaigns.', renderAdminCampaigns);
+    bindRetry(renderAdminCampaigns);
+    return;
+  }
+  const rows = list.map(c=>{
+    const st = campStatus(c);
+    return `<div class="arow">
+      <div class="arow-img camp-pct">${Math.round(Number(c.percent))}%</div>
+      <div class="arow-main">
+        <b>${esc(c.title||'عرض')}</b>
+        <small>${esc(campScopeText(c))}</small>
+        <small>${fmtDT(c.starts_at)} ← ${fmtDT(c.ends_at)}</small>
+        <span class="arow-st ${st[1]}">${st[0]}</span>
+      </div>
+      <div class="arow-actions">
+        <button class="act-edit" data-camp-edit="${c.id}">تعديل</button>
+        <button class="act-hide" data-camp-toggle="${c.id}">${c.active ? 'إيقاف' : 'تفعيل'}</button>
+        <button class="act-del" data-camp-del="${c.id}">حذف</button>
+      </div>
+    </div>`;
+  }).join('') || `<div class="state-msg" style="padding:30px 10px;"><div class="big">🔥</div>مفيش عروض لسه. اضغط «عرض جديد» وحدد النسبة والمدة.</div>`;
+  document.getElementById('adminContent').innerHTML = `
+    <div class="ga-hint">العرض بيتطبق تلقائيًا على الأسعار للعملاء من غير ما تعدّل أي منتج، وبينتهي لوحده في الميعاد. لو في منتج عليه خصم خاص، العميل بياخد الأفضل منهم (من غير تراكم). أسعار المنتجات الأصلية ما بتتغيّرش.</div>
+    <button class="btn-pill btn-gold" id="addCampBtn" style="margin-bottom:14px;">+ عرض جديد</button>
+    <div class="arow-list">${rows}</div>`;
+  document.getElementById('addCampBtn').onclick = ()=> openCampModal(null);
+  document.querySelectorAll('[data-camp-edit]').forEach(b=> b.onclick = ()=> openCampModal(list.find(x=>x.id===b.dataset.campEdit)));
+  document.querySelectorAll('[data-camp-toggle]').forEach(b=> b.onclick = async ()=>{
+    const c = list.find(x=>x.id===b.dataset.campToggle);
+    try{
+      const {error} = await withTimeout(supa.from('campaigns').update({active: !c.active}).eq('id', c.id), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      toast(c.active ? 'تم إيقاف العرض' : 'تم تفعيل العرض'); renderAdminCampaigns();
+    }catch(e){ handleAdminError(e); }
+  });
+  document.querySelectorAll('[data-camp-del]').forEach(b=> b.onclick = async ()=>{
+    if(!confirm('حذف هذا العرض؟')) return;
+    try{
+      const {error} = await withTimeout(supa.from('campaigns').delete().eq('id', b.dataset.campDel), 15000, 'انتهت مهلة الاتصال');
+      if(error) throw error;
+      toast('تم حذف العرض'); renderAdminCampaigns();
+    }catch(e){ handleAdminError(e); }
+  });
+}
+function syncCampScope(){
+  const sc = document.getElementById('campScope').value;
+  document.getElementById('campCatsWrap').classList.toggle('hidden', sc!=='categories');
+  document.getElementById('campProdsWrap').classList.toggle('hidden', sc!=='products');
+}
+function renderCampImage(){
+  document.getElementById('campImgPrev').innerHTML = campImage ? `<img src="${esc(campImage)}" alt="" style="width:72px; height:72px; border-radius:10px; object-fit:cover;">` : '';
+}
+function openCampModal(c){
+  document.getElementById('campModalTitle').textContent = c ? 'تعديل العرض' : 'عرض جديد';
+  document.getElementById('campId').value = c ? c.id : '';
+  document.getElementById('campTitle').value = c ? (c.title||'') : 'عروض لفترة محدودة';
+  document.getElementById('campSub').value = c ? (c.subtitle||'') : '';
+  document.getElementById('campPercent').value = c ? Math.round(Number(c.percent)) : '';
+  document.getElementById('campScope').value = c ? c.scope : 'all';
+  const selCats = c ? (c.category_keys||[]) : [];
+  document.getElementById('campCats').innerHTML = CATEGORIES.map(x=>`<label class="tag-pick"><input type="checkbox" value="${esc(x.key)}" ${selCats.includes(x.key)?'checked':''}> ${esc(x.name)}</label>`).join('');
+  campProdSel = c ? [...(c.product_ids||[])] : [];
+  document.getElementById('campProdsCount').textContent = campProdSel.length;
+  campImage = c ? (c.image_url||'') : '';
+  renderCampImage();
+  const start = c ? new Date(c.starts_at) : new Date();
+  const end = c ? new Date(c.ends_at) : new Date(Date.now() + 7*86400000);
+  document.getElementById('campStart').value = toLocalInput(start);
+  document.getElementById('campEnd').value = toLocalInput(end);
+  document.getElementById('campActive').checked = c ? !!c.active : true;
+  syncCampScope();
+  openModal('campModal');
+}
+document.getElementById('campScope').onchange = syncCampScope;
+document.getElementById('campQuick').onclick = (e)=>{
+  const b = e.target.closest('[data-h]');
+  if(!b) return;
+  const sv = document.getElementById('campStart').value;
+  const start = sv ? new Date(sv) : new Date();
+  document.getElementById('campEnd').value = toLocalInput(new Date(start.getTime() + Number(b.dataset.h)*3600000));
+};
+document.getElementById('campPickProds').onclick = ()=>{
+  giftPickCustom = (ids)=>{ campProdSel = ids; document.getElementById('campProdsCount').textContent = ids.length; };
+  giftPickSlot = '__camp__';
+  giftPickSel = campProdSel.filter(id=>PRODUCTS.some(p=>p.id===id));
+  document.getElementById('giftPickTarget').value = '';
+  document.getElementById('giftPickTitle').textContent = 'منتجات العرض';
+  document.getElementById('giftPickSearch').value = '';
+  drawGiftPickList();
+  openModal('giftPickModal');
+};
+document.getElementById('campPickImg').onclick = ()=>{
+  openImagePicker('', 'campaigns', url=>{ campImage = url; renderCampImage(); }, campImage ? ()=>{ campImage = ''; renderCampImage(); } : null);
+};
+document.getElementById('campSaveBtn').onclick = async ()=>{
+  const id = document.getElementById('campId').value;
+  const percent = Number(document.getElementById('campPercent').value);
+  if(!(percent >= 1 && percent <= 90)){ toast('اكتب نسبة خصم بين 1 و 90'); return; }
+  const scope = document.getElementById('campScope').value;
+  const category_keys = scope==='categories' ? Array.from(document.querySelectorAll('#campCats input:checked')).map(i=>i.value) : [];
+  const product_ids = scope==='products' ? [...campProdSel] : [];
+  if(scope==='categories' && !category_keys.length){ toast('اختار قسم واحد على الأقل'); return; }
+  if(scope==='products' && !product_ids.length){ toast('اختار منتج واحد على الأقل'); return; }
+  const sv = document.getElementById('campStart').value, ev = document.getElementById('campEnd').value;
+  if(!sv || !ev){ toast('حدد بداية ونهاية العرض'); return; }
+  const starts_at = new Date(sv).toISOString(), ends_at = new Date(ev).toISOString();
+  if(new Date(ends_at) <= new Date(starts_at)){ toast('نهاية العرض لازم تكون بعد البداية'); return; }
+  const data = {
+    title: document.getElementById('campTitle').value.trim() || 'عروض لفترة محدودة',
+    subtitle: document.getElementById('campSub').value.trim() || null,
+    percent, scope, category_keys, product_ids, starts_at, ends_at,
+    active: document.getElementById('campActive').checked,
+    image_url: campImage || null,
+  };
+  const btn = document.getElementById('campSaveBtn');
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'جارِ الحفظ...';
+  try{
+    let error;
+    if(id) ({error} = await withTimeout(supa.from('campaigns').update(data).eq('id', id), 15000, 'انتهت مهلة الاتصال'));
+    else ({error} = await withTimeout(supa.from('campaigns').insert(data), 15000, 'انتهت مهلة الاتصال'));
+    if(error) throw error;
+    toast('تم حفظ العرض'); closeModal('campModal'); renderAdminCampaigns();
+  }catch(e){ handleAdminError(e); }
+  btn.disabled = false; btn.textContent = 'حفظ العرض';
 };
 
 /* ---------- 12) Boot ---------- */

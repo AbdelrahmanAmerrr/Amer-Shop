@@ -824,6 +824,14 @@ table th{background:var(--ivory-2); font-weight:700;}
   header.site .brand{font-size:19px;}
   header.site .brand img{width:28px !important; height:28px !important;}
 }
+
+/* ===================== Less noisy "show more" ===================== */
+.more-card{flex:0 0 48px; border:none; padding:0; gap:0; background:none;}
+.more-arrow{width:40px; height:40px; background:#fff; border:1px solid var(--line); color:var(--gold);}
+.lm-dots{display:flex; gap:6px; justify-content:center; padding:12px 0;}
+.lm-dots i{width:8px; height:8px; border-radius:50%; background:var(--gold); opacity:.35; animation:lmDot 1s ease-in-out infinite;}
+.lm-dots i:nth-child(2){animation-delay:.15s;} .lm-dots i:nth-child(3){animation-delay:.3s;}
+@keyframes lmDot{50%{opacity:1; transform:translateY(-3px);}}
 </style>
 </head>
 <body>
@@ -1892,10 +1900,7 @@ function sectionRow(title, items, link){
       </div>
       <div class="scroll-row">
         ${items.map(productCard).join('')}
-        <a href="#/${link}" class="more-card">
-          <span class="more-arrow">⟵</span>
-          <span>عرض المزيد</span>
-        </a>
+        ${items.length >= 6 ? `<a href="#/${link}" class="more-card" aria-label="عرض المزيد"><span class="more-arrow">⟵</span></a>` : ''}
       </div>
     </div>
   </section>`;
@@ -1988,9 +1993,32 @@ async function renderProducts(params){
   let search = '';
   let sort = 'newest';
   let maxPrice = '';
-  let visibleCount = 12;
+  let visibleCount = 16;
+  let lastList = [];
+  const io = ('IntersectionObserver' in window) ? new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)) loadMore();
+  }, {rootMargin:'700px 0px'}) : null;
+  function loadMore(){
+    const grid = document.getElementById('resultsGrid');
+    if(!grid || visibleCount >= lastList.length) return;
+    const from = visibleCount;
+    visibleCount += PAGE_SIZE;
+    grid.insertAdjacentHTML('beforeend', lastList.slice(from, visibleCount).map(productCard).join(''));
+    bindWishButtons();
+    drawMoreState();
+  }
+  function drawMoreState(){
+    const wrap = document.getElementById('loadMoreWrap');
+    if(!wrap) return;
+    if(io) io.disconnect();
+    const more = visibleCount < lastList.length;
+    wrap.innerHTML = !more ? '' : (io ? '<div class="lm-dots"><i></i><i></i><i></i></div>' : '<button class="btn-pill btn-outline" id="loadMoreBtn">عرض المزيد</button>');
+    const btn = document.getElementById('loadMoreBtn');
+    if(btn) btn.onclick = loadMore;
+    if(more && io) io.observe(wrap);
+  }
   let view = (localStorage.getItem('as_view')==='list') ? 'list' : 'grid';
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = 16;
   let campId = params.get('campaign') || '';
   const campObj = campId ? CAMPAIGNS.filter(campaignLive).find(c=>c.id===campId) : null;
   if(campId && !campObj) campId = '';
@@ -2039,12 +2067,8 @@ async function renderProducts(params){
       ? visible.map(productCard).join('')
       : `<div class="state-msg" style="grid-column:1/-1"><div class="big">🔍</div>لا توجد منتجات مطابقة</div>`;
 
-    const loadMoreWrap = document.getElementById('loadMoreWrap');
-    loadMoreWrap.innerHTML = visibleCount < list.length
-      ? `<button class="btn-pill btn-outline" id="loadMoreBtn">عرض المزيد (${list.length - visibleCount} متبقي)</button>`
-      : '';
-    const lm = document.getElementById('loadMoreBtn');
-    if(lm) lm.onclick = ()=>{ visibleCount += PAGE_SIZE; draw(); };
+    lastList = list;
+    drawMoreState();
 
     document.querySelectorAll('.chip-row > .chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
     drawSubcatRow();

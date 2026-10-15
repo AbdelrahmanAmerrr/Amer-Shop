@@ -832,6 +832,19 @@ table th{background:var(--ivory-2); font-weight:700;}
 .lm-dots i{width:8px; height:8px; border-radius:50%; background:var(--gold); opacity:.35; animation:lmDot 1s ease-in-out infinite;}
 .lm-dots i:nth-child(2){animation-delay:.15s;} .lm-dots i:nth-child(3){animation-delay:.3s;}
 @keyframes lmDot{50%{opacity:1; transform:translateY(-3px);}}
+
+/* ===================== Offers chip, card swatches ===================== */
+.chip.chip-offers{border-color:#C7234B; color:#C7234B; background:#fff; font-weight:800;}
+.chip.chip-offers.on{background:#C7234B; color:#fff; border-color:#C7234B;}
+.end-line{margin-top:2px; font-size:12px; font-weight:800; color:#C7234B;}
+.card-sw{display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:20px;}
+.sw-dot{position:relative; width:18px; height:18px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.2); flex:none; cursor:pointer; transition:transform .15s, box-shadow .15s;}
+.sw-dot::after{content:''; position:absolute; inset:-6px;}
+.sw-dot.active{box-shadow:0 0 0 2px var(--gold); transform:scale(1.15);}
+.sw-more{font-size:11px; font-weight:800; color:var(--ink-soft);}
+.sw-name{font-size:11px; font-weight:700; color:var(--ink-soft);}
+.field .two-tone-toggle{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; font-weight:600; cursor:pointer;}
+.field .two-tone-toggle input{width:auto; padding:0;}
 </style>
 </head>
 <body>
@@ -1054,11 +1067,13 @@ table th{background:var(--ivory-2); font-weight:700;}
     <div class="field">
       <label>الألوان المتاحة (اختياري)</label>
       <div id="prodColorsList" style="margin-bottom:10px;"></div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <input type="color" id="newColorHex" value="#B8892F" style="width:46px; height:40px; padding:2px; border:1px solid var(--line); border-radius:8px;">
-        <input type="text" id="newColorName" placeholder="اسم اللون، مثلاً: أحمر" style="flex:1;">
+        <input type="color" id="newColorHex2" value="#C0C0C0" class="hidden" style="width:46px; height:40px; padding:2px; border:1px solid var(--line); border-radius:8px;">
+        <input type="text" id="newColorName" placeholder="اسم اللون، مثلاً: أحمر" style="flex:1; min-width:120px;">
         <button type="button" class="btn-pill btn-outline" id="addColorBtn" style="padding:0 16px; font-size:13px;">+ إضافة</button>
       </div>
+      <label class="two-tone-toggle"><input type="checkbox" id="newColorTwo"> لون مزدوج (مثلاً: فضي × ذهبي)</label>
     </div>
     <div class="field">
       <label>صور المنتج</label>
@@ -1578,7 +1593,7 @@ function campaignBanner(c){
   const pct = Math.round(Number(c.percent));
   const small = c.scope==='all' ? 'خصم' : 'خصم حتى';
   const sub = c.subtitle || (c.scope==='all' ? 'على كل المنتجات' : c.scope==='categories' ? 'على أقسام مختارة' : 'على منتجات مختارة');
-  return `<a class="camp-banner" href="#/products?campaign=${esc(c.id)}">
+  return `<a class="camp-banner" href="#/products?offers=1">
     <div class="camp-badge">${CAMP_STAR}<div class="cb-txt"><small>${small}</small><b>${pct.toLocaleString('ar-EG')}%</b></div></div>
     <div class="camp-body">
       <h3>${esc(c.title||'عروض لفترة محدودة')}</h3>
@@ -1924,7 +1939,18 @@ function offerCountdownText(p){
   if(hours >= 1) return `ينتهي العرض خلال ${hours} ساعة${mins?` و${mins} دقيقة`:''}`;
   return `ينتهي العرض خلال ${mins} دقيقة`;
 }
-function productCard(p){
+function colorBg(c){ return c && c.hex2 ? `linear-gradient(135deg, ${c.hex} 50%, ${c.hex2} 50%)` : (c ? c.hex : '#ccc'); }
+function offerShort(p){
+  if(!p.offer_ends_at) return '';
+  const ms = new Date(p.offer_ends_at) - new Date();
+  if(ms <= 0) return '';
+  const d = Math.floor(ms/86400000), h = Math.floor(ms%86400000/3600000), m = Math.floor(ms%3600000/60000);
+  const n = v=> v.toLocaleString('ar-EG');
+  if(d >= 1) return `ينتهي بعد ${n(d)} يوم`;
+  if(h >= 1) return `ينتهي بعد ${n(h)} ساعة`;
+  return `ينتهي بعد ${n(Math.max(m,1))} دقيقة`;
+}
+function productCard(p, opts){
   const img = (p.images && p.images[0]) || '';
   const hasDiscount = isDiscountActive(p);
   const statusBadge = p.status==='out' ? '<span class="badge out">نفد المخزون</span>' :
@@ -1941,6 +1967,7 @@ function productCard(p){
     </div>
     <div class="body">
       <h4>${esc(p.name)}</h4>
+      ${(Array.isArray(p.colors) && p.colors.length>=2) ? `<div class="card-sw">${p.colors.slice(0,5).map((c,i)=>`<span class="sw-dot" role="button" tabindex="0" data-swatch="${i}" data-pid="${p.id}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></span>`).join('')}${p.colors.length>5 ? `<span class="sw-more">+${p.colors.length-5}</span>` : ''}<span class="sw-name"></span></div>` : ''}
       ${(p.perfume && (p.perfume.concentration || p.perfume.size)) ? `<div class="pf-card-meta">🧴 ${esc([pfShortConc(p.perfume.concentration), p.perfume.size].filter(Boolean).join(' · '))}</div>` : ''}
       ${(()=>{const r=getRatingInfo(p.id); return r.count ? starsHtml(r.avg, r.count) : '';})()}
       <div class="price-row">
@@ -1948,6 +1975,7 @@ function productCard(p){
         ${hasDiscount ? `<span class="price-old">${fmtPrice(p.old_price)}</span>` : ''}
       </div>
       ${hasDiscount ? `<span class="save-line">وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
+      ${(opts && opts.showEnd && hasDiscount && offerShort(p)) ? `<div class="end-line">${offerShort(p)}</div>` : ''}
       <div class="card-actions"><div class="btn">عرض التفاصيل</div>${p.status!=='out' ? `<span class="quick-add" role="button" tabindex="0" data-qadd="${p.id}" aria-label="أضف للسلة">+</span>` : ''}</div>
     </div>
     </a>
@@ -1965,6 +1993,22 @@ function bindWishButtons(){
   });
 }
 
+/* اختيار اللون من بطاقة المنتج: بيغيّر صورة البطاقة لو اللون مربوط بصورة */
+document.addEventListener('click', e=>{
+  const sw = e.target.closest('[data-swatch]');
+  if(!sw) return;
+  e.preventDefault(); e.stopPropagation();
+  const p = PRODUCTS.find(x=>x.id===sw.dataset.pid);
+  const card = sw.closest('.card');
+  if(!p || !card || !p.colors) return;
+  const i = Number(sw.dataset.swatch), c = p.colors[i];
+  if(!c) return;
+  card.dataset.color = i;
+  card.querySelectorAll('[data-swatch]').forEach(x=> x.classList.toggle('active', x===sw));
+  const img = card.querySelector('.thumb img');
+  if(img && c.image) img.src = c.image;
+  const lab = card.querySelector('.sw-name'); if(lab) lab.textContent = c.name;
+});
 /* إضافة سريعة للسلة من بطاقة المنتج */
 document.addEventListener('click', e=>{
   const q = e.target.closest('[data-qadd]');
@@ -1972,8 +2016,14 @@ document.addEventListener('click', e=>{
   e.preventDefault(); e.stopPropagation();
   const p = PRODUCTS.find(x=>x.id===q.dataset.qadd);
   if(!p) return;
-  if(p.colors && p.colors.length){ toast('اختار اللون الأول'); location.hash = '#/product/' + p.id; return; }
-  addToCart(p, 1, null);
+  let colorName = null;
+  if(p.colors && p.colors.length){
+    const card = q.closest('.card');
+    if(p.colors.length === 1) colorName = p.colors[0].name;
+    else if(card && card.dataset.color !== undefined && card.dataset.color !== '') colorName = (p.colors[Number(card.dataset.color)]||{}).name || null;
+    if(!colorName){ toast('اختار اللون من الدوائر الأول'); return; }
+  }
+  addToCart(p, 1, colorName);
   toast('أضيف للسلة 🛒');
   q.classList.add('added'); setTimeout(()=> q.classList.remove('added'), 700);
 });
@@ -2003,7 +2053,7 @@ async function renderProducts(params){
     if(!grid || visibleCount >= lastList.length) return;
     const from = visibleCount;
     visibleCount += PAGE_SIZE;
-    grid.insertAdjacentHTML('beforeend', lastList.slice(from, visibleCount).map(productCard).join(''));
+    grid.insertAdjacentHTML('beforeend', lastList.slice(from, visibleCount).map(p=>productCard(p, {showEnd: offersOnly})).join(''));
     bindWishButtons();
     drawMoreState();
   }
@@ -2019,6 +2069,8 @@ async function renderProducts(params){
   }
   let view = (localStorage.getItem('as_view')==='list') ? 'list' : 'grid';
   const PAGE_SIZE = 16;
+  let offersOnly = params.get('offers')==='1';
+  const offersCount = PRODUCTS.filter(p=>isDiscountActive(p)).length;
   let campId = params.get('campaign') || '';
   const campObj = campId ? CAMPAIGNS.filter(campaignLive).find(c=>c.id===campId) : null;
   if(campId && !campObj) campId = '';
@@ -2026,6 +2078,7 @@ async function renderProducts(params){
   function syncUrl(){
     const qs = new URLSearchParams();
     if(campId) qs.set('campaign', campId);
+    if(offersOnly) qs.set('offers', '1');
     if(cat) qs.set('cat', cat);
     if(subcat) qs.set('subcat', subcat);
     const qsStr = qs.toString();
@@ -2051,6 +2104,7 @@ async function renderProducts(params){
   function draw(){
     let list = [...PRODUCTS];
     if(campId) list = list.filter(p=>p._camp===campId);
+    if(offersOnly) list = list.filter(p=>isDiscountActive(p));
     if(cat) list = list.filter(p=>inCat(p,cat));
     if(subcat) list = list.filter(p=> p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat)));
     if(search) list = list.filter(p=> (p.name||'').includes(search) || (p.keywords||'').includes(search));
@@ -2064,13 +2118,15 @@ async function renderProducts(params){
     document.getElementById('resultsGrid').classList.toggle('list-view', view==='list');
     document.querySelectorAll('[data-view]').forEach(b=> b.classList.toggle('active', b.dataset.view===view));
     document.getElementById('resultsGrid').innerHTML = list.length
-      ? visible.map(productCard).join('')
+      ? visible.map(p=>productCard(p, {showEnd: offersOnly})).join('')
       : `<div class="state-msg" style="grid-column:1/-1"><div class="big">🔍</div>لا توجد منتجات مطابقة</div>`;
 
+    const oc = document.getElementById('offersChip'); if(oc) oc.classList.toggle('on', offersOnly);
+    const ph = document.querySelector('.pp-head h2'); if(ph) ph.textContent = offersOnly ? '🔥 العروض' : 'كل المنتجات';
     lastList = list;
     drawMoreState();
 
-    document.querySelectorAll('.chip-row > .chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
+    document.querySelectorAll('.chip-row > .chip[data-cat]').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
     drawSubcatRow();
     bindWishButtons();
     document.getElementById('resultsCount').textContent = `${list.length} منتج`;
@@ -2098,6 +2154,7 @@ async function renderProducts(params){
         </button>
       </div>
       <div class="chip-row scroll">
+        ${(offersCount || offersOnly) ? `<button type="button" class="chip chip-offers ${offersOnly?'on':''}" id="offersChip">🔥 العروض</button>` : ''}
         <button class="chip ${cat===''?'active':''}" data-cat="">الكل</button>
         ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(c.name)}</button>`).join('')}
       </div>
@@ -2117,6 +2174,8 @@ async function renderProducts(params){
   document.querySelectorAll('.sub-arrow').forEach(b=>{
     b.onclick = ()=>{ document.getElementById('subChipRow').scrollBy({left: Number(b.dataset.dir)*220, behavior:'smooth'}); };
   });
+  const offersChip = document.getElementById('offersChip');
+  if(offersChip) offersChip.onclick = ()=>{ offersOnly = !offersOnly; visibleCount = PAGE_SIZE; syncUrl(); draw(); };
   const campClear = document.getElementById('campClear');
   if(campClear) campClear.onclick = ()=>{ campId = ''; const bar = document.getElementById('campBar'); if(bar) bar.remove(); visibleCount = PAGE_SIZE; syncUrl(); draw(); };
   let searchTimer;
@@ -2163,7 +2222,7 @@ async function renderProducts(params){
       sort = 'newest'; maxPrice = ''; visibleCount = PAGE_SIZE; updateFilterDot(); closeGfSheet(); draw();
     };
   };
-  document.querySelectorAll('.chip-row > .chip').forEach(c=>{
+  document.querySelectorAll('.chip-row > .chip[data-cat]').forEach(c=>{
     c.onclick = ()=>{ cat = c.dataset.cat; subcat=''; visibleCount=PAGE_SIZE; syncUrl(); draw(); };
   });
 }
@@ -2237,7 +2296,7 @@ async function renderProductDetail(id){
           <div class="pd-counter" id="pdCounter">1/${images.length}</div>
           <div class="pd-dots" id="pdDots">${images.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>` : ''}
         </div>
-        ${(p.colors && p.colors.length) ? `<div class="color-panel"><div class="pd-label">اللون: <span id="colorNameLabel">${esc(p.colors[0].name)}</span></div><div class="color-row" id="colorRow">${p.colors.map((c,i)=>`<button type="button" class="color-swatch ${i===0?'active':''}" data-color-i="${i}" style="background:${esc(c.hex)}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div></div>` : ''}
+        ${(p.colors && p.colors.length) ? `<div class="color-panel"><div class="pd-label">اللون: <span id="colorNameLabel">${esc(p.colors[0].name)}</span></div><div class="color-row" id="colorRow">${p.colors.map((c,i)=>`<button type="button" class="color-swatch ${i===0?'active':''}" data-color-i="${i}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div></div>` : ''}
         ${images.length>1 ? `<div class="pd-thumbs">${images.map((im,i)=>`<img src="${esc(im)}" class="${i===0?'active':''}" data-i="${i}">`).join('')}</div>` : ''}
       </div>
       <div class="pd-info">
@@ -2971,7 +3030,7 @@ function renderColorsList(){
   const opts = (sel)=> `<option value="">بدون صورة</option>` + currentProdImages.map((u,k)=>`<option value="${k}" ${u===sel?'selected':''}>صورة ${k+1}</option>`).join('');
   document.getElementById('prodColorsList').innerHTML = currentProdColors.map((c,i)=>`
     <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); flex-wrap:wrap;">
-      <span style="width:22px; height:22px; border-radius:50%; background:${esc(c.hex)}; border:1px solid var(--line); flex:none;"></span>
+      <span style="width:22px; height:22px; border-radius:50%; background:${esc(colorBg(c))}; border:1px solid var(--line); flex:none;"></span>
       <span style="flex:1; font-size:14px;">${esc(c.name)}</span>
       <select data-color-img="${i}" style="padding:5px; border:1px solid var(--line); border-radius:7px; font-size:12.5px;">${opts(c.image)}</select>
       <button type="button" data-rm-color="${i}" class="act-del" style="padding:4px 10px; font-size:12px;">حذف</button>
@@ -2986,12 +3045,16 @@ function renderColorsList(){
     b.onclick = ()=>{ currentProdColors.splice(Number(b.dataset.rmColor),1); renderColorsList(); };
   });
 }
+document.getElementById('newColorTwo').onchange = e=> document.getElementById('newColorHex2').classList.toggle('hidden', !e.target.checked);
 document.getElementById('addColorBtn').onclick = ()=>{
   const hex = document.getElementById('newColorHex').value;
   const name = document.getElementById('newColorName').value.trim();
   if(!name){ toast('أدخل اسم اللون'); return; }
-  currentProdColors.push({name, hex});
+  const two = document.getElementById('newColorTwo').checked;
+  currentProdColors.push(two ? {name, hex, hex2: document.getElementById('newColorHex2').value} : {name, hex});
   document.getElementById('newColorName').value = '';
+  document.getElementById('newColorTwo').checked = false;
+  document.getElementById('newColorHex2').classList.add('hidden');
   renderColorsList();
 };
 let currentProdImages = [];

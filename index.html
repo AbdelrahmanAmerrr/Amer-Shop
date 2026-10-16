@@ -845,6 +845,41 @@ table th{background:var(--ivory-2); font-weight:700;}
 .sw-name{font-size:11px; font-weight:700; color:var(--ink-soft);}
 .field .two-tone-toggle{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; font-weight:600; cursor:pointer;}
 .field .two-tone-toggle input{width:auto; padding:0;}
+
+/* ===================== Product page: shorter path to the cart ===================== */
+.pd-wrap{padding-left:20px; padding-right:20px;}
+.buy-row{display:flex; gap:10px; align-items:stretch; margin:4px 0 10px;}
+.buy-row .qty{flex:none; align-items:center;}
+.buy-row .btn-pill{flex:1; justify-content:center; font-size:15.5px; padding:12px 20px;}
+.pd-low{font-size:12.5px; font-weight:800; color:#C7234B; margin:-2px 0 8px;}
+.pd-actions{margin-top:0;}
+.pd-actions .btn-whatsapp{flex:1; justify-content:center;}
+.pd-desc{margin:16px 0 6px;}
+.buy-bar{display:none;}
+.bb-cart{position:relative; width:46px; height:46px; flex:none; border-radius:50%; background:#fff; border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--ink);}
+.bb-cart svg{width:22px; height:22px;}
+.bb-price{display:flex; flex-direction:column; line-height:1.15; min-width:0; flex:none;}
+.bb-price b{font-size:17px; font-weight:900; font-family:var(--font-display);}
+.bb-price s{font-size:11.5px; color:#9a9098;}
+.bb-add{flex:1; height:46px; border-radius:30px; background:var(--gold); color:#fff; font-weight:800; font-size:15.5px; transition:transform .15s, background .2s;}
+.bb-add:active{transform:scale(.98);}
+.bb-add.added{background:#2e9d57;}
+.bb-out{flex:1; text-align:center; font-weight:800; color:var(--ink-soft);}
+.bb-wa{width:46px; height:46px; flex:none; border-radius:50%; background:#25D366; color:#fff; display:flex; align-items:center; justify-content:center;}
+.bb-wa svg{width:24px; height:24px;}
+@media (max-width:860px){
+  .buy-bar{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:85; align-items:center; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(251,246,239,.96); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line);}
+  body.product-view .bottom-nav{display:none;}
+  body.product-view main#view{padding-bottom:86px;}
+  .pd-wrap{padding-top:14px; padding-bottom:8px; gap:14px;}
+  .pd-gallery{aspect-ratio:5/4;}
+  .pd-info h1{font-size:23px; margin-bottom:6px;}
+  .pd-meta{margin-bottom:6px;}
+  .pd-price-row{margin-bottom:10px;}
+  .pd-price{font-size:26px;}
+  .deal-save{margin:-2px 0 10px; padding:8px 12px; font-size:13px;}
+  .offer-countdown{margin:-4px 0 10px;}
+}
 </style>
 </head>
 <body>
@@ -1756,6 +1791,8 @@ function updateBottomNav(path){
 async function route(){
   closeGfSheet();
   clearInterval(campTimer);
+  const oldBuyBar = document.getElementById('buyBar'); if(oldBuyBar) oldBuyBar.remove();
+  document.body.classList.toggle('product-view', location.hash.replace('#','').startsWith('/product/'));
   const mode = siteMode();
   if(mode !== PRODUCTS_MODE){ PRODUCTS = []; PRODUCTS_MODE = mode; }
   const {path, params} = parseHash();
@@ -2302,23 +2339,24 @@ async function renderProductDetail(id){
       <div class="pd-info">
         <div class="pd-meta"><span>${esc(catNameStr)}</span>·<span id="pdViews">👁 ${p.views||0} مشاهدة</span></div>
         <h1>${esc(p.name)}</h1>
-        ${(()=>{const r=getRatingInfo(p.id); return `<div style="margin-bottom:10px;">${starsHtml(r.avg, r.count, 'lg')}</div>`;})()}
+        ${(()=>{const r=getRatingInfo(p.id); return r.count ? `<div style="margin-bottom:8px;">${starsHtml(r.avg, r.count, 'lg')}</div>` : '';})()}
         <div class="pd-price-row">
           <span class="pd-price ${hasDiscount?'sale':''}">${fmtPrice(p.price)}</span>
           ${hasDiscount ? `<span class="price-old" style="font-size:16px">${fmtPrice(p.old_price)}</span><span class="deal-tag">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
         ${hasDiscount ? `<div class="deal-save"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
         ${hasDiscount && offerCountdownText(p) ? `<div class="offer-countdown">⏰ ${offerCountdownText(p)}</div>` : ''}
-        <p class="pd-desc">${esc(p.description||'')}</p>
-        <div class="pd-qty">الكمية المتوفرة: ${p.status==='out' ? '0 (غير متوفر)' : (p.quantity ?? '—')}</div>
-        ${p.status!=='out' ? `<div class="qty-row"><div class="pd-label" style="margin:0">الكمية</div>
-          <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div></div>` : ''}
+        ${p.status!=='out' ? `<div class="buy-row">
+            <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div>
+            <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
+          </div>` : `<div class="pd-qty">غير متوفر حاليًا</div>`}
+        ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         <div class="pd-actions">
-          ${p.status!=='out' ? `<button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>` : ''}
           ${waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="waOrderBtn">اطلب عبر واتساب</button>` : ''}
           <button class="btn-pill btn-outline" id="shareBtn">مشاركة</button>
           <button class="wish-btn-lg ${isWished(p.id)?'active':''}" id="pdWishBtn" data-wish="${p.id}">${isWished(p.id)?'♥':'♡'}</button>
         </div>
+        ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
         <div style="margin-top:16px;">
           ${getRatedSet().includes(p.id)
             ? `<p style="font-size:13px; color:var(--ink-soft);">شكرًا لتقييمك هذا المنتج ✔</p>`
@@ -2356,12 +2394,31 @@ async function renderProductDetail(id){
   }
 
   const waBtn = document.getElementById('waOrderBtn');
-  if(waBtn) waBtn.onclick = ()=>{
+  const sendWa = ()=>{
     let msg = `السلام عليكم، عايز أطلب المنتج ده من Amer Shop:\n\n• ${p.name}`;
     if(selectedColor) msg += `\nاللون: ${selectedColor}`;
     msg += `\nالكمية: ${qty}\nالسعر: ${fmtPrice(p.price)}\n\nالرابط: ${location.href}`;
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
   };
+  if(waBtn) waBtn.onclick = sendWa;
+  /* شريط شراء ثابت أسفل الشاشة (موبايل): السعر + أضف للسلة + واتساب + السلة */
+  (function buildBuyBar(){
+    const old = document.getElementById('buyBar'); if(old) old.remove();
+    const bar = document.createElement('div');
+    bar.id = 'buyBar'; bar.className = 'buy-bar';
+    bar.innerHTML = `
+      <div class="bb-price"><b>${fmtPrice(p.price)}</b>${hasDiscount ? `<s>${fmtPrice(p.old_price)}</s>` : ''}</div>
+      ${p.status!=='out' ? `<button type="button" class="bb-add" id="bbAdd">أضف للسلة</button>` : `<span class="bb-out">غير متوفر حاليًا</span>`}
+      ${waNum ? `<button type="button" class="bb-wa" id="bbWa" aria-label="واتساب">${ICON_WHATSAPP}</button>` : ''}
+      <button type="button" class="bb-cart" id="bbCart" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11l1 12.5H5.5Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-badge hidden" data-cart-count>0</span></button>`;
+    document.body.appendChild(bar);
+    updateCartBadge();
+    document.getElementById('bbCart').onclick = openCart;
+    const add = document.getElementById('bbAdd');
+    if(add) add.onclick = ()=>{ addToCart(p, qty, selectedColor); toast('أضيف للسلة 🛒'); add.classList.add('added'); setTimeout(()=> add.classList.remove('added'), 700); };
+    const wa = document.getElementById('bbWa');
+    if(wa) wa.onclick = sendWa;
+  })();
   const track = document.getElementById('pdTrack');
   let ci = 0, raf = 0;
   function paintGallery(i){

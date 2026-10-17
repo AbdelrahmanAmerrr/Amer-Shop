@@ -880,6 +880,27 @@ table th{background:var(--ivory-2); font-weight:700;}
   .deal-save{margin:-2px 0 10px; padding:8px 12px; font-size:13px;}
   .offer-countdown{margin:-4px 0 10px;}
 }
+
+/* ===================== Compact cards for narrow phones (Android 360px) ===================== */
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
+@media (max-width:640px){
+  .scroll-row .card{flex-basis:clamp(138px,41vw,190px);}
+  .card .body{padding:9px 10px 10px; gap:4px;}
+  .card .body h4{font-size:13px; line-height:1.4; min-height:2.8em;}
+  .price{font-size:15px;}
+  .price-old{font-size:11.5px;}
+  .price-row{gap:6px; flex-wrap:wrap;}
+  .save-line{font-size:11px; padding:1px 8px; margin-top:2px;}
+  .pf-card-meta{font-size:11px;}
+  .card-actions{margin-top:6px; height:34px;}
+  .card-actions .btn{margin-top:0; padding:0 4px; font-size:12px; white-space:nowrap; display:flex; align-items:center; justify-content:center; min-width:0;}
+  .quick-add{width:36px; font-size:20px;}
+  .badge.discount{font-size:11.5px; padding:4px 10px;}
+  .wish-btn{width:28px; height:28px; font-size:14px; top:6px; inset-inline-end:6px;}
+  .section-head h2{font-size:22px;}
+  .section{padding:30px 0;}
+  .section-head{margin-bottom:14px;}
+}
 </style>
 </head>
 <body>
@@ -2013,7 +2034,7 @@ function productCard(p, opts){
       </div>
       ${hasDiscount ? `<span class="save-line">وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
       ${(opts && opts.showEnd && hasDiscount && offerShort(p)) ? `<div class="end-line">${offerShort(p)}</div>` : ''}
-      <div class="card-actions"><div class="btn">عرض التفاصيل</div>${p.status!=='out' ? `<span class="quick-add" role="button" tabindex="0" data-qadd="${p.id}" aria-label="أضف للسلة">+</span>` : ''}</div>
+      <div class="card-actions"><div class="btn">التفاصيل</div>${p.status!=='out' ? `<span class="quick-add" role="button" tabindex="0" data-qadd="${p.id}" aria-label="أضف للسلة">+</span>` : ''}</div>
     </div>
     </a>
   </div>`;

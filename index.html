@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<script>
+/* الشاشات الأضيق من 390px (أغلب أندرويد): نرتّب الصفحة على عرض 390 وتتصغّر لتناسب الشاشة، فتظهر بنفس نسب الآيفون */
+(function(){
+  function applyViewport(){
+    try{
+      var meta = document.querySelector('meta[name="viewport"]');
+      var shortSide = Math.min(screen.width, screen.height || screen.width);
+      var portrait = window.matchMedia ? window.matchMedia('(orientation: portrait)').matches : true;
+      meta.setAttribute('content', (shortSide < 390 && portrait) ? 'width=390, maximum-scale=1' : 'width=device-width, initial-scale=1.0, maximum-scale=1');
+    }catch(e){}
+  }
+  applyViewport();
+  window.addEventListener('orientationchange', function(){ setTimeout(applyViewport, 200); });
+})();
+</script>
 <title>Amer Shop | متجر عامر</title>
 <meta name="description" content="Amer Shop - ألعاب أطفال، إكسسوارات حريمي، إكسسوارات رجالي">
 <meta name="theme-color" content="#241C28">
@@ -900,6 +915,13 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
   .section-head h2{font-size:22px;}
   .section{padding:30px 0;}
   .section-head{margin-bottom:14px;}
+}
+
+/* ===================== Card layout: no empty gap under the buttons ===================== */
+.card > a{display:flex; flex-direction:column; flex:1; min-width:0;}
+.grid.list-view .card > a{flex-direction:row;}
+@media (max-width:640px){
+  .card .body h4{min-height:0;}
 }
 </style>
 </head>

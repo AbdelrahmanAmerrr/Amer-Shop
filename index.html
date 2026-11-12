@@ -923,6 +923,8 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 @media (max-width:640px){
   .card .body h4{min-height:0;}
 }
+
+.act-wa{background:#E7F8EE; color:#1f8f4e;}
 </style>
 </head>
 <body>
@@ -1543,18 +1545,23 @@ function updateCheckoutSummary(){
 document.getElementById('coGift').onchange = updateCheckoutSummary;
 document.getElementById('coGiftMsg').oninput = e=>{ document.getElementById('coGiftCount').textContent = `${e.target.value.length}/200`; };
 /* قالب رسالة الواتساب */
+function genOrderCode(){
+  const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for(let i=0;i<6;i++) s += ch[Math.floor(Math.random()*ch.length)];
+  return s;
+}
 function buildOrderMessage(o){
-  let msg = `طلب جديد من Amer Shop\n\n` +
+  let msg = `🛍️ طلب جديد من Amer Shop\nرقم الطلب: #${o.code}\n\nالمنتجات:\n` +
     o.lines.map(l=>`• ${l.p.name}${l.color?` (${l.color})`:''} × ${l.qty} = ${fmtPrice(Number(l.p.price)*l.qty)}`).join('\n');
   if(o.gift){
     msg += `\n\n🎁 تغليف كهدية: نعم (${o.wrap ? fmtPrice(o.wrap) : 'مجاني'})`;
     if(o.giftMsg) msg += `\n💌 رسالة الإهداء: ${o.giftMsg}`;
-  }else{
-    msg += `\n\n🎁 تغليف كهدية: لا`;
   }
-  msg += `\n\nالإجمالي: ${fmtPrice(o.total)}\n\nالاسم: ${o.name}\nالموبايل: ${o.phone}\nالمحافظة: ${o.gov}\nالمدينة: ${o.city}\nالشارع/الحي: ${o.street}` + (o.notes ? `\nملاحظات: ${o.notes}` : '');
+  msg += `\n\nالإجمالي: ${fmtPrice(o.total)}\n\n👤 الاسم: ${o.name}\n📞 الموبايل: ${o.phone}\n📍 العنوان: ${o.gov} - ${o.city} - ${o.street}` + (o.notes ? `\n📝 ملاحظات: ${o.notes}` : '') + `\n\nيرجى تأكيد استلام الطلب 🙏`;
   return msg;
 }
+
 document.getElementById('coSubmit').onclick = async ()=>{
   const name = document.getElementById('coName').value.trim();
   const phone = document.getElementById('coPhone').value.trim();
@@ -1570,19 +1577,20 @@ document.getElementById('coSubmit').onclick = async ()=>{
   btn.disabled = true; btn.textContent = 'جارِ الإرسال...';
   const address = `${gov} - ${city} - ${street}`;
   const items = lines.map(l=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price)}));
-  const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null};
+  const code = genOrderCode();
+  const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null, order_code:code};
   try{
     let {error} = await withTimeout(supa.from('orders').insert(row), 15000, 'انتهت مهلة الاتصال');
     if(error){
       /* احتياطي: لو أعمدة الهدايا لسه متضافتش في قاعدة البيانات، نحفظ بياناتها داخل الملاحظات */
-      const {gift_wrap, gift_wrap_cost, gift_message, ...legacy} = row;
-      legacy.notes = [notes, gift ? `[تغليف هدية${giftMsg ? ': ' + giftMsg : ''}]` : ''].filter(Boolean).join(' | ');
+      const {gift_wrap, gift_wrap_cost, gift_message, order_code, ...legacy} = row;
+      legacy.notes = [notes, `[كود: ${code}]`, gift ? `[تغليف هدية${giftMsg ? ': ' + giftMsg : ''}]` : ''].filter(Boolean).join(' | ');
       ({error} = await withTimeout(supa.from('orders').insert(legacy), 15000, 'انتهت مهلة الاتصال'));
     }
     if(error) throw error;
   }catch(e){ toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
-  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes});
+  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code});
   saveCart([]); closeModal('checkoutModal');
   document.getElementById('coGift').checked = false;
   document.getElementById('coGiftMsg').value = '';
@@ -3604,6 +3612,29 @@ async function renderAdminSettings(){
   };
 }
 
+/* رسائل واتساب جاهزة من المتجر للعميل (بدون أي API أو تكلفة) */
+function orderCodeOf(o){ return o.order_code || ((/\[كود: ([A-Z0-9]+)\]/.exec(o.notes||''))||[])[1] || ''; }
+function waPhone(p){
+  let d = String(p||'').replace(/[^0-9]/g,'');
+  if(d.startsWith('00')) d = d.slice(2);
+  if(d.startsWith('0')) d = '20' + d.slice(1);
+  else if(d.length===10 && d.startsWith('1')) d = '20' + d;
+  return d;
+}
+function orderBlock(o){
+  const code = orderCodeOf(o);
+  const items = Array.isArray(o.items) && o.items.length
+    ? o.items.map(i=>`   - ${i.name}${i.color?` (${i.color})`:''} × ${i.qty}`).join('\n')
+    : (o.product_name ? `   - ${o.product_name} × ${o.quantity||1}` : '');
+  return [code ? `• رقم الطلب: #${code}` : '', items ? `• المنتجات:\n${items}` : '', `• الإجمالي: ${fmtPrice(o.total)}`, o.address ? `• العنوان: ${o.address}` : ''].filter(Boolean).join('\n');
+}
+const STORE_MSGS = {
+  confirm:   {label:'✅ طلب تأكيد الطلب', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم استلام طلبك من Amer Shop\n\n${orderBlock(o)}\n\nيرجى مراجعة البيانات والرد بالرقم:\n1️⃣ تأكيد الطلب\n2️⃣ طلب مساعدة\n3️⃣ إضافة للطلب`},
+  shipped:   {label:'🚚 تم شحن الطلب', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم شحن طلبك من Amer Shop 🚚\n\n${orderBlock(o)}\n\nبرجاء تجهيز المبلغ عند الاستلام. شكرًا لثقتك 💛`},
+  delivered: {label:'📦 تم التسليم', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم تسليم طلبك من Amer Shop 📦\n\n${orderBlock(o)}\n\nنتمنى إن الطلب عجبك 💛 ولو عندك أي ملاحظة ابعتهالنا.`},
+  cancelled: {label:'❌ تأكيد الإلغاء', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم إلغاء طلبك من Amer Shop بناءً على طلبك.\n\n${orderBlock(o)}\n\nيسعدنا خدمتك في أي وقت 💛`},
+  open:      {label:'💬 فتح المحادثة فقط', build:o=>`أهلاً ${o.customer_name||''} 👋`},
+};
 const ORDER_STATUS_LABELS = {new:'جديد', confirmed:'مؤكد', shipped:'تم الشحن', delivered:'تم التسليم', cancelled:'ملغي'};
 async function renderAdminOrders(){
   let orders;
@@ -3629,7 +3660,7 @@ async function renderAdminOrders(){
     const pageItems = orders.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
     document.getElementById('ordersTableBody').innerHTML = pageItems.map(o=>`
         <tr>
-          <td class="td-title"><b>${esc(o.customer_name||'')}</b><br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}${o.gift_wrap?`<br><small>🎁 تغليف هدية${o.gift_wrap_cost?` (+${fmtPrice(o.gift_wrap_cost)})`:''}${o.gift_message?` — ${esc(o.gift_message)}`:''}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
+          <td class="td-title"><b>${esc(o.customer_name||'')}</b>${orderCodeOf(o) ? ` <small style="color:var(--gold); font-weight:800;">#${esc(orderCodeOf(o))}</small>` : ''}<br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}${o.gift_wrap?`<br><small>🎁 تغليف هدية${o.gift_wrap_cost?` (+${fmtPrice(o.gift_wrap_cost)})`:''}${o.gift_message?` — ${esc(o.gift_message)}`:''}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
           <td data-label="المنتجات">${itemsLine(o)}</td>
           <td data-label="الإجمالي">${fmtPrice(o.total)}</td>
           <td data-label="الحالة">
@@ -3637,7 +3668,7 @@ async function renderAdminOrders(){
               ${Object.keys(ORDER_STATUS_LABELS).map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${ORDER_STATUS_LABELS[s]}</option>`).join('')}
             </select>
           </td>
-          <td class="row-actions"><button class="act-del" data-del="${o.id}">حذف</button></td>
+          <td class="row-actions"><button class="act-wa" data-wa="${o.id}">💬 واتساب</button><button class="act-del" data-del="${o.id}">حذف</button></td>
         </tr>`).join('') || '<tr><td colspan=5>لا توجد طلبات بعد</td></tr>';
     document.querySelectorAll('[data-order]').forEach(sel=>{
       sel.onchange = async ()=>{
@@ -3650,6 +3681,17 @@ async function renderAdminOrders(){
         }catch(e){ handleAdminError(e); }
         sel.disabled = false;
       };
+    });
+    document.querySelectorAll('[data-wa]').forEach(b=> b.onclick = ()=>{
+      const o = orders.find(x=>String(x.id)===b.dataset.wa);
+      if(!o) return;
+      openSheetHtml('رسالة واتساب لـ ' + (o.customer_name||'العميل'), Object.keys(STORE_MSGS).map(k=>`<button type="button" class="sheet-opt" data-wk="${k}"><span class="so-label">${STORE_MSGS[k].label}</span></button>`).join(''));
+      document.querySelectorAll('#gfSheetBody [data-wk]').forEach(x=> x.onclick = ()=>{
+        const ph = waPhone(o.phone);
+        if(!ph){ toast('رقم العميل مش واضح'); return; }
+        closeGfSheet();
+        window.open(`https://wa.me/${ph}?text=${encodeURIComponent(STORE_MSGS[x.dataset.wk].build(o))}`, '_blank');
+      });
     });
     document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
       if(!confirm('حذف هذا الطلب نهائيًا؟')) return;

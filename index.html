@@ -925,6 +925,13 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 }
 
 .act-wa{background:#E7F8EE; color:#1f8f4e;}
+
+/* ===================== Fly to cart ===================== */
+.fly-img{position:fixed; left:0; top:0; z-index:400; object-fit:cover; border-radius:14px; border:2px solid #fff; box-shadow:0 10px 22px rgba(0,0,0,.3); pointer-events:none; will-change:transform, opacity;}
+@keyframes cartBump{0%{transform:scale(1);} 28%{transform:scale(1.32) rotate(-10deg);} 52%{transform:scale(.9) rotate(6deg);} 76%{transform:scale(1.1) rotate(-2deg);} 100%{transform:scale(1);}}
+.cart-bump{animation:cartBump .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes badgePop{0%{transform:scale(1);} 40%{transform:scale(1.7);} 70%{transform:scale(.9);} 100%{transform:scale(1);}}
+.cart-badge.badge-pop{animation:badgePop .5s cubic-bezier(.34,1.56,.64,1);}
 </style>
 </head>
 <body>
@@ -1464,13 +1471,89 @@ function addToCart(p, qty, color){
   if(ex) ex.qty += qty; else c.push(item);
   saveCart(c);
 }
+/* ---------- أنيميشن طيران المنتج إلى السلة ---------- */
+function visibleEl(el){
+  if(!el || !el.getClientRects().length) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight && getComputedStyle(el).visibility !== 'hidden';
+}
+/* أقرب أيقونة سلة ظاهرة على الشاشة (شريط الشراء، ثم القائمة السفلية، ثم الهيدر) */
+function pickCartTarget(){
+  const bb = document.getElementById('bbCart');
+  if(visibleEl(bb)) return {el: bb, bump: bb};
+  const bn = document.querySelector('#bnCartBtn .bn-icon');
+  if(visibleEl(bn)) return {el: bn, bump: bn};
+  const hd = document.getElementById('cartBtn');
+  if(visibleEl(hd)) return {el: hd, bump: hd};
+  return null;
+}
+function bumpCart(target){
+  const els = [];
+  if(target && target.bump) els.push(target.bump);
+  document.querySelectorAll('.cart-badge:not(.hidden)').forEach(b=> els.push(b));
+  els.forEach(el=>{
+    const cls = el.classList.contains('cart-badge') ? 'badge-pop' : 'cart-bump';
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(()=> el.classList.remove(cls), 650);
+  });
+}
+function flyToCart(srcEl, imgUrl, done){
+  let finished = false;
+  const finish = (target)=>{ if(finished) return; finished = true; done && done(); bumpCart(target); };
+  try{
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const target = pickCartTarget();
+    if(reduce || !target || !srcEl || !imgUrl || !srcEl.getBoundingClientRect || !Element.prototype.animate){ finish(target); return; }
+    const s = srcEl.getBoundingClientRect(), e = target.el.getBoundingClientRect();
+    const size = Math.max(46, Math.min(84, Math.min(s.width, s.height) || 64));
+    const cs = {x: s.left + s.width/2, y: s.top + s.height/2};
+    const ce = {x: e.left + e.width/2, y: e.top + e.height/2};
+    const cc = {x: (cs.x + ce.x)/2, y: Math.min(cs.y, ce.y) - Math.max(90, Math.abs(cs.y - ce.y)*0.35)};
+    const img = document.createElement('img');
+    img.src = imgUrl; img.alt = ''; img.className = 'fly-img';
+    img.style.width = size + 'px'; img.style.height = size + 'px';
+    document.body.appendChild(img);
+    /* مسار منحني (Bezier تربيعي) مع تصغير تدريجي */
+    const N = 20, frames = [];
+    for(let i=0;i<=N;i++){
+      const k = i/N, a = (1-k)*(1-k), b = 2*(1-k)*k, c = k*k;
+      const x = a*cs.x + b*cc.x + c*ce.x, y = a*cs.y + b*cc.y + c*ce.y;
+      frames.push({transform:`translate(${x - size/2}px, ${y - size/2}px) scale(${1 - 0.8*k})`, opacity: k > 0.92 ? 0.55 : 1, offset:k});
+    }
+    const anim = img.animate(frames, {duration: 720, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'forwards'});
+    const end = ()=>{ img.remove(); finish(target); };
+    anim.onfinish = end;
+    anim.oncancel = end;
+    setTimeout(end, 1400);
+  }catch(err){ finish(null); }
+}
+/* إضافة للسلة مع أنيميشن؛ العدّاد بيتحدّث لما الصورة توصل */
+function addToCartAnimated(p, qty, color, srcEl){
+  const imgUrl = (srcEl && (srcEl.currentSrc || srcEl.src)) || ((p.images && p.images[0]) || '');
+  holdBadge++;
+  addToCart(p, qty, color);
+  flyToCart(srcEl, imgUrl, ()=>{ holdBadge = Math.max(0, holdBadge-1); updateCartBadge(); });
+}
+function currentGalleryImg(){
+  const track = document.getElementById('pdTrack');
+  if(!track) return null;
+  const tr = track.getBoundingClientRect(), mid = tr.left + tr.width/2;
+  let best = null, bd = Infinity;
+  track.querySelectorAll('.pd-slide img').forEach(im=>{
+    const r = im.getBoundingClientRect(), d = Math.abs((r.left + r.width/2) - mid);
+    if(d < bd){ bd = d; best = im; }
+  });
+  return best;
+}
 function cartLines(){
   return getCart().map(i=>{
     const p = PRODUCTS.find(x=>x.id===i.id);
     return p ? {p, qty:i.qty, color:i.color||null} : null;
   }).filter(Boolean);
 }
+let holdBadge = 0;
 function updateCartBadge(){
+  if(holdBadge > 0) return;
   const n = getCart().reduce((s,i)=>s+i.qty,0);
   document.querySelectorAll('[data-cart-count]').forEach(el=>{ el.textContent = n; el.classList.toggle('hidden', !n); });
 }
@@ -2111,7 +2194,8 @@ document.addEventListener('click', e=>{
     else if(card && card.dataset.color !== undefined && card.dataset.color !== '') colorName = (p.colors[Number(card.dataset.color)]||{}).name || null;
     if(!colorName){ toast('اختار اللون من الدوائر الأول'); return; }
   }
-  addToCart(p, 1, colorName);
+  const cardEl = q.closest('.card');
+  addToCartAnimated(p, 1, colorName, cardEl ? cardEl.querySelector('.thumb img') : null);
   toast('أضيف للسلة 🛒');
   q.classList.add('added'); setTimeout(()=> q.classList.remove('added'), 700);
 });
@@ -2441,7 +2525,7 @@ async function renderProductDetail(id){
   if(qv){
     document.getElementById('qMinus').onclick = ()=>{ qty = Math.max(1, qty-1); qv.textContent = qty; };
     document.getElementById('qPlus').onclick = ()=>{ qty = Math.min(20, qty+1); qv.textContent = qty; };
-    document.getElementById('addCartBtn').onclick = ()=>{ addToCart(p, qty, selectedColor); toast('أضيف للسلة'); };
+    document.getElementById('addCartBtn').onclick = ()=>{ addToCartAnimated(p, qty, selectedColor, currentGalleryImg()); toast('أضيف للسلة'); };
   }
 
   const waBtn = document.getElementById('waOrderBtn');
@@ -2466,7 +2550,7 @@ async function renderProductDetail(id){
     updateCartBadge();
     document.getElementById('bbCart').onclick = openCart;
     const add = document.getElementById('bbAdd');
-    if(add) add.onclick = ()=>{ addToCart(p, qty, selectedColor); toast('أضيف للسلة 🛒'); add.classList.add('added'); setTimeout(()=> add.classList.remove('added'), 700); };
+    if(add) add.onclick = ()=>{ addToCartAnimated(p, qty, selectedColor, currentGalleryImg()); toast('أضيف للسلة 🛒'); add.classList.add('added'); setTimeout(()=> add.classList.remove('added'), 700); };
     const wa = document.getElementById('bbWa');
     if(wa) wa.onclick = sendWa;
   })();

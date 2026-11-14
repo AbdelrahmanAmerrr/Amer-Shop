@@ -932,6 +932,11 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 .cart-bump{animation:cartBump .6s cubic-bezier(.34,1.56,.64,1);}
 @keyframes badgePop{0%{transform:scale(1);} 40%{transform:scale(1.7);} 70%{transform:scale(.9);} 100%{transform:scale(1);}}
 .cart-badge.badge-pop{animation:badgePop .5s cubic-bezier(.34,1.56,.64,1);}
+
+/* Hero transition */
+::view-transition-group(hero){animation-duration:.38s; animation-timing-function:cubic-bezier(.2,.8,.2,1); overflow:hidden; border-radius:14px;}
+::view-transition-old(hero),::view-transition-new(hero){height:100%; object-fit:cover;}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;}
 </style>
 </head>
 <body>
@@ -1889,15 +1894,68 @@ function parseHash(){
   return {path: path || '/', params};
 }
 const scrollPositions = {};
+/* ---- Hero transition: انتقال الصورة بين البطاقة وصفحة المنتج (View Transitions API) ----
+   اسم الانتقال "hero" ثابت لكن بيتحط على عنصر واحد بس في كل مرة،
+   لأن نفس المنتج ممكن يظهر أكتر من مرة في نفس الصفحة (صفوف الرئيسية، أكتر من فرع). */
+let heroEl = null, heroT = 0;
+document.addEventListener('click', e=>{
+  const a = e.target.closest('.card a[href^="#/product/"]');
+  if(a){ heroEl = a.querySelector('img[data-hero]'); heroT = Date.now(); }
+}, true);
+function nearestHero(id){
+  const list = Array.from(document.querySelectorAll('img[data-hero]')).filter(i=>i.dataset.hero===id);
+  const mid = window.innerHeight/2; let best=null, bd=1e9;
+  list.forEach(i=>{
+    const r = i.getBoundingClientRect();
+    if(r.bottom<0 || r.top>window.innerHeight) return;
+    const d = Math.abs((r.top+r.bottom)/2 - mid);
+    if(d<bd){ bd=d; best=i; }
+  });
+  return best;
+}
 window.addEventListener('hashchange', async (e)=>{
   let oldHash = '#/';
   try{ oldHash = new URL(e.oldURL).hash || '#/'; }catch(err){}
   scrollPositions[oldHash] = window.scrollY;
-  await route();
   const newHash = location.hash || '#/';
-  requestAnimationFrame(()=>{
-    window.scrollTo(0, scrollPositions[newHash] != null ? scrollPositions[newHash] : 0);
-  });
+  const isDet = h=> h.replace('#','').startsWith('/product/');
+  const isAdm = h=> h.replace('#','').startsWith('/admin');
+  const fwd  = isDet(newHash) && !isDet(oldHash) && !isAdm(oldHash);
+  const back = isDet(oldHash) && !isDet(newHash) && !isAdm(newHash);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const restore = ()=> window.scrollTo(0, scrollPositions[newHash] != null ? scrollPositions[newHash] : 0);
+
+  let src = null, id = null;
+  if(document.startViewTransition && !reduce && (fwd || back) && PRODUCTS.length){
+    if(fwd){
+      if(heroEl && heroEl.isConnected && Date.now()-heroT < 1500){ src = heroEl; id = heroEl.dataset.hero; }
+    }else{
+      const d = document.querySelector('.pd-slide img[data-hero]');
+      const tr = document.getElementById('pdTrack');
+      if(d && (!tr || Math.abs(tr.scrollLeft) < 5)){ src = d; id = d.dataset.hero; }
+    }
+  }
+  heroEl = null;
+
+  if(!src){
+    await route();
+    requestAnimationFrame(restore);
+    return;
+  }
+  src.style.viewTransitionName = 'hero';
+  let dest = null;
+  try{
+    const t = document.startViewTransition(async ()=>{
+      await Promise.race([route(), new Promise(r=>setTimeout(r, 2500))]);
+      restore();
+      dest = fwd ? document.querySelector('.pd-slide img[data-hero]') : nearestHero(id);
+      if(dest) dest.style.viewTransitionName = 'hero';
+    });
+    await t.finished.catch(()=>{});
+  }catch(err){
+    await route(); requestAnimationFrame(restore);
+  }
+  if(dest) dest.style.viewTransitionName = '';
 });
 document.querySelectorAll('.bn-item').forEach(el=>{
   el.addEventListener('click', ()=>{
@@ -2133,7 +2191,7 @@ function productCard(p, opts){
     <button class="wish-btn ${wished?'active':''}" data-wish="${p.id}">${wished?'♥':'♡'}</button>
     <a href="#/product/${p.id}">
     <div class="thumb">
-      ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}">` : noImagePlaceholder()}
+      ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}" data-hero="${p.id}">` : noImagePlaceholder()}
       ${statusBadge}
     </div>
     <div class="body">
@@ -2460,7 +2518,7 @@ async function renderProductDetail(id){
       <div>
         <div class="pd-gallery" id="pdMain">
           <div class="pd-track" id="pdTrack">
-            ${images.map(im=>`<div class="pd-slide">${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" draggable="false">` : noImagePlaceholder()}</div>`).join('')}
+            ${images.map((im,i)=>`<div class="pd-slide">${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" draggable="false"${i===0?` data-hero="${p.id}"`:''}>` : noImagePlaceholder()}</div>`).join('')}
           </div>
           ${images.length>1 ? `
           <button class="pd-nav-btn prev-btn" id="pdPrevBtn" aria-label="السابق">‹</button>

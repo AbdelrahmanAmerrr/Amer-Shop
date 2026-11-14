@@ -1943,8 +1943,9 @@ window.addEventListener('hashchange', async (e)=>{
   const isAdm = h=> h.replace('#','').startsWith('/admin');
   const fwd  = isDet(newHash) && !isDet(oldHash) && !isAdm(oldHash);
   const back = isDet(oldHash) && !isDet(newHash) && !isAdm(newHash);
+  if(!back) window.__vc = null;
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const restore = ()=> window.scrollTo(0, scrollPositions[newHash] != null ? scrollPositions[newHash] : 0);
+  const restore = ()=> window.scrollTo({top: scrollPositions[newHash] != null ? scrollPositions[newHash] : 0, left: 0, behavior: 'instant'});
 
   let src = null, id = null;
   if(document.startViewTransition && !reduce && (fwd || back) && PRODUCTS.length){
@@ -2295,7 +2296,7 @@ async function renderProducts(params){
   let search = '';
   let sort = 'newest';
   let maxPrice = '';
-  let visibleCount = 16;
+  let visibleCount = (window.__vc && window.__vc.h===location.hash) ? window.__vc.n : 16;
   let lastList = [];
   const io = ('IntersectionObserver' in window) ? new IntersectionObserver(entries=>{
     if(entries.some(e=>e.isIntersecting)) loadMore();
@@ -2304,7 +2305,7 @@ async function renderProducts(params){
     const grid = document.getElementById('resultsGrid');
     if(!grid || visibleCount >= lastList.length) return;
     const from = visibleCount;
-    visibleCount += PAGE_SIZE;
+    visibleCount += PAGE_SIZE; window.__vc = {h: location.hash, n: visibleCount};
     grid.insertAdjacentHTML('beforeend', lastList.slice(from, visibleCount).map(p=>productCard(p, {showEnd: offersOnly})).join(''));
     bindWishButtons();
     drawMoreState();
@@ -2366,6 +2367,7 @@ async function renderProducts(params){
     if(sort==='price_desc') list.sort((a,b)=>(b.price||0)-(a.price||0));
     if(sort==='views') list.sort((a,b)=>(b.views||0)-(a.views||0));
 
+    window.__vc = {h: location.hash, n: visibleCount};
     const visible = list.slice(0, visibleCount);
     document.getElementById('resultsGrid').classList.toggle('list-view', view==='list');
     document.querySelectorAll('[data-view]').forEach(b=> b.classList.toggle('active', b.dataset.view===view));

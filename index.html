@@ -1894,6 +1894,27 @@ function parseHash(){
   return {path: path || '/', params};
 }
 const scrollPositions = {};
+/* أثناء الانتقال المتحرك: نستخدم البيانات المحمّلة بالفعل بدل إعادة طلبها من الشبكة،
+   علشان الصفحة ما تتجمّد قبل الحركة وعلشان مكان التمرير يتظبط صح. */
+let fastNav = false;
+(function(){
+  const done = {};
+  function guard(name, ready){
+    const orig = window[name];
+    window[name] = async function(){
+      if(fastNav && done[name] && (!ready || ready())) return;
+      const r = await orig.apply(this, arguments);
+      done[name] = true;
+      return r;
+    };
+  }
+  guard('loadCategories', ()=> CATEGORIES.length>0);
+  guard('loadSubcategories');
+  guard('loadProducts', ()=> PRODUCTS.length>0);
+  guard('loadSettings');
+  guard('loadRatings');
+  guard('loadActiveBanner');
+})();
 /* ---- Hero transition: انتقال الصورة بين البطاقة وصفحة المنتج (View Transitions API) ----
    اسم الانتقال "hero" ثابت لكن بيتحط على عنصر واحد بس في كل مرة،
    لأن نفس المنتج ممكن يظهر أكتر من مرة في نفس الصفحة (صفوف الرئيسية، أكتر من فرع). */
@@ -1946,7 +1967,8 @@ window.addEventListener('hashchange', async (e)=>{
   let dest = null;
   try{
     const t = document.startViewTransition(async ()=>{
-      await Promise.race([route(), new Promise(r=>setTimeout(r, 2500))]);
+      fastNav = true;
+      try{ await Promise.race([route(), new Promise(r=>setTimeout(r, 2500))]); }finally{ fastNav = false; }
       restore();
       dest = fwd ? document.querySelector('.pd-slide img[data-hero]') : nearestHero(id);
       if(dest) dest.style.viewTransitionName = 'hero';

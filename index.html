@@ -937,6 +937,11 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 ::view-transition-group(hero){animation-duration:.38s; animation-timing-function:cubic-bezier(.2,.8,.2,1); overflow:hidden; border-radius:14px;}
 ::view-transition-old(hero),::view-transition-new(hero){height:100%; object-fit:cover;}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;}
+
+/* شريط الرجوع ثابت أسفل الهيدر + Parallax لمعرض الصور */
+.pd-bar{position:sticky; top:var(--hdrH,0px); z-index:45; padding-top:14px; padding-bottom:8px; margin-bottom:-8px; background:rgba(251,246,239,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);}
+.pd-bar .pd-back-btn{margin:0;}
+.pd-gallery .pd-track{will-change:transform; transform-origin:50% 100%;}
 </style>
 </head>
 <body>
@@ -2537,7 +2542,7 @@ async function renderProductDetail(id){
   const igLink = (SETTINGS.instagram||'').trim();
 
   viewEl.innerHTML = `
-    <div class="wrap"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>
+    <div class="wrap pd-bar"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>
     <div class="wrap pd-wrap">
       <div>
         <div class="pd-gallery" id="pdMain">
@@ -2635,6 +2640,26 @@ async function renderProductDetail(id){
     if(add) add.onclick = ()=>{ addToCartAnimated(p, qty, selectedColor, currentGalleryImg()); toast('أضيف للسلة 🛒'); add.classList.add('added'); setTimeout(()=> add.classList.remove('added'), 700); };
     const wa = document.getElementById('bbWa');
     if(wa) wa.onclick = sendWa;
+  })();
+  /* Parallax: الصورة بتتحرك أبطأ من الصفحة (بتتصفّر عند أعلى الصفحة) */
+  (function(){
+    if(window.__pdScroll){ window.removeEventListener('scroll', window.__pdScroll); window.__pdScroll = null; }
+    const hdr = document.querySelector('header.site');
+    if(hdr) document.documentElement.style.setProperty('--hdrH', hdr.offsetHeight + 'px');
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tr = document.getElementById('pdTrack'), gal = document.getElementById('pdMain');
+    if(!tr || !gal || reduce) return;
+    let tick = false;
+    function paint(){
+      tick = false;
+      if(!tr.isConnected){ window.removeEventListener('scroll', window.__pdScroll); window.__pdScroll = null; return; }
+      const H = gal.offsetHeight || 1;
+      const y = Math.max(0, Math.min(window.scrollY, H));
+      tr.style.transform = y > 0 ? `translateY(${(y*0.3).toFixed(1)}px) scale(${(1 + 0.3*y/H).toFixed(4)})` : '';
+    }
+    window.__pdScroll = function(){ if(!tick){ tick = true; requestAnimationFrame(paint); } };
+    window.addEventListener('scroll', window.__pdScroll, {passive:true});
+    paint();
   })();
   const track = document.getElementById('pdTrack');
   let ci = 0, raf = 0;

@@ -986,7 +986,8 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 @media (max-width:560px){
   .hero{padding:8px 0 2px;}
   .hero-illustration svg{width:96px;}
-  .hero-grid .store-intro p{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; line-height:1.55; margin-bottom:6px;}
+  .hero-grid{grid-template-columns:30% 1fr;}
+  .hero-grid .store-intro p{font-size:12px; line-height:1.5; margin-bottom:6px;}
   .hero .intro-address{display:none;}
   .hero-grid .social-row{margin-top:8px;}
   .home-search-wrap{margin:10px auto 2px;}
@@ -2351,7 +2352,7 @@ async function renderHome(){
       <div class="wrap hero-grid">
         <div class="store-intro">
           <h1>${LOGO_SRC ? `<img class="hero-logo" src="${esc(LOGO_SRC)}" alt="">` : ''}Amer Shop</h1>
-          <p>متجرك الموثوق لكل ما يخص ألعاب الأطفال وإكسسوارات الحريمي والرجالي. بنختار كل قطعة بعناية علشان توصلك بأفضل جودة وأنسب سعر.</p>
+          <p>هدايا وألعاب أطفال بمشتملاتها، وإكسسوارات حريمي ورجالي — بجودة مختارة وسعر مناسب.</p>
           ${SETTINGS.address ? `<div class="intro-address">📍 ${esc(SETTINGS.address)}</div>` : ''}
           <div class="social-row">
             ${SETTINGS.whatsapp ? `<a class="icon-btn icon-whatsapp" href="https://wa.me/${esc(SETTINGS.whatsapp.replace(/[^0-9]/g,''))}" target="_blank" aria-label="واتساب">${ICON_WHATSAPP}</a>` : ''}

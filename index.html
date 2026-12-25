@@ -1000,6 +1000,30 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
   .wc-count{top:8px; inset-inline-start:8px; font-size:10px; padding:2px 7px;}
 }
 </style>
+<style id="card-tidy">
+/* كارت المنتج: زرار واحد + محاذاة ثابتة + تباين */
+.card{display:flex; flex-direction:column;}
+.card > a{display:flex; flex-direction:column; flex:1;}
+.card .thumb{background:#fff;}
+.card .thumb img{object-fit:contain;}
+.card .body{flex:1;}
+.card .body h4{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.card .pf-card-meta{color:var(--ink-soft);}
+.card .price-row{margin-top:auto;}
+.badge.discount{font-size:11px; padding:3px 8px;}
+.card-actions .quick-add{display:none;}
+.card-actions .btn{background:var(--gold); color:var(--ink); border-color:var(--gold); font-weight:800;}
+.chip.chip-offers{border-color:var(--line); color:var(--ink); background:#fff;}
+.chip.chip-offers.on{border-color:var(--gold); color:var(--gold); background:#fff;}
+.prod-page .pp-count{color:var(--ink-soft);}
+/* سطر السلة */
+.cart-line{grid-template-columns:62px 1fr; align-items:flex-start;}
+.cart-line-body{min-width:0; text-align:start;}
+.cart-line h5{text-align:start;}
+.cart-line-foot{display:flex; align-items:center; justify-content:flex-start; gap:10px; margin-top:6px;}
+.cart-line .cart-qty{margin-top:0;}
+.cart-rm{width:30px; height:30px; flex:none; border-radius:50%; border:1.5px solid var(--line); background:#fff; color:#C7234B; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+</style>
 </head>
 <body>
 
@@ -1807,12 +1831,14 @@ function renderCart(){
   body.innerHTML = lines.map((l,i)=>`
     <div class="cart-line">
       ${(l.p.images && l.p.images[0]) ? `<img src="${esc(l.p.images[0])}" alt="">` : `<div class="no-image" style="width:62px;height:62px;border-radius:10px;"></div>`}
-      <div>
+      <div class="cart-line-body">
         <h5>${esc(l.p.name)}</h5>
         <small>${l.color ? `اللون: ${esc(l.color)} · ` : ''}${fmtPrice(l.p.price)}</small>
-        <div class="cart-qty"><button data-cq="${i}" data-d="-1" aria-label="تقليل">−</button><span>${l.qty}</span><button data-cq="${i}" data-d="1" aria-label="زيادة">+</button></div>
+        <div class="cart-line-foot">
+          <div class="cart-qty"><button data-cq="${i}" data-d="-1" aria-label="تقليل">−</button><span>${l.qty}</span><button data-cq="${i}" data-d="1" aria-label="زيادة">+</button></div>
+          <button class="cart-rm" data-crm="${i}" aria-label="حذف من السلة" title="حذف">✕</button>
+        </div>
       </div>
-      <button class="cart-rm" data-crm="${i}">حذف</button>
     </div>`).join('');
   const total = lines.reduce((s,l)=>s+Number(l.p.price)*l.qty,0);
   foot.innerHTML = `<div class="cart-total"><span>الإجمالي</span><span>${fmtPrice(total)}</span></div>

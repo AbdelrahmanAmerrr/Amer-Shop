@@ -32,7 +32,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://mcvfblcvczqhqhovwzik.supabase.co/storage/v1/object/public/products/97ffcc36-9f00-4901-84d8-afdeca9931fa/06866a39-ca05-48ad-9731-5ce314e51e06.jpeg">
 <meta property="og:image:alt" content="Amer Shop">
-<meta property="og:url" content="https://amer-shop-nine.vercel.app/">
+<meta property="og:url" content="https://amer-shop.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://mcvfblcvczqhqhovwzik.supabase.co/storage/v1/object/public/products/97ffcc36-9f00-4901-84d8-afdeca9931fa/06866a39-ca05-48ad-9731-5ce314e51e06.jpeg">
 
@@ -399,6 +399,22 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 #checkoutModal .co-foot{flex:0 0 auto; padding:12px 20px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#fff; box-shadow:0 -6px 16px rgba(36,28,40,.07);}
 #checkoutModal .co-foot p{font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center;}
 #checkoutModal .co-foot .btn-pill{width:100%; justify-content:center;}
+/* ===================== طريقة الدفع: فودافون كاش ===================== */
+.pay-block{margin:16px 0 4px; padding:14px; border:1.5px solid var(--line); border-radius:14px; background:#FFFDF8;}
+.pay-title{font-size:13.5px; font-weight:800; margin-bottom:10px;}
+.pay-opt{display:flex; align-items:flex-start; gap:10px; padding:11px 12px; margin-bottom:8px; border:1.5px solid var(--line); border-radius:12px; background:#fff; cursor:pointer;}
+.pay-opt.sel{border-color:var(--gold); background:#FFF9EC;}
+.pay-opt input{position:absolute; opacity:0; width:0; height:0; pointer-events:none;}
+.pay-radio{flex:0 0 auto; width:18px; height:18px; border-radius:50%; border:2px solid var(--line); margin-top:2px; position:relative; background:#fff;}
+.pay-opt.sel .pay-radio{border-color:var(--gold);}
+.pay-opt.sel .pay-radio:after{content:''; position:absolute; inset:3px; border-radius:50%; background:var(--gold);}
+.pay-body{flex:1; min-width:0; text-align:start;}
+.pay-body b{display:block; font-size:14.5px;}
+.pay-body small{display:block; color:var(--ink-soft); font-size:12px; line-height:1.5;}
+.pay-wallet{display:flex; align-items:center; gap:8px; margin-top:10px;}
+.pay-num{flex:1; min-width:0; font-weight:900; font-size:17px; letter-spacing:.5px; background:#fff; border:1.5px dashed var(--gold); border-radius:10px; padding:9px 12px; text-align:center;}
+.pay-copy{border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700; background:#fff; white-space:nowrap;}
+.pay-note{font-size:12px; color:var(--ink-soft); margin-top:8px; line-height:1.6;}
 
 /* ===================== Cart drawer ===================== */
 .drawer-overlay{position:fixed; inset:0; background:rgba(36,28,40,.5); z-index:210; opacity:0; pointer-events:none; transition:opacity .25s;}
@@ -1065,6 +1081,30 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
         <textarea id="coGiftMsg" maxlength="200" placeholder="اكتب الكلمة اللي هتتكتب على كارت الهدية..."></textarea>
         <div style="font-size:12px; color:var(--ink-soft); margin-top:4px;" id="coGiftCount">0/200</div>
       </div>
+      <div class="pay-block">
+        <div class="pay-title">طريقة الدفع</div>
+        <label class="pay-opt sel" id="payOptVodafone">
+          <input type="radio" name="coPay" value="vodafone_cash" checked>
+          <span class="pay-radio"></span>
+          <span class="pay-body"><b>فودافون كاش</b><small>حوّل إجمالي الطلب على المحفظة قبل ما تأكد الطلب</small></span>
+        </label>
+        <label class="pay-opt" id="payOptCod">
+          <input type="radio" name="coPay" value="cod">
+          <span class="pay-radio"></span>
+          <span class="pay-body"><b>الدفع عند الاستلام</b><small>تدفع للمندوب لما الطلب يوصلك</small></span>
+        </label>
+        <div id="coWalletBox">
+          <div class="pay-wallet">
+            <span class="pay-num" id="coWalletNum" dir="ltr">0109 909 7240</span>
+            <button type="button" class="pay-copy" id="coCopyWallet">نسخ الرقم</button>
+          </div>
+          <div class="field" style="margin:12px 0 0;">
+            <label>رقم المحفظة اللي حوّلت منها أو رقم العملية <span style="color:#C7234B">*</span></label>
+            <input type="text" id="coPayRef" placeholder="مثلاً 01012345678 أو رقم العملية">
+          </div>
+          <p class="pay-note">بعد التحويل ابعت صورة التحويل على واتساب عشان نأكد طلبك بسرعة.</p>
+        </div>
+      </div>
       <div class="co-summary" id="coSummary"></div>
     </div>
     <div class="co-foot">
@@ -1540,6 +1580,35 @@ function validEgyptPhone(raw){
   if(d.startsWith('0')) d = d.slice(1);
   return /^1[0125]\d{8}$/.test(d);
 }
+/* ---------- الدفع: فودافون كاش ---------- */
+const PAY_WALLET = '01099097240';
+const PAY_WALLET_DISPLAY = '0109 909 7240';
+function payFromNotes(notes){
+  const m = /\[الدفع:\s*([^|\]]+?)(?:\s*\|\s*مرجع:\s*([^\]]+?))?\s*\]/.exec(notes||'');
+  if(!m) return null;
+  const t = m[1].trim();
+  const method = /فودافون/.test(t) ? 'vodafone_cash' : (/استلام/.test(t) ? 'cod' : t);
+  return {method, ref:(m[2]||'').trim()};
+}
+function payMethodOf(o){
+  if(!o) return '';
+  if(o.payment_method) return o.payment_method;
+  const p = payFromNotes(o.notes);
+  return p ? p.method : '';
+}
+function payRefOf(o){
+  if(!o) return '';
+  if(o.payment_ref) return o.payment_ref;
+  const p = payFromNotes(o.notes);
+  return p ? p.ref : '';
+}
+function isVodafoneOrder(o){ return payMethodOf(o)==='vodafone_cash'; }
+function payLabelOf(o){
+  const m = payMethodOf(o);
+  if(m==='vodafone_cash') return 'فودافون كاش';
+  if(m==='cod') return 'الدفع عند الاستلام';
+  return m || '';
+}
 function getCart(){
   try{ return JSON.parse(localStorage.getItem('as_cart')||'[]'); }catch(e){ return []; }
 }
@@ -1710,6 +1779,32 @@ function updateCheckoutSummary(){
 }
 document.getElementById('coGift').onchange = updateCheckoutSummary;
 document.getElementById('coGiftMsg').oninput = e=>{ document.getElementById('coGiftCount').textContent = `${e.target.value.length}/200`; };
+/* اختيار طريقة الدفع: فودافون كاش أو الدفع عند الاستلام */
+function currentPayMethod(){
+  const r = document.querySelector('input[name="coPay"]:checked');
+  return r ? r.value : 'vodafone_cash';
+}
+function syncPayUI(){
+  const m = currentPayMethod();
+  const vo = document.getElementById('payOptVodafone'), co = document.getElementById('payOptCod'), box = document.getElementById('coWalletBox');
+  if(vo) vo.classList.toggle('sel', m==='vodafone_cash');
+  if(co) co.classList.toggle('sel', m==='cod');
+  if(box) box.classList.toggle('hidden', m!=='vodafone_cash');
+}
+document.querySelectorAll('input[name="coPay"]').forEach(r=> r.addEventListener('change', syncPayUI));
+syncPayUI();
+/* الدفع بفودافون كاش: عرض الرقم ونسخه */
+document.getElementById('coWalletNum').textContent = PAY_WALLET_DISPLAY;
+document.getElementById('coCopyWallet').onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(PAY_WALLET); toast('اتنسخ رقم المحفظة'); }
+  catch(e){
+    const t = document.createElement('textarea');
+    t.value = PAY_WALLET; document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); toast('اتنسخ رقم المحفظة'); }
+    catch(_){ toast('رقم المحفظة: ' + PAY_WALLET); }
+    t.remove();
+  }
+};
 /* قالب رسالة الواتساب */
 function genOrderCode(){
   const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1724,6 +1819,7 @@ function buildOrderMessage(o){
     msg += `\n\n🎁 تغليف كهدية: نعم (${o.wrap ? fmtPrice(o.wrap) : 'مجاني'})`;
     if(o.giftMsg) msg += `\n💌 رسالة الإهداء: ${o.giftMsg}`;
   }
+  if(o.pay) msg += `\n\n💳 الدفع: ${o.pay}` + (o.payRef ? `\n🧾 مرجع التحويل: ${o.payRef}` : '');
   msg += `\n\nالإجمالي: ${fmtPrice(o.total)}\n\n👤 الاسم: ${o.name}\n📞 الموبايل: ${o.phone}\n📍 العنوان: ${o.gov} - ${o.city} - ${o.street}` + (o.notes ? `\n📝 ملاحظات: ${o.notes}` : '') + `\n\nيرجى تأكيد استلام الطلب 🙏`;
   return msg;
 }
@@ -1741,30 +1837,35 @@ document.getElementById('coSubmit').onclick = async ()=>{
   if(!lines.length){ toast('السلة فاضية'); return; }
   if(!(Number(total) > 0)){ toast('في منتج سعره لسه مش متحدد، كلّمنا على واتساب ونظبطهولك'); return; }
   const giftMsg = gift ? document.getElementById('coGiftMsg').value.trim().slice(0,200) : '';
+  const payMethod = currentPayMethod();
+  const payRef = payMethod==='vodafone_cash' ? document.getElementById('coPayRef').value.trim() : '';
+  if(payMethod==='vodafone_cash' && payRef.replace(/\s/g,'').length < 6){ toast('اكتب رقم المحفظة اللي حوّلت منها أو رقم العملية'); document.getElementById('coPayRef').focus(); return; }
   const btn = document.getElementById('coSubmit'); if(btn.disabled) return;
   btn.disabled = true; btn.textContent = 'جارِ الإرسال...';
   const address = `${gov} - ${city} - ${street}`;
   const items = lines.map(l=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price)}));
   const code = genOrderCode();
-  const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null, order_code:code};
+  const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null, order_code:code, payment_method:payMethod, payment_ref:payRef||null};
   try{
     let {error} = await withTimeout(supa.from('orders').insert(row), 15000, 'انتهت مهلة الاتصال');
     if(error){
       /* احتياطي: لو أعمدة الهدايا لسه متضافتش في قاعدة البيانات، نحفظ بياناتها داخل الملاحظات */
-      const {gift_wrap, gift_wrap_cost, gift_message, order_code, ...legacy} = row;
-      legacy.notes = [notes, `[كود: ${code}]`, gift ? `[تغليف هدية${giftMsg ? ': ' + giftMsg : ''}]` : ''].filter(Boolean).join(' | ');
+      const {gift_wrap, gift_wrap_cost, gift_message, order_code, payment_method, payment_ref, ...legacy} = row;
+      legacy.notes = [notes, `[كود: ${code}]`, gift ? `[تغليف هدية${giftMsg ? ': ' + giftMsg : ''}]` : '', `[الدفع: ${payMethod==='vodafone_cash' ? 'فودافون كاش | مرجع: ' + payRef : 'عند الاستلام'}]`].filter(Boolean).join(' | ');
       ({error} = await withTimeout(supa.from('orders').insert(legacy), 15000, 'انتهت مهلة الاتصال'));
     }
     if(error) throw error;
   }catch(e){ toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
-  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code});
+  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'الدفع عند الاستلام'), payRef});
   saveCart([]); closeModal('checkoutModal');
   document.getElementById('coGift').checked = false;
   document.getElementById('coGiftMsg').value = '';
   document.getElementById('coGiftCount').textContent = '0/200';
-  ['coName','coPhone','coCity','coStreet','coNotes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['coName','coPhone','coCity','coStreet','coNotes','coPayRef'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('coGov').value = '';
+  const vod = document.querySelector('input[name="coPay"][value="vodafone_cash"]'); if(vod) vod.checked = true;
+  syncPayUI();
   btn.disabled = false; btn.textContent = 'أرسل الطلب على واتساب';
   location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
 };
@@ -3910,11 +4011,16 @@ function orderBlock(o){
   const items = Array.isArray(o.items) && o.items.length
     ? o.items.map(i=>`   - ${i.name}${i.color?` (${i.color})`:''} × ${i.qty}`).join('\n')
     : (o.product_name ? `   - ${o.product_name} × ${o.quantity||1}` : '');
-  return [code ? `• رقم الطلب: #${code}` : '', items ? `• المنتجات:\n${items}` : '', `• الإجمالي: ${fmtPrice(o.total)}`, o.address ? `• العنوان: ${o.address}` : ''].filter(Boolean).join('\n');
+  const payLbl = payLabelOf(o), payRef = payRefOf(o);
+  return [code ? `• رقم الطلب: #${code}` : '', items ? `• المنتجات:\n${items}` : '', `• الإجمالي: ${fmtPrice(o.total)}`, payLbl ? `• الدفع: ${payLbl}${payRef ? ` (مرجع: ${payRef})` : ''}` : '', o.address ? `• العنوان: ${o.address}` : ''].filter(Boolean).join('\n');
 }
 const STORE_MSGS = {
-  confirm:   {label:'✅ طلب تأكيد الطلب', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم استلام طلبك من Amer Shop\n\n${orderBlock(o)}\n\nيرجى مراجعة البيانات والرد بالرقم:\n1️⃣ تأكيد الطلب\n2️⃣ طلب مساعدة\n3️⃣ إضافة للطلب`},
-  shipped:   {label:'🚚 تم شحن الطلب', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم شحن طلبك من Amer Shop 🚚\n\n${orderBlock(o)}\n\nبرجاء تجهيز المبلغ عند الاستلام. شكرًا لثقتك 💛`},
+  confirm:   {label:'✅ طلب تأكيد الطلب', build:o=> isVodafoneOrder(o)
+    ? `أهلاً ${o.customer_name||''} 👋\nتم استلام طلبك من Amer Shop\n\n${orderBlock(o)}\n\nهنراجع تحويل فودافون كاش ونأكدلك الطلب. لو لسه مابعتتش صورة التحويل ابعتها هنا 💛`
+    : `أهلاً ${o.customer_name||''} 👋\nتم استلام طلبك من Amer Shop\n\n${orderBlock(o)}\n\nيرجى مراجعة البيانات والرد بالرقم:\n1️⃣ تأكيد الطلب\n2️⃣ طلب مساعدة\n3️⃣ إضافة للطلب`},
+  shipped:   {label:'🚚 تم شحن الطلب', build:o=> isVodafoneOrder(o)
+    ? `أهلاً ${o.customer_name||''} 👋\nتم شحن طلبك من Amer Shop 🚚\n\n${orderBlock(o)}\n\nشكرًا لثقتك 💛`
+    : `أهلاً ${o.customer_name||''} 👋\nتم شحن طلبك من Amer Shop 🚚\n\n${orderBlock(o)}\n\nبرجاء تجهيز المبلغ عند الاستلام. شكرًا لثقتك 💛`},
   delivered: {label:'📦 تم التسليم', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم تسليم طلبك من Amer Shop 📦\n\n${orderBlock(o)}\n\nنتمنى إن الطلب عجبك 💛 ولو عندك أي ملاحظة ابعتهالنا.`},
   cancelled: {label:'❌ تأكيد الإلغاء', build:o=>`أهلاً ${o.customer_name||''} 👋\nتم إلغاء طلبك من Amer Shop بناءً على طلبك.\n\n${orderBlock(o)}\n\nيسعدنا خدمتك في أي وقت 💛`},
   open:      {label:'💬 فتح المحادثة فقط', build:o=>`أهلاً ${o.customer_name||''} 👋`},
@@ -3944,7 +4050,7 @@ async function renderAdminOrders(){
     const pageItems = orders.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
     document.getElementById('ordersTableBody').innerHTML = pageItems.map(o=>`
         <tr>
-          <td class="td-title"><b>${esc(o.customer_name||'')}</b>${orderCodeOf(o) ? ` <small style="color:var(--gold); font-weight:800;">#${esc(orderCodeOf(o))}</small>` : ''}<br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}${o.gift_wrap?`<br><small>🎁 تغليف هدية${o.gift_wrap_cost?` (+${fmtPrice(o.gift_wrap_cost)})`:''}${o.gift_message?` — ${esc(o.gift_message)}`:''}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
+          <td class="td-title"><b>${esc(o.customer_name||'')}</b>${orderCodeOf(o) ? ` <small style="color:var(--gold); font-weight:800;">#${esc(orderCodeOf(o))}</small>` : ''}<br><a href="tel:${esc(o.phone||'')}" dir="ltr">${esc(o.phone||'')}</a>${o.address?`<br><small>${esc(o.address)}</small>`:''}${o.notes?`<br><small>ملاحظة: ${esc(o.notes)}</small>`:''}${o.gift_wrap?`<br><small>🎁 تغليف هدية${o.gift_wrap_cost?` (+${fmtPrice(o.gift_wrap_cost)})`:''}${o.gift_message?` — ${esc(o.gift_message)}`:''}</small>`:''}${payLabelOf(o)?`<br><small>💳 ${esc(payLabelOf(o))}${payRefOf(o)?` — مرجع: ${esc(payRefOf(o))}`:''}</small>`:''}<br><small>${fmtDate(o.created_at)}</small></td>
           <td data-label="المنتجات">${itemsLine(o)}</td>
           <td data-label="الإجمالي">${fmtPrice(o.total)}</td>
           <td data-label="الحالة">

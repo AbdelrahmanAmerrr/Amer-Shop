@@ -71,6 +71,11 @@ button{font-family:inherit; cursor:pointer; border:none; background:none;}
 a{color:inherit; text-decoration:none;}
 input,select,textarea{font-family:inherit;}
 .hidden{display:none !important;}
+/* بحث الرئيسية + حماية الطلبات */
+.home-search-wrap{margin:16px auto 4px;}
+.hp-field{position:absolute !important; left:-9999px !important; top:-9999px !important; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;}
+.rate-open{font-size:13px; font-weight:700; color:var(--gold); background:none; border:0; padding:0; cursor:pointer;}
+.sugg-title{font-size:13.5px; font-weight:700; color:var(--ink-soft); margin:6px 0 12px; text-align:center;}
 .fade-in{animation:viewFade .22s cubic-bezier(.25,.1,.25,1);}
 @keyframes viewFade{from{opacity:0; transform:scale(.985);} to{opacity:1; transform:scale(1);}}
 ::selection{background:var(--gold-soft);}
@@ -272,7 +277,7 @@ header.site{
 .card .body h4{font-size:14.5px; font-weight:700; line-height:1.4; min-height:2.6em;}
 .price-row{display:flex; align-items:center; gap:8px; margin-top:auto;}
 .price{font-weight:800; color:var(--ink); font-size:16px;}
-.price-old{color:#9a9098; text-decoration:line-through; font-size:12.5px;}
+.price-old{color:#7d7378; font-size:13px; font-weight:700; white-space:nowrap;}
 .save-line{align-self:flex-start; margin-top:4px; padding:2px 9px; border-radius:6px; background:#C7234B; color:#fff; font-size:12px; font-weight:800;}
 .card .btn{margin-top:8px; padding:9px; border-radius:9px; background:var(--ink); color:#fff; font-weight:700; font-size:13.5px; text-align:center; transition:background .2s;}
 .card .btn:hover{background:var(--gold);}
@@ -660,6 +665,7 @@ table th{background:var(--ivory-2); font-weight:700;}
 .chip-row.scroll{flex-wrap:nowrap; overflow-x:auto; margin-inline:-20px; padding:2px 20px 4px; margin-bottom:14px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
 .chip-row.scroll::-webkit-scrollbar{display:none;}
 .chip-row.scroll .chip{flex:none; white-space:nowrap;}
+@media (max-width:560px){ .prod-page .chip-row.scroll{flex-wrap:wrap; overflow:visible; margin-inline:0; padding:0;} }
 .view-toggle{display:inline-flex; background:var(--ivory-2); border-radius:10px; padding:3px; margin-inline-start:auto;}
 .view-toggle button{width:38px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--ink-soft);}
 .view-toggle button.active{background:#fff; color:var(--ink); box-shadow:0 1px 6px rgba(36,28,40,.15);}
@@ -933,7 +939,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
   .card .body{padding:9px 10px 10px; gap:4px;}
   .card .body h4{font-size:13px; line-height:1.4; min-height:2.8em;}
   .price{font-size:15px;}
-  .price-old{font-size:11.5px;}
+  .price-old{font-size:12.5px;}
   .price-row{gap:6px; flex-wrap:wrap;}
   .save-line{font-size:11px; padding:1px 8px; margin-top:2px;}
   .pf-card-meta{font-size:11px;}
@@ -1040,7 +1046,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 <footer>
   <div class="wrap">
     <div class="brand">Amer Shop</div>
-    <p>ألعاب أطفال · طرح · perfumes · ساعات</p>
+    <p id="footerCats">ألعاب أطفال · طرح · عطور · ساعات</p>
     <div class="footer-contact">
       <p>📍 سلامون القماش، عزبة الشعراء، بجوار بقالة الشيخ إبراهيم رزق</p>
       <p>📞 <a href="tel:+201099097240" dir="ltr">0109 909 7240</a> · <a href="https://wa.me/201099097240" target="_blank" rel="noopener">واتساب</a></p>
@@ -1075,6 +1081,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
       <div class="field"><label>المدينة</label><input type="text" id="coCity"></div>
       <div class="field"><label>الشارع / الحي</label><input type="text" id="coStreet"></div>
       <div class="field"><label>ملاحظات (اختياري)</label><input type="text" id="coNotes"></div>
+      <div class="hp-field" aria-hidden="true"><label for="coHpField">Extra</label><input type="text" id="coHpField" name="as_hp_field" tabindex="-1" autocomplete="off"></div>
       <label class="gift-opt"><input type="checkbox" id="coGift"> <span>🎁 تغليف كهدية</span> <b id="coGiftPrice"></b></label>
       <div class="field hidden" id="coGiftMsgWrap">
         <label>رسالة الإهداء (اختياري)</label>
@@ -1110,6 +1117,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
     <div class="co-foot">
       <button class="btn-pill btn-whatsapp" id="coSubmit">أرسل الطلب على واتساب</button>
       <p>هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
+      <p style="font-weight:800; color:var(--ink);">الدفع: فودافون كاش أو عند الاستلام</p>
     </div>
   </div>
 </div>
@@ -1536,9 +1544,57 @@ function noImagePlaceholder(){
 }
 const CAT_LABELS = {toys:'ألعاب أطفال', women:'إكسسوارات حريمي', men:'إكسسوارات رجالي'};
 const CAT_CLASS = {toys:'toys', women:'women', men:'men'};
+/* أسماء الأقسام للعرض بالعربي (من غير ما نلمس بيانات المتجر) */
+const CAT_NAME_AR = {perfumes:'عطور', perfume:'عطور', beauty:'عناية وتجميل', toys:'ألعاب أطفال', watches:'ساعات'};
+function arLabel(name){
+  const n = String(name==null ? '' : name).trim();
+  if(!n) return '';
+  return CAT_NAME_AR[n.toLowerCase()] || n;
+}
+function catLabel(c){ return arLabel(c && c.name) || (c && c.key) || ''; }
 function catName(key){
-  const fromDb = (CATEGORIES.find(c=>c.key===key)||{}).name;
-  return fromDb || CAT_LABELS[key] || key;
+  const c = CATEGORIES.find(x=>x.key===key) || {};
+  return arLabel(c.name) || CAT_LABELS[key] || key;
+}
+function syncFooterCats(){
+  const el = document.getElementById('footerCats');
+  if(!el || !CATEGORIES.length) return;
+  el.textContent = CATEGORIES.map(c=>catLabel(c)).filter(Boolean).join(' · ');
+}
+/* ---------- بحث ذكي: مرادفات + أقسام ---------- */
+const SEARCH_GROUPS = [
+  {words:['عطر','عطور','عطورات','برفان','برفيوم','بيرفيوم','بارفان','perfume','perfumes'], cats:['perfume','perfumes']},
+  {words:['بخور','عود','عوده'], cats:['perfume','perfumes']},
+  {words:['لعبه','العاب','لعبة','ألعاب','تويز','toys','بلايستيشن'], cats:['toys']},
+  {words:['ساعه','ساعة','ساعات','watch','watches'], cats:['men','watches']},
+  {words:['حجاب','طرح','طرحة','طرحه','خمار','شال','ايشارب','إيشارب','بندانه','بندانة'], cats:['Hijab','hijab']},
+  {words:['مكياج','بيوتي','عناية','كريم','سكين كير','beauty'], cats:['Beauty','beauty']},
+  {words:['هديه','هدية','هدايا','جيفت','gift','present'], gift:true},
+];
+function subNameOf(p){
+  if(!p || !p.subcategory_id) return '';
+  const s = (typeof SUBCATEGORIES!=='undefined' ? SUBCATEGORIES : []).find(x=>x.id===p.subcategory_id);
+  return s ? s.name : '';
+}
+function productSearchText(p){
+  const kw = Array.isArray(p.keywords) ? p.keywords.join(' ') : (p.keywords||'');
+  return normAr([p.name, kw, p.description, catName(p.category), subNameOf(p)].filter(Boolean).join(' '));
+}
+function searchFilter(list, raw){
+  const q = normAr(raw);
+  if(!q) return list;
+  const words = q.split(' ').filter(Boolean);
+  const out = [];
+  const seen = new Set();
+  const push = p=>{ if(p && !seen.has(p.id)){ seen.add(p.id); out.push(p); } };
+  list.forEach(p=>{ const t = productSearchText(p); if(words.every(w=>t.includes(w))) push(p); });
+  SEARCH_GROUPS.forEach(g=>{
+    const hit = g.words.some(w=>{ const nw = normAr(w); return !!nw && (nw===q || nw.includes(q) || q.includes(nw)); });
+    if(!hit) return;
+    if(g.cats) list.forEach(p=>{ if(g.cats.includes(String(p.category||''))) push(p); });
+    if(g.gift) list.filter(p=> Number(p.price)>0 && p.status!=='out').sort((a,b)=>(b.views||0)-(a.views||0)).forEach(push);
+  });
+  return out;
 }
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -1739,7 +1795,8 @@ function renderCart(){
     </div>`).join('');
   const total = lines.reduce((s,l)=>s+Number(l.p.price)*l.qty,0);
   foot.innerHTML = `<div class="cart-total"><span>الإجمالي</span><span>${fmtPrice(total)}</span></div>
-    <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="goCheckout">إتمام الطلب</button>`;
+    <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="goCheckout">إتمام الطلب</button>
+    <p style="font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center;">الدفع: فودافون كاش أو عند الاستلام</p>`;
   body.querySelectorAll('[data-cq]').forEach(b=>b.onclick = ()=>{
     const c = getCart(); const idx = Number(b.dataset.cq); const ln = lines[idx];
     const it = c.find(x=>cartKeyEq(x,{id:ln.p.id, color:ln.color}));
@@ -1824,7 +1881,26 @@ function buildOrderMessage(o){
   return msg;
 }
 
+/* حماية الطلبات: فخ للبوتات + حد أقصى من نفس الجهاز */
+const ORDER_GUARD = {max:3, windowMs:10*60*1000};
+function orderGuardTimes(){
+  try{
+    const now = Date.now();
+    return (JSON.parse(localStorage.getItem('as_orders_ts')||'[]')||[]).filter(t=> now - t < ORDER_GUARD.windowMs);
+  }catch(e){ return []; }
+}
+function orderGuardBlocked(){ return orderGuardTimes().length >= ORDER_GUARD.max; }
+function orderGuardMark(){
+  try{
+    const arr = orderGuardTimes(); arr.push(Date.now());
+    localStorage.setItem('as_orders_ts', JSON.stringify(arr));
+  }catch(e){}
+}
+
 document.getElementById('coSubmit').onclick = async ()=>{
+  const hpField = document.getElementById('coHpField');
+  if(hpField && hpField.value.trim()) return;
+  if(orderGuardBlocked()){ toast('بعتّ كذا طلب ورا بعض. استنى شوية وجرب تاني أو كلّمنا على واتساب'); return; }
   const name = document.getElementById('coName').value.trim();
   const phone = document.getElementById('coPhone').value.trim();
   const gov = document.getElementById('coGov').value;
@@ -1856,6 +1932,7 @@ document.getElementById('coSubmit').onclick = async ()=>{
     }
     if(error) throw error;
   }catch(e){ toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
+  orderGuardMark();
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
   const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'الدفع عند الاستلام'), payRef});
   saveCart([]); closeModal('checkoutModal');
@@ -2220,6 +2297,7 @@ async function renderHome(){
   try{
     await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner(), loadRatings()]);
     ensureCategoryCoverage();
+    syncFooterCats();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل الموقع، تحقق من اتصال الإنترنت وحاول مرة أخرى', renderHome);
     bindRetry(renderHome);
@@ -2236,7 +2314,7 @@ async function renderHome(){
       <div class="pane"></div>
       ${count ? `<em class="wc-count">${count} منتج</em>` : ''}
       ${!img ? decorIcon : ''}
-      <h3>${esc(c.name)}</h3>
+      <h3>${esc(catLabel(c))}</h3>
       <span>تسوّق الآن ⟵</span>
     </div>`;
   }).join('');
@@ -2310,6 +2388,12 @@ async function renderHome(){
         </div>
       </div>
     </section>
+    <section class="wrap home-search-wrap">
+      <form class="pp-search-box" id="homeSearchForm" role="search" autocomplete="off">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="homeSearchInput" placeholder="ابحث عن منتج..." autocomplete="off" enterkeyhint="search">
+      </form>
+    </section>
     ${campaignBanners()}
     ${giftEnabled() ? `<section class="wrap">
       <a href="#/gifts" class="gift-cta">
@@ -2345,6 +2429,16 @@ async function renderHome(){
   document.querySelectorAll('[data-goto]').forEach(el=>{
     el.onclick = ()=> location.hash = '#/'+el.dataset.goto;
   });
+  const homeSearchForm = document.getElementById('homeSearchForm');
+  if(homeSearchForm){
+    homeSearchForm.onsubmit = (e)=>{
+      e.preventDefault();
+      const q = document.getElementById('homeSearchInput').value.trim();
+      if(!q) return;
+      window.__pendingSearch = q;
+      location.hash = '#/products';
+    };
+  }
   bindWishButtons();
   startCampTimers();
 }
@@ -2417,7 +2511,7 @@ function productCard(p, opts){
       ${(()=>{const r=getRatingInfo(p.id); return r.count ? starsHtml(r.avg, r.count) : '';})()}
       <div class="price-row">
         <span class="price">${priceLabel(p)}</span>
-        ${hasDiscount ? `<span class="price-old">${fmtPrice(p.old_price)}</span>` : ''}
+        ${hasDiscount ? `<span class="price-old">بدل ${fmtPrice(p.old_price)}</span>` : ''}
       </div>
       ${hasDiscount ? `<span class="save-line">وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
       ${(opts && opts.showEnd && hasDiscount && offerShort(p)) ? `<div class="end-line">${offerShort(p)}</div>` : ''}
@@ -2480,6 +2574,7 @@ async function renderProducts(params){
   try{
     await Promise.all([loadCategories(), loadSubcategories(), loadProducts(), loadRatings()]);
     ensureCategoryCoverage();
+    syncFooterCats();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل المنتجات، تحقق من اتصال الإنترنت', ()=>renderProducts(params));
     bindRetry(()=>renderProducts(params));
@@ -2487,7 +2582,8 @@ async function renderProducts(params){
   }
   let cat = params.get('cat') || '';
   let subcat = params.get('subcat') || '';
-  let search = '';
+  let search = window.__pendingSearch || '';
+  window.__pendingSearch = '';
   let sort = 'newest';
   let maxPrice = '';
   let visibleCount = (window.__vc && window.__vc.h===location.hash) ? window.__vc.n : 16;
@@ -2554,10 +2650,7 @@ async function renderProducts(params){
     if(offersOnly) list = list.filter(p=>isDiscountActive(p));
     if(cat) list = list.filter(p=>inCat(p,cat));
     if(subcat) list = list.filter(p=> p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat)));
-    if(search){
-      const q = normAr(search);
-      list = list.filter(p=> normAr(p.name).includes(q) || normAr(p.keywords).includes(q) || normAr(p.description).includes(q) || normAr(catName(p.category)).includes(q));
-    }
+    if(search) list = searchFilter(list, search);
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
     if(sort==='newest') list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
     if(sort==='price_asc') list.sort((a,b)=>(a.price||0)-(b.price||0));
@@ -2570,17 +2663,25 @@ async function renderProducts(params){
     document.querySelectorAll('[data-view]').forEach(b=> b.classList.toggle('active', b.dataset.view===view));
     document.getElementById('resultsGrid').innerHTML = list.length
       ? visible.map(p=>productCard(p, {showEnd: offersOnly})).join('')
-      : `<div class="state-msg" style="grid-column:1/-1"><div class="big">🔍</div>لا توجد منتجات مطابقة</div>`;
+      : `<div class="state-msg" style="grid-column:1/-1"><div class="big">🔍</div>${search ? `مفيش نتائج مطابقة لـ«${esc(search)}»` : 'لا توجد منتجات مطابقة'}</div>`;
 
     const oc = document.getElementById('offersChip'); if(oc) oc.classList.toggle('on', offersOnly);
     const ph = document.querySelector('.pp-head h2'); if(ph) ph.textContent = offersOnly ? '🔥 العروض' : 'كل المنتجات';
     lastList = list;
     drawMoreState();
+    const lmWrap = document.getElementById('loadMoreWrap');
+    if(lmWrap && !list.length && search){
+      const sugg = PRODUCTS.filter(p=> p.status!=='out' && Number(p.price)>0).sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,4);
+      const waNumFb = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
+      lmWrap.innerHTML = (sugg.length ? `<div class="sugg-title">ممكن يعجبك بدل كده:</div><div class="grid">${sugg.map(p=>productCard(p)).join('')}</div>` : '') +
+        (waNumFb ? `<a class="btn-pill btn-whatsapp" style="margin-top:16px; display:inline-flex" href="https://wa.me/${waNumFb}?text=${encodeURIComponent('بدور على: '+search)}" target="_blank" rel="noopener">اسأل على واتساب</a>` : '');
+      bindWishButtons();
+    }
 
     document.querySelectorAll('.chip-row > .chip[data-cat]').forEach(c=>c.classList.toggle('active', c.dataset.cat===cat));
     drawSubcatRow();
     bindWishButtons();
-    document.getElementById('resultsCount').textContent = `${list.length} منتج`;
+    document.getElementById('resultsCount').textContent = (list.length ? `${list.length} منتج` : (search ? 'مفيش نتائج' : '0 منتج'));
   }
 
   viewEl.innerHTML = `
@@ -2607,7 +2708,7 @@ async function renderProducts(params){
       <div class="chip-row scroll">
         ${(offersCount || offersOnly) ? `<button type="button" class="chip chip-offers ${offersOnly?'on':''}" id="offersChip">🔥 العروض</button>` : ''}
         <button class="chip ${cat===''?'active':''}" data-cat="">الكل</button>
-        ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(c.name)}</button>`).join('')}
+        ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(catLabel(c))}</button>`).join('')}
       </div>
       <div class="sub-wrap hidden" id="subWrap">
         <button type="button" class="sub-arrow l" data-dir="-1" aria-label="يسار">‹</button>
@@ -2631,11 +2732,11 @@ async function renderProducts(params){
   if(campClear) campClear.onclick = ()=>{ campId = ''; const bar = document.getElementById('campBar'); if(bar) bar.remove(); visibleCount = PAGE_SIZE; syncUrl(); draw(); };
   let searchTimer;
   const searchInput = document.getElementById('searchInput');
+  if(search) searchInput.value = search;
   const suggestBox = document.getElementById('searchSuggestions');
   function showSuggestions(q){
     if(!q){ suggestBox.classList.add('hidden'); return; }
-    const nq = normAr(q);
-    const matches = PRODUCTS.filter(p=> normAr(p.name).includes(nq) || normAr(p.keywords).includes(nq)).slice(0,5);
+    const matches = searchFilter(PRODUCTS, q).slice(0,5);
     if(!matches.length){ suggestBox.classList.add('hidden'); return; }
     suggestBox.innerHTML = matches.map(p=>`
       <a href="#/product/${p.id}" class="suggest-item">
@@ -2752,12 +2853,12 @@ async function renderProductDetail(id){
         ${images.length>1 ? `<div class="pd-thumbs">${images.map((im,i)=>`<img src="${esc(im)}" class="${i===0?'active':''}" data-i="${i}">`).join('')}</div>` : ''}
       </div>
       <div class="pd-info">
-        <div class="pd-meta"><span>${esc(catNameStr)}</span>·<span id="pdViews">👁 ${p.views||0} مشاهدة</span></div>
+        <div class="pd-meta"><span>${esc(catNameStr)}</span>${Number(p.views||0)>=100 ? `·<span id="pdViews">👁 ${Number(p.views).toLocaleString('ar-EG')} مشاهدة</span>` : ''}</div>
         <h1>${esc(p.name)}</h1>
         ${(()=>{const r=getRatingInfo(p.id); return r.count ? `<div style="margin-bottom:8px;">${starsHtml(r.avg, r.count, 'lg')}</div>` : '';})()}
         <div class="pd-price-row">
           <span class="pd-price ${hasDiscount?'sale':''}">${priceLabel(p)}</span>
-          ${hasDiscount ? `<span class="price-old" style="font-size:16px">${fmtPrice(p.old_price)}</span><span class="deal-tag">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
+          ${hasDiscount ? `<span class="price-old" style="font-size:16px">بدل ${fmtPrice(p.old_price)}</span><span class="deal-tag">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
         ${hasDiscount ? `<div class="deal-save"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
         ${hasDiscount && offerCountdownText(p) ? `<div class="offer-countdown">⏰ ${offerCountdownText(p)}</div>` : ''}
@@ -2775,8 +2876,8 @@ async function renderProductDetail(id){
         <div style="margin-top:16px;">
           ${getRatedSet().includes(p.id)
             ? `<p style="font-size:13px; color:var(--ink-soft);">شكرًا لتقييمك هذا المنتج ✔</p>`
-            : `<p style="font-size:13px; font-weight:700; margin-bottom:4px;">قيّم هذا المنتج</p>
-               <div class="rate-widget" id="rateWidget">
+            : `<button type="button" class="rate-open" id="rateOpen">★ قيّم هذا المنتج</button>
+               <div class="rate-widget hidden" id="rateWidget">
                  ${[1,2,3,4,5].map(n=>`<span class="rate-star" data-star="${n}">★</span>`).join('')}
                </div>`}
         </div>
@@ -2822,7 +2923,7 @@ async function renderProductDetail(id){
     const bar = document.createElement('div');
     bar.id = 'buyBar'; bar.className = 'buy-bar';
     bar.innerHTML = `
-      <div class="bb-price">${Number(p.price)>0 ? `<b>${fmtPrice(p.price)}</b>${hasDiscount ? `<s>${fmtPrice(p.old_price)}</s>` : ''}` : '<b>—</b>'}</div>
+      <div class="bb-price">${Number(p.price)>0 ? `<b>${fmtPrice(p.price)}</b>${hasDiscount ? `<span class="price-old">بدل ${fmtPrice(p.old_price)}</span>` : ''}` : '<b>—</b>'}</div>
       ${(p.status!=='out' && Number(p.price)>0) ? `<button type="button" class="bb-add" id="bbAdd">أضف للسلة</button>` : `<span class="bb-out">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد'}</span>`}
       ${waNum ? `<button type="button" class="bb-wa" id="bbWa" aria-label="واتساب">${ICON_WHATSAPP}</button>` : ''}
       <button type="button" class="bb-cart" id="bbCart" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11l1 12.5H5.5Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-badge hidden" data-cart-count>0</span></button>`;
@@ -2897,6 +2998,12 @@ async function renderProductDetail(id){
     btn.classList.toggle('active', active);
     btn.textContent = active ? '♥' : '♡';
     toast(active ? 'أضيف للمفضلة' : 'أزيل من المفضلة');
+  };
+  const rateOpenBtn = document.getElementById('rateOpen');
+  if(rateOpenBtn) rateOpenBtn.onclick = ()=>{
+    rateOpenBtn.classList.add('hidden');
+    const rw = document.getElementById('rateWidget');
+    if(rw) rw.classList.remove('hidden');
   };
   const rateWidget = document.getElementById('rateWidget');
   if(rateWidget){
@@ -3113,6 +3220,7 @@ async function renderGiftFinder(){
   try{
     await Promise.all([loadCategories(), loadProducts(), loadRatings(), loadSettings()]);
     ensureCategoryCoverage();
+    syncFooterCats();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل مساعد الهدايا، تحقق من اتصال الإنترنت', renderGiftFinder);
     bindRetry(renderGiftFinder);
@@ -3181,7 +3289,7 @@ async function renderGiftFinder(){
               <div class="gf-feature-body">
                 <h3>${esc(f.name)}</h3>
                 ${fr.count ? starsHtml(fr.avg, fr.count) : ''}
-                <div class="price-row" style="margin:8px 0;"><span class="price">${fmtPrice(f.price)}</span>${fDisc ? `<span class="price-old">${fmtPrice(f.old_price)}</span>` : ''}</div>
+                <div class="price-row" style="margin:8px 0;"><span class="price">${fmtPrice(f.price)}</span>${fDisc ? `<span class="price-old">بدل ${fmtPrice(f.old_price)}</span>` : ''}</div>
                 <div class="gf-reasons">${why(f).map(x=>`<span class="gf-chip">${esc(x)}</span>`).join('')}</div>
                 <span class="btn-pill btn-gold" style="padding:9px 18px; font-size:13.5px;">عرض التفاصيل</span>
               </div>
@@ -4213,6 +4321,7 @@ async function renderAdminGifts(){
   try{
     await Promise.all([loadProducts(), loadCategories(), loadSettings()]);
     ensureCategoryCoverage();
+    syncFooterCats();
   }catch(e){
     document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل مساعد الهدايا', renderAdminGifts);
     bindRetry(renderAdminGifts);

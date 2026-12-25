@@ -19,7 +19,7 @@
 })();
 </script>
 <title>Amer Shop | متجر عامر</title>
-<meta name="description" content="Amer Shop - ألعاب أطفال، إكسسوارات حريمي، إكسسوارات رجالي">
+<meta name="description" content="Amer Shop - ألعاب أطفال، طرح، عطور، ساعات">
 <meta name="theme-color" content="#241C28">
 
 <!-- Favicon & App Icons -->
@@ -28,7 +28,7 @@
 
 <!-- Open Graph / Social Share -->
 <meta property="og:title" content="Amer Shop">
-<meta property="og:description" content="ألعاب أطفال، إكسسوارات حريمي، إكسسوارات رجالي">
+<meta property="og:description" content="ألعاب أطفال، طرح، عطور، ساعات">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://mcvfblcvczqhqhovwzik.supabase.co/storage/v1/object/public/products/97ffcc36-9f00-4901-84d8-afdeca9931fa/06866a39-ca05-48ad-9731-5ce314e51e06.jpeg">
 <meta property="og:image:alt" content="Amer Shop">
@@ -304,6 +304,9 @@ footer{background:var(--ink); color:#fff; padding:32px 0 20px; text-align:center
 footer .brand{justify-content:center; color:#fff; margin-bottom:10px;}
 footer a{opacity:.8;}
 footer a:hover{opacity:1; color:var(--gold-soft);}
+footer .footer-contact{max-width:460px; margin:14px auto 0; font-size:13.5px; line-height:1.95;}
+footer .footer-contact p{margin:0;}
+footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-offset:3px;}
 
 /* ===================== Loading / empty states ===================== */
 .state-msg{text-align:center; padding:50px 20px; color:var(--ink-soft);}
@@ -385,6 +388,16 @@ footer a:hover{opacity:1; color:var(--gold-soft);}
 .field textarea{min-height:80px; resize:vertical;}
 .modal-close{position:absolute; top:16px; inset-inline-end:16px; font-size:20px; width:34px; height:34px; border-radius:50%; background:var(--ivory-2);}
 .modal-box{position:relative;}
+
+/* ===================== Checkout modal: ثابت الرأس والذيل، الوسط بيسكرول ===================== */
+#checkoutModal{padding:10px;}
+#checkoutModal .modal-box{max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); padding:0; display:flex; flex-direction:column; overflow:hidden;}
+#checkoutModal .co-head{flex:0 0 auto; padding:18px 20px 8px;}
+#checkoutModal .co-head h3{font-family:var(--font-display); font-size:21px; margin:0;}
+#checkoutModal .co-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 20px 10px;}
+#checkoutModal .co-foot{flex:0 0 auto; padding:12px 20px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#fff; box-shadow:0 -6px 16px rgba(36,28,40,.07);}
+#checkoutModal .co-foot p{font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center;}
+#checkoutModal .co-foot .btn-pill{width:100%; justify-content:center;}
 
 /* ===================== Cart drawer ===================== */
 .drawer-overlay{position:fixed; inset:0; background:rgba(36,28,40,.5); z-index:210; opacity:0; pointer-events:none; transition:opacity .25s;}
@@ -956,8 +969,9 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
       <a href="#/" data-route="home">الرئيسية</a>
       <a href="#/products" data-route="products">كل المنتجات</a>
       <a href="#/products?cat=toys" data-route="cat">ألعاب أطفال</a>
-      <a href="#/products?cat=women" data-route="cat">إكسسوارات حريمي</a>
-      <a href="#/products?cat=men" data-route="cat">إكسسوارات رجالي</a>
+      <a href="#/products?cat=Hijab" data-route="cat">طرح</a>
+      <a href="#/products?cat=perfume" data-route="cat">perfumes</a>
+      <a href="#/products?cat=men" data-route="cat">ساعات</a>
       <a href="#/gifts" data-route="gifts" id="navGiftLink">🎁 مساعد الهدايا</a>
       <a href="#/wishlist" data-route="wishlist">❤️ المفضلة</a>
     </nav>
@@ -1009,7 +1023,12 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 <footer>
   <div class="wrap">
     <div class="brand">Amer Shop</div>
-    <p>ألعاب أطفال · إكسسوارات حريمي · إكسسوارات رجالي</p>
+    <p>ألعاب أطفال · طرح · perfumes · ساعات</p>
+    <div class="footer-contact">
+      <p>📍 سلامون القماش، عزبة الشعراء، بجوار بقالة الشيخ إبراهيم رزق</p>
+      <p>📞 <a href="tel:+201099097240" dir="ltr">0109 909 7240</a> · <a href="https://wa.me/201099097240" target="_blank" rel="noopener">واتساب</a></p>
+      <p>📷 <a href="https://www.instagram.com/amer__prestige/" target="_blank" rel="noopener" dir="ltr">@amer__prestige</a></p>
+    </div>
     <div class="social-row" id="footerSocial" style="justify-content:center; margin-top:14px;"></div>
     <p style="margin-top:16px; opacity:.6;">© <span id="year"></span> Amer Shop. جميع الحقوق محفوظة.</p>
   </div>
@@ -1028,23 +1047,29 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 <!-- Checkout modal -->
 <div class="modal-overlay" id="checkoutModal">
   <div class="modal-box">
-    <button class="modal-close" data-close="checkoutModal">✕</button>
-    <h3>إتمام الطلب</h3>
-    <div class="field"><label>الاسم</label><input type="text" id="coName"></div>
-    <div class="field"><label>رقم الموبايل</label><input type="tel" id="coPhone"></div>
-    <div class="field"><label>المحافظة</label><select id="coGov"></select></div>
-    <div class="field"><label>المدينة</label><input type="text" id="coCity"></div>
-    <div class="field"><label>الشارع / الحي</label><input type="text" id="coStreet"></div>
-    <div class="field"><label>ملاحظات (اختياري)</label><input type="text" id="coNotes"></div>
-    <label class="gift-opt"><input type="checkbox" id="coGift"> <span>🎁 تغليف كهدية</span> <b id="coGiftPrice"></b></label>
-    <div class="field hidden" id="coGiftMsgWrap">
-      <label>رسالة الإهداء (اختياري)</label>
-      <textarea id="coGiftMsg" maxlength="200" placeholder="اكتب الكلمة اللي هتتكتب على كارت الهدية..."></textarea>
-      <div style="font-size:12px; color:var(--ink-soft); margin-top:4px;" id="coGiftCount">0/200</div>
+    <div class="co-head">
+      <button class="modal-close" data-close="checkoutModal">✕</button>
+      <h3>إتمام الطلب</h3>
     </div>
-    <div class="co-summary" id="coSummary"></div>
-    <button class="btn-pill btn-whatsapp" style="width:100%; justify-content:center" id="coSubmit">أرسل الطلب على واتساب</button>
-    <p style="font-size:12.5px; color:var(--ink-soft); margin-top:10px; text-align:center;">هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
+    <div class="co-scroll" id="coScroll">
+      <div class="field"><label>الاسم</label><input type="text" id="coName"></div>
+      <div class="field"><label>رقم الموبايل</label><input type="tel" id="coPhone" inputmode="tel" autocomplete="tel"></div>
+      <div class="field"><label>المحافظة</label><select id="coGov"></select></div>
+      <div class="field"><label>المدينة</label><input type="text" id="coCity"></div>
+      <div class="field"><label>الشارع / الحي</label><input type="text" id="coStreet"></div>
+      <div class="field"><label>ملاحظات (اختياري)</label><input type="text" id="coNotes"></div>
+      <label class="gift-opt"><input type="checkbox" id="coGift"> <span>🎁 تغليف كهدية</span> <b id="coGiftPrice"></b></label>
+      <div class="field hidden" id="coGiftMsgWrap">
+        <label>رسالة الإهداء (اختياري)</label>
+        <textarea id="coGiftMsg" maxlength="200" placeholder="اكتب الكلمة اللي هتتكتب على كارت الهدية..."></textarea>
+        <div style="font-size:12px; color:var(--ink-soft); margin-top:4px;" id="coGiftCount">0/200</div>
+      </div>
+      <div class="co-summary" id="coSummary"></div>
+    </div>
+    <div class="co-foot">
+      <button class="btn-pill btn-whatsapp" id="coSubmit">أرسل الطلب على واتساب</button>
+      <p>هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
+    </div>
   </div>
 </div>
 
@@ -1415,12 +1440,46 @@ function toast(msg){
 }
 function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
+/* الطلب اللي اتكتب فيه حاجة مايتقفلش بالغلط لو دوست بره الفورم */
+function checkoutDirty(){
+  if(['coName','coPhone','coCity','coStreet','coNotes','coGiftMsg'].some(id=>{ const el=document.getElementById(id); return el && String(el.value||'').trim(); })) return true;
+  const gov = document.getElementById('coGov');
+  if(gov && gov.value) return true;
+  const g = document.getElementById('coGift');
+  return !!(g && g.checked);
+}
 document.addEventListener('click', e=>{
   const c = e.target.closest('[data-close]');
-  if(c) closeModal(c.dataset.close);
-  if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
+  if(c){
+    if(c.dataset.close==='checkoutModal' && checkoutDirty() && !confirm('هتقفل الطلب وتفقد اللي كتبته؟')) return;
+    closeModal(c.dataset.close);
+    return;
+  }
+  if(e.target.classList.contains('modal-overlay')){
+    if(e.target.id==='checkoutModal' && checkoutDirty()){ toast('الطلب لسه مفتوح، اقفله من ✕ لو مش عايز تكمّل'); return; }
+    e.target.classList.remove('open');
+  }
 });
 function fmtPrice(n){ return Number(n||0).toLocaleString('ar-EG') + ' ج.م'; }
+function priceLabel(p){ return (p && Number(p.price) > 0) ? fmtPrice(p.price) : 'السعر عند الطلب'; }
+/* حساب الإنستجرام الرسمي (الرابط القديم amer__shop_ مش موجود) */
+const IG_FALLBACK = 'https://www.instagram.com/amer__prestige/';
+function igUrl(){
+  const u = ((typeof SETTINGS!=='undefined' && SETTINGS && SETTINGS.instagram) || '').trim();
+  return (!u || /amer__shop_/i.test(u)) ? IG_FALLBACK : u;
+}
+/* توحيد الحروف العربية في البحث: ة/ه، أ/إ/آ/ا، ى/ي، والتشكيل */
+function normAr(s){
+  return String(Array.isArray(s) ? s.join(' ') : (s||''))
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,' ')
+    .replace(/[أإآٱ]/g,'ا')
+    .replace(/[ىئ]/g,'ي')
+    .replace(/ؤ/g,'و')
+    .replace(/ة/g,'ه')
+    .replace(/\s+/g,' ')
+    .trim()
+    .toLowerCase();
+}
 function fmtDate(iso){ return iso ? new Date(iso).toLocaleDateString('ar-EG') : '—'; }
 const ICON_WHATSAPP = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.7-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.34.44-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.9-2.18-.24-.58-.48-.5-.66-.5-.17 0-.37-.02-.56-.02-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.7-.7 1.94-1.37.24-.67.24-1.25.17-1.37-.07-.12-.26-.2-.56-.35z"/><path d="M12 2.5C6.75 2.5 2.5 6.75 2.5 12c0 1.77.48 3.42 1.32 4.84L2.5 21.5l4.8-1.26A9.44 9.44 0 0 0 12 21.5c5.25 0 9.5-4.25 9.5-9.5S17.25 2.5 12 2.5Zm0 17.2c-1.55 0-3-.42-4.24-1.14l-.3-.18-2.85.75.76-2.78-.2-.29A7.68 7.68 0 0 1 4.3 12c0-4.25 3.46-7.7 7.7-7.7 4.25 0 7.7 3.45 7.7 7.7 0 4.25-3.45 7.7-7.7 7.7Z"/></svg>`;
 const ICON_INSTAGRAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>`;
@@ -1468,13 +1527,25 @@ function addRecentlyViewed(id){
 
 /* ---------- السلة (محفوظة على الجهاز فقط) ---------- */
 const EGYPT_GOVERNORATES = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
-document.getElementById('coGov').innerHTML = EGYPT_GOVERNORATES.map(g=>`<option>${g}</option>`).join('');
+document.getElementById('coGov').innerHTML = '<option value="" selected>اختار المحافظة</option>' + EGYPT_GOVERNORATES.map(g=>`<option value="${g}">${g}</option>`).join('');
+function normalizeArabicDigits(s){
+  return String(s||'').replace(/[٠-٩]/g, d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+}
+/* أرقام مصر: 010/011/012/015 + 8 أرقام، مع أو بدون 0020 أو +20 أو الصفر */
+function validEgyptPhone(raw){
+  let d = normalizeArabicDigits(raw).replace(/[^0-9]/g,'');
+  if(d.startsWith('0020')) d = d.slice(4);
+  else if(d.startsWith('20')) d = d.slice(2);
+  if(d.startsWith('0')) d = d.slice(1);
+  return /^1[0125]\d{8}$/.test(d);
+}
 function getCart(){
   try{ return JSON.parse(localStorage.getItem('as_cart')||'[]'); }catch(e){ return []; }
 }
 function saveCart(c){ localStorage.setItem('as_cart', JSON.stringify(c)); updateCartBadge(); }
 function cartKeyEq(a,b){ return a.id===b.id && (a.color||null)===(b.color||null); }
 function addToCart(p, qty, color){
+  if(!(Number(p.price) > 0)) return false; /* منتج لسه من غير سعر ماينفعش يتحط في السلة */
   const c = getCart();
   const item = {id:p.id, qty, color: color||null};
   const ex = c.find(x=>cartKeyEq(x,item));
@@ -1611,6 +1682,7 @@ function renderCart(){
   document.getElementById('goCheckout').onclick = ()=>{
     const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
     if(!wa){ toast('رقم واتساب المتجر لسه مش متضبط'); return; }
+    if(!(total > 0)){ toast('في منتج سعره لسه مش متحدد، كلّمنا على واتساب ونظبطهولك'); return; }
     closeCart(); updateCheckoutSummary(); openModal('checkoutModal');
   };
 }
@@ -1662,9 +1734,11 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const city = document.getElementById('coCity').value.trim();
   const street = document.getElementById('coStreet').value.trim();
   const notes = document.getElementById('coNotes').value.trim();
-  if(!name || !phone || !city || !street){ toast('اكتب الاسم والموبايل والمدينة والشارع'); return; }
+  if(!name || !phone || !city || !street || !gov){ toast('اكتب الاسم والموبايل والمحافظة والمدينة والشارع'); return; }
+  if(!validEgyptPhone(phone)){ toast('رقم الموبايل مش مظبوط، اكتبه زي 01012345678'); document.getElementById('coPhone').focus(); return; }
   const {lines, gift, wrap, total} = checkoutTotals();
   if(!lines.length){ toast('السلة فاضية'); return; }
+  if(!(Number(total) > 0)){ toast('في منتج سعره لسه مش متحدد، كلّمنا على واتساب ونظبطهولك'); return; }
   const giftMsg = gift ? document.getElementById('coGiftMsg').value.trim().slice(0,200) : '';
   const btn = document.getElementById('coSubmit'); if(btn.disabled) return;
   btn.disabled = true; btn.textContent = 'جارِ الإرسال...';
@@ -1688,6 +1762,8 @@ document.getElementById('coSubmit').onclick = async ()=>{
   document.getElementById('coGift').checked = false;
   document.getElementById('coGiftMsg').value = '';
   document.getElementById('coGiftCount').textContent = '0/200';
+  ['coName','coPhone','coCity','coStreet','coNotes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('coGov').value = '';
   btn.disabled = false; btn.textContent = 'أرسل الطلب على واتساب';
   location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
 };
@@ -1839,9 +1915,16 @@ function renderFooterSocial(){
   if(!el) return;
   el.innerHTML = `
     ${SETTINGS.whatsapp ? `<a class="icon-btn icon-whatsapp" href="https://wa.me/${esc(SETTINGS.whatsapp.replace(/[^0-9]/g,''))}" target="_blank" aria-label="واتساب">${ICON_WHATSAPP}</a>` : ''}
-    ${SETTINGS.instagram ? `<a class="icon-btn icon-instagram" href="${esc(SETTINGS.instagram)}" target="_blank" aria-label="انستجرام">${ICON_INSTAGRAM}</a>` : ''}
+    ${SETTINGS.instagram ? `<a class="icon-btn icon-instagram" href="${esc(igUrl())}" target="_blank" aria-label="انستجرام">${ICON_INSTAGRAM}</a>` : ''}
     ${SETTINGS.facebook ? `<a class="icon-btn icon-facebook" href="${esc(SETTINGS.facebook)}" target="_blank" aria-label="فيسبوك">${ICON_FACEBOOK}</a>` : ''}
   `;
+}
+/* أي منتج في قسم مش موجود في جدول الأقسام يظهر كقسم، عشان الكل = مجموع الأقسام */
+function ensureCategoryCoverage(){
+  if(!Array.isArray(CATEGORIES) || !Array.isArray(PRODUCTS)) return;
+  const known = new Set(CATEGORIES.map(c=>c.key));
+  const extra = [...new Set(PRODUCTS.map(p=>p.category).filter(k=>k && !known.has(k)))];
+  extra.forEach((k,i)=>{ CATEGORIES.push({id:'auto-'+k, key:k, name:k, order_index:900+i, _auto:true}); });
 }
 let RATINGS_MAP = {};
 async function loadRatings(){
@@ -2034,6 +2117,7 @@ async function renderHome(){
   viewEl.innerHTML = skeletonHome();
   try{
     await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner(), loadRatings()]);
+    ensureCategoryCoverage();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل الموقع، تحقق من اتصال الإنترنت وحاول مرة أخرى', renderHome);
     bindRetry(renderHome);
@@ -2070,7 +2154,7 @@ async function renderHome(){
           ${SETTINGS.address ? `<div class="intro-address">📍 ${esc(SETTINGS.address)}</div>` : ''}
           <div class="social-row">
             ${SETTINGS.whatsapp ? `<a class="icon-btn icon-whatsapp" href="https://wa.me/${esc(SETTINGS.whatsapp.replace(/[^0-9]/g,''))}" target="_blank" aria-label="واتساب">${ICON_WHATSAPP}</a>` : ''}
-            ${SETTINGS.instagram ? `<a class="icon-btn icon-instagram" href="${esc(SETTINGS.instagram)}" target="_blank" aria-label="انستجرام">${ICON_INSTAGRAM}</a>` : ''}
+            ${SETTINGS.instagram ? `<a class="icon-btn icon-instagram" href="${esc(igUrl())}" target="_blank" aria-label="انستجرام">${ICON_INSTAGRAM}</a>` : ''}
             ${SETTINGS.facebook ? `<a class="icon-btn icon-facebook" href="${esc(SETTINGS.facebook)}" target="_blank" aria-label="فيسبوك">${ICON_FACEBOOK}</a>` : ''}
           </div>
         </div>
@@ -2230,12 +2314,12 @@ function productCard(p, opts){
       ${(p.perfume && (p.perfume.concentration || p.perfume.size)) ? `<div class="pf-card-meta">🧴 ${esc([pfShortConc(p.perfume.concentration), p.perfume.size].filter(Boolean).join(' · '))}</div>` : ''}
       ${(()=>{const r=getRatingInfo(p.id); return r.count ? starsHtml(r.avg, r.count) : '';})()}
       <div class="price-row">
-        <span class="price">${fmtPrice(p.price)}</span>
+        <span class="price">${priceLabel(p)}</span>
         ${hasDiscount ? `<span class="price-old">${fmtPrice(p.old_price)}</span>` : ''}
       </div>
       ${hasDiscount ? `<span class="save-line">وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
       ${(opts && opts.showEnd && hasDiscount && offerShort(p)) ? `<div class="end-line">${offerShort(p)}</div>` : ''}
-      <div class="card-actions"><div class="btn">التفاصيل</div>${p.status!=='out' ? `<span class="quick-add" role="button" tabindex="0" data-qadd="${p.id}" aria-label="أضف للسلة">+</span>` : ''}</div>
+      <div class="card-actions"><div class="btn">التفاصيل</div>${(p.status!=='out' && Number(p.price)>0) ? `<span class="quick-add" role="button" tabindex="0" data-qadd="${p.id}" aria-label="أضف للسلة">+</span>` : ''}</div>
     </div>
     </a>
   </div>`;
@@ -2293,6 +2377,7 @@ async function renderProducts(params){
   viewEl.innerHTML = skeletonCards(8);
   try{
     await Promise.all([loadCategories(), loadSubcategories(), loadProducts(), loadRatings()]);
+    ensureCategoryCoverage();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل المنتجات، تحقق من اتصال الإنترنت', ()=>renderProducts(params));
     bindRetry(()=>renderProducts(params));
@@ -2367,7 +2452,10 @@ async function renderProducts(params){
     if(offersOnly) list = list.filter(p=>isDiscountActive(p));
     if(cat) list = list.filter(p=>inCat(p,cat));
     if(subcat) list = list.filter(p=> p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat)));
-    if(search) list = list.filter(p=> (p.name||'').includes(search) || (p.keywords||'').includes(search));
+    if(search){
+      const q = normAr(search);
+      list = list.filter(p=> normAr(p.name).includes(q) || normAr(p.keywords).includes(q) || normAr(p.description).includes(q) || normAr(catName(p.category)).includes(q));
+    }
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
     if(sort==='newest') list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
     if(sort==='price_asc') list.sort((a,b)=>(a.price||0)-(b.price||0));
@@ -2444,7 +2532,8 @@ async function renderProducts(params){
   const suggestBox = document.getElementById('searchSuggestions');
   function showSuggestions(q){
     if(!q){ suggestBox.classList.add('hidden'); return; }
-    const matches = PRODUCTS.filter(p=> (p.name||'').includes(q)).slice(0,5);
+    const nq = normAr(q);
+    const matches = PRODUCTS.filter(p=> normAr(p.name).includes(nq) || normAr(p.keywords).includes(nq)).slice(0,5);
     if(!matches.length){ suggestBox.classList.add('hidden'); return; }
     suggestBox.innerHTML = matches.map(p=>`
       <a href="#/product/${p.id}" class="suggest-item">
@@ -2565,15 +2654,15 @@ async function renderProductDetail(id){
         <h1>${esc(p.name)}</h1>
         ${(()=>{const r=getRatingInfo(p.id); return r.count ? `<div style="margin-bottom:8px;">${starsHtml(r.avg, r.count, 'lg')}</div>` : '';})()}
         <div class="pd-price-row">
-          <span class="pd-price ${hasDiscount?'sale':''}">${fmtPrice(p.price)}</span>
+          <span class="pd-price ${hasDiscount?'sale':''}">${priceLabel(p)}</span>
           ${hasDiscount ? `<span class="price-old" style="font-size:16px">${fmtPrice(p.old_price)}</span><span class="deal-tag">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
         ${hasDiscount ? `<div class="deal-save"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
         ${hasDiscount && offerCountdownText(p) ? `<div class="offer-countdown">⏰ ${offerCountdownText(p)}</div>` : ''}
-        ${p.status!=='out' ? `<div class="buy-row">
+        ${(p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">
             <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div>
             <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
-          </div>` : `<div class="pd-qty">غير متوفر حاليًا</div>`}
+          </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>`}
         ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         <div class="pd-actions">
           ${waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="waOrderBtn">اطلب عبر واتساب</button>` : ''}
@@ -2631,8 +2720,8 @@ async function renderProductDetail(id){
     const bar = document.createElement('div');
     bar.id = 'buyBar'; bar.className = 'buy-bar';
     bar.innerHTML = `
-      <div class="bb-price"><b>${fmtPrice(p.price)}</b>${hasDiscount ? `<s>${fmtPrice(p.old_price)}</s>` : ''}</div>
-      ${p.status!=='out' ? `<button type="button" class="bb-add" id="bbAdd">أضف للسلة</button>` : `<span class="bb-out">غير متوفر حاليًا</span>`}
+      <div class="bb-price">${Number(p.price)>0 ? `<b>${fmtPrice(p.price)}</b>${hasDiscount ? `<s>${fmtPrice(p.old_price)}</s>` : ''}` : '<b>—</b>'}</div>
+      ${(p.status!=='out' && Number(p.price)>0) ? `<button type="button" class="bb-add" id="bbAdd">أضف للسلة</button>` : `<span class="bb-out">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد'}</span>`}
       ${waNum ? `<button type="button" class="bb-wa" id="bbWa" aria-label="واتساب">${ICON_WHATSAPP}</button>` : ''}
       <button type="button" class="bb-cart" id="bbCart" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11l1 12.5H5.5Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-badge hidden" data-cart-count>0</span></button>`;
     document.body.appendChild(bar);
@@ -2921,6 +3010,7 @@ async function renderGiftFinder(){
   viewEl.innerHTML = skeletonCards(4);
   try{
     await Promise.all([loadCategories(), loadProducts(), loadRatings(), loadSettings()]);
+    ensureCategoryCoverage();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل مساعد الهدايا، تحقق من اتصال الإنترنت', renderGiftFinder);
     bindRetry(renderGiftFinder);
@@ -4015,6 +4105,7 @@ let adminGiftTarget = 'men';
 async function renderAdminGifts(){
   try{
     await Promise.all([loadProducts(), loadCategories(), loadSettings()]);
+    ensureCategoryCoverage();
   }catch(e){
     document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل مساعد الهدايا', renderAdminGifts);
     bindRetry(renderAdminGifts);

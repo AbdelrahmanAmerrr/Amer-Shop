@@ -115,9 +115,9 @@ header.site{
   }
   main#view{padding-bottom:78px;}
 }
-.bottom-nav-track{position:relative; display:grid; grid-template-columns:repeat(4,1fr); max-width:420px; margin:0 auto;}
+.bottom-nav-track{position:relative; display:grid; grid-template-columns:repeat(6,1fr); max-width:420px; margin:0 auto;}
 .bottom-nav-pill{
-  position:absolute; top:0; bottom:0; inset-inline-start:0; width:25%; border-radius:16px; background:var(--ink);
+  position:absolute; top:0; bottom:0; inset-inline-start:0; width:calc(100% / 6); border-radius:16px; background:var(--ink);
   transition:transform .32s cubic-bezier(.2,.8,.2,1); z-index:0;
 }
 .bn-item{
@@ -1012,8 +1012,11 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 .card .pf-card-meta{color:var(--ink-soft);}
 .card .price-row{margin-top:auto;}
 .badge.discount{font-size:11px; padding:3px 8px;}
-.card-actions .quick-add{display:none;}
+.card-actions{gap:6px;}
 .card-actions .btn{background:var(--gold); color:var(--ink); border-color:var(--gold); font-weight:800;}
+.card-add{flex:1.15; min-width:0; height:100%; border-radius:9px; background:var(--ink); color:#fff; font-weight:800; font-size:12px; padding:0 4px; white-space:nowrap; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .2s, transform .15s;}
+.card-add:active{transform:scale(.97);}
+.card-add.added{background:#2e9d57;}
 .chip.chip-offers{border-color:var(--line); color:var(--ink); background:#fff;}
 .chip.chip-offers.on{border-color:var(--gold); color:var(--gold); background:#fff;}
 .prod-page .pp-count{color:var(--ink-soft);}
@@ -1024,6 +1027,24 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 .cart-line-foot{display:flex; align-items:center; justify-content:flex-start; gap:10px; margin-top:6px;}
 .cart-line .cart-qty{margin-top:0;}
 .cart-rm{width:30px; height:30px; flex:none; border-radius:50%; border:1.5px solid var(--line); background:#fff; color:#C7234B; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+/* بانل العروض في صفحة المنتج (تحت زر الشراء) */
+.pd-wrap > .pd-info{min-width:0;} /* علشان صف «كمّل اللوك» يمرّر أفقيًا بدل ما يوسّع الصفحة */
+.pd-offers{margin:14px 0 4px; padding:14px; border:1px solid var(--line); border-radius:var(--radius); background:#fff; display:flex; flex-direction:column; gap:12px; min-width:0;}
+.pdo-head{display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; color:var(--ink);}
+.pdo-badge{font-size:16px; line-height:1;}
+.pdo-timer{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:var(--ivory-2);}
+.pdo-timer-label{font-size:12.5px; font-weight:800; color:#C7234B;}
+.pdo-timer .camp-timer{grid-template-columns:repeat(4,38px); color:#fff;}
+.pdo-timer .camp-timer > div{height:38px; background:var(--ink);}
+.pdo-look-head{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; font-weight:800; color:var(--ink); margin-bottom:8px;}
+.pdo-look-head a{font-size:11.5px; font-weight:800; color:var(--gold);}
+.pdo-look{display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; min-width:0;}
+.pdo-look::-webkit-scrollbar{display:none;}
+.pdo-item{flex:none; width:94px;}
+.pdo-img{width:94px; height:94px; border-radius:10px; background:var(--ivory-2); overflow:hidden;}
+.pdo-img img{width:100%; height:100%; object-fit:contain;}
+.pdo-name{font-size:11px; font-weight:700; line-height:1.35; margin-top:6px; color:var(--ink); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.pdo-price{font-size:11.5px; font-weight:800; color:var(--gold); margin-top:2px;}
 </style>
 </head>
 <body>
@@ -1072,6 +1093,13 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
       </span>
       <span class="bn-label">المنتجات</span>
     </a>
+    <a href="#/products?offers=1" class="bn-item" data-bn="offers">
+      <span class="bn-icon">
+        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 12.6 12.6 20.4a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1-.6-1.4V5.6a1.6 1.6 0 0 1 1.6-1.6h7.2a2 2 0 0 1 1.4.6l7.2 7.2a1.6 1.6 0 0 1 0 2.8Z"/><circle cx="7.6" cy="7.6" r="1.5"/></svg>
+        <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 11.2 12.8 2.5a2.4 2.4 0 0 0-1.7-.7H4.4A2.1 2.1 0 0 0 2.3 3.9v6.7c0 .6.2 1.2.7 1.7l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.4-6.4a2.4 2.4 0 0 0 0-3.4ZM7.2 8.4a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z"/></svg>
+      </span>
+      <span class="bn-label">العروض</span>
+    </a>
     <a href="#/wishlist" class="bn-item" data-bn="wishlist">
       <span class="bn-icon">
         <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.9-4.6-10-9.4C.5 6.8 3 3.4 6.6 3.4c2 0 3.7 1 5.4 3 1.7-2 3.4-3 5.4-3C21 3.4 23.5 6.8 22 10.8c-2.1 4.8-10 9.4-10 9.4Z"/></svg>
@@ -1086,6 +1114,13 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
       </span>
       <span class="bn-label">السلة</span>
     </button>
+    <a href="tel:+201099097240" class="bn-item" data-bn="contact">
+      <span class="bn-icon">
+        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 3.6h2.4l1.5 3.8-1.9 1.3a10.7 10.7 0 0 0 5.2 5.2l1.3-1.9 3.8 1.5v2.4a2.2 2.2 0 0 1-2.4 2.2A15.8 15.8 0 0 1 4.1 6a2.2 2.2 0 0 1 2.2-2.4Z"/></svg>
+        <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M6.3 3.6h2.4l1.5 3.8-1.9 1.3a10.7 10.7 0 0 0 5.2 5.2l1.3-1.9 3.8 1.5v2.4a2.2 2.2 0 0 1-2.4 2.2A15.8 15.8 0 0 1 4.1 6a2.2 2.2 0 0 1 2.2-2.4Z"/></svg>
+      </span>
+      <span class="bn-label">اتصل بنا</span>
+    </a>
   </div>
 </nav>
 
@@ -2304,8 +2339,11 @@ document.querySelectorAll('.bn-item').forEach(el=>{
   });
 });
 function updateBottomNav(path){
+  let offersTab = false;
+  try{ offersTab = new URLSearchParams((location.hash.split('?')[1])||'').get('offers')==='1'; }catch(e){}
   let key = 'home';
-  if(path==='/products' || path.startsWith('/product/')) key = 'products';
+  if(path==='/products' && offersTab) key = 'offers';
+  else if(path==='/products' || path.startsWith('/product/')) key = 'products';
   else if(path==='/wishlist') key = 'wishlist';
   else if(path==='/gifts') key = 'products';
   else if(path==='/') key = 'home';
@@ -2515,6 +2553,50 @@ function sectionRow(title, items, link){
   </section>`;
 }
 
+/* ---------- بانل العروض في صفحة المنتج (تحت زر الشراء) ---------- */
+function offerEndOf(p){
+  if(!p || !p.offer_ends_at) return null;
+  const t = new Date(p.offer_ends_at).getTime();
+  return (t > Date.now()) ? new Date(t) : null;
+}
+/* كمّل اللوك: منتجات حقيقية من نفس القسم الفرعي (وبعده نفس القسم) */
+function lookAlike(p, all){
+  const pool = (all||[]).filter(x=> x && x.id!==p.id && x.status!=='out' && Number(x.price)>0 && !x.archived);
+  const sameSub = p.subcategory_id ? pool.filter(x=> x.subcategory_id===p.subcategory_id) : [];
+  const sameCat = pool.filter(x=> inCat(x, p.category));
+  const out = [];
+  const push = arr=> arr.forEach(x=>{ if(out.length<4 && !out.some(y=>y.id===x.id)) out.push(x); });
+  push(sameSub); push(sameCat);
+  return out.slice(0,4);
+}
+function productOffersPanel(p, all){
+  const end = offerEndOf(p);
+  const look = lookAlike(p, all);
+  if(!end && !look.length) return '';
+  const timer = end ? `
+      <div class="pdo-timer">
+        <span class="pdo-timer-label">⏰ العرض ينتهي خلال</span>
+        <div class="camp-timer" data-camp-end="${esc(end.toISOString())}">
+          ${[['d','يوم'],['h','ساعة'],['m','دقيقة'],['s','ثانية']].map(([u,l])=>`<div><b data-u="${u}">--</b><small>${l}</small></div>`).join('')}
+        </div>
+      </div>` : '';
+  const lookHtml = look.length ? `
+      <div>
+        <div class="pdo-look-head"><span>كمّل اللوك</span><a href="#/products?cat=${encodeURIComponent(p.category||'')}">عرض الكل ⟵</a></div>
+        <div class="pdo-look">
+          ${look.map(x=>`<a class="pdo-item" href="#/product/${x.id}">
+            <div class="pdo-img">${(x.images && x.images[0]) ? `<img src="${esc(x.images[0])}" loading="lazy" alt="${esc(x.name)}">` : ''}</div>
+            <div class="pdo-name">${esc(x.name)}</div>
+            <div class="pdo-price">${priceLabel(x)}</div>
+          </a>`).join('')}
+        </div>
+      </div>` : '';
+  return `<div class="pd-offers">
+      <div class="pdo-head"><span class="pdo-badge">🎁</span> العروض</div>
+      ${timer}
+      ${lookHtml}
+    </div>`;
+}
 function discPct(price, old){ return Math.round((1 - Number(price)/Number(old)) * 100); }
 function isDiscountActive(p){
   if(!(p.old_price && p.old_price > p.price)) return false;
@@ -2570,7 +2652,7 @@ function productCard(p, opts){
       </div>
       ${hasDiscount ? `<span class="save-line">وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
       ${(opts && opts.showEnd && hasDiscount && offerShort(p)) ? `<div class="end-line">${offerShort(p)}</div>` : ''}
-      <div class="card-actions"><div class="btn">التفاصيل</div>${(p.status!=='out' && Number(p.price)>0) ? `<span class="quick-add" role="button" tabindex="0" data-qadd="${p.id}" aria-label="أضف للسلة">+</span>` : ''}</div>
+      <div class="card-actions"><div class="btn">التفاصيل</div>${(p.status!=='out' && Number(p.price)>0) ? `<button type="button" class="card-add" data-qadd="${p.id}" aria-label="أضف للسلة">أضف للسلة</button>` : ''}</div>
     </div>
     </a>
   </div>`;
@@ -2916,12 +2998,13 @@ async function renderProductDetail(id){
           ${hasDiscount ? `<span class="price-old" style="font-size:16px">بدل ${fmtPrice(p.old_price)}</span><span class="deal-tag">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
         ${hasDiscount ? `<div class="deal-save"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
-        ${hasDiscount && offerCountdownText(p) ? `<div class="offer-countdown">⏰ ${offerCountdownText(p)}</div>` : ''}
+        
         ${(p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">
             <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div>
             <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
           </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>`}
         ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
+        ${productOffersPanel(p, PRODUCTS)}
         <div class="pd-actions">
           ${waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="waOrderBtn">اطلب عبر واتساب</button>` : ''}
           <button class="btn-pill btn-outline" id="shareBtn">مشاركة</button>
@@ -2943,6 +3026,7 @@ async function renderProductDetail(id){
   `;
 
   const qv = document.getElementById('qVal');
+  startCampTimers();
   let qty = 1;
   let selectedColor = (p.colors && p.colors.length) ? p.colors[0].name : null;
   const colorRow = document.getElementById('colorRow');

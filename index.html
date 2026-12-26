@@ -115,9 +115,9 @@ header.site{
   }
   main#view{padding-bottom:78px;}
 }
-.bottom-nav-track{position:relative; display:grid; grid-template-columns:repeat(6,1fr); max-width:420px; margin:0 auto;}
+.bottom-nav-track{position:relative; display:grid; grid-template-columns:repeat(5,1fr); max-width:420px; margin:0 auto;}
 .bottom-nav-pill{
-  position:absolute; top:0; bottom:0; inset-inline-start:0; width:calc(100% / 6); border-radius:16px; background:var(--ink);
+  position:absolute; top:0; bottom:0; inset-inline-start:0; width:calc(100% / 5); border-radius:16px; background:var(--ink);
   transition:transform .32s cubic-bezier(.2,.8,.2,1); z-index:0;
 }
 .bn-item{
@@ -1079,8 +1079,7 @@ header.site{background:var(--cream); border-bottom:1px solid var(--line); backdr
 .nav-links a{border-bottom-color:transparent;}
 .nav-links a:hover{border-bottom-color:var(--gold);}
 @media (max-width:860px){
-  .nav-actions{display:flex;}
-  .nav-actions #cartBtn{display:none;}
+  .nav-actions{display:none;}
 }
 
 /* ---------- بحث الرئيسية ---------- */
@@ -1256,10 +1255,8 @@ footer .brand{color:#fff;}
       <a href="#/products?cat=perfume" data-route="cat">perfumes</a>
       <a href="#/products?cat=men" data-route="cat">ساعات</a>
       <a href="#/gifts" data-route="gifts" id="navGiftLink">🎁 مساعد الهدايا</a>
-      <a href="#/wishlist" data-route="wishlist">❤️ المفضلة</a>
     </nav>
     <div class="nav-actions">
-      <a href="#/wishlist" class="icon-round" id="hdrWish" aria-label="المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.9-4.6-10-9.4C.5 6.8 3 3.4 6.6 3.4c2 0 3.7 1 5.4 3 1.7-2 3.4-3 5.4-3C21 3.4 23.5 6.8 22 10.8c-2.1 4.8-10 9.4-10 9.4Z"/></svg></a>
       <button class="icon-round" id="cartBtn" aria-label="السلة">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11l1 12.5H5.5Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span class="cart-badge hidden" data-cart-count>0</span>
@@ -1293,13 +1290,6 @@ footer .brand{color:#fff;}
         <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 11.2 12.8 2.5a2.4 2.4 0 0 0-1.7-.7H4.4A2.1 2.1 0 0 0 2.3 3.9v6.7c0 .6.2 1.2.7 1.7l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.4-6.4a2.4 2.4 0 0 0 0-3.4ZM7.2 8.4a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z"/></svg>
       </span>
       <span class="bn-label">العروض</span>
-    </a>
-    <a href="#/wishlist" class="bn-item" data-bn="wishlist">
-      <span class="bn-icon">
-        <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.9-4.6-10-9.4C.5 6.8 3 3.4 6.6 3.4c2 0 3.7 1 5.4 3 1.7-2 3.4-3 5.4-3C21 3.4 23.5 6.8 22 10.8c-2.1 4.8-10 9.4-10 9.4Z"/></svg>
-        <svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.2s-7.9-4.6-10-9.4C.5 6.8 3 3.4 6.6 3.4c2 0 3.7 1 5.4 3 1.7-2 3.4-3 5.4-3C21 3.4 23.5 6.8 22 10.8c-2.1 4.8-10 9.4-10 9.4Z"/></svg>
-      </span>
-      <span class="bn-label">المفضلة</span>
     </a>
     <button class="bn-item" id="bnCartBtn" type="button" data-bn="cart">
       <span class="bn-icon">
@@ -1874,17 +1864,10 @@ function searchFilter(list, raw){
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* ---------- Wishlist (محفوظة على الجهاز فقط) ---------- */
-function getWishlist(){
-  try{ return JSON.parse(localStorage.getItem('as_wishlist')||'[]'); }catch(e){ return []; }
-}
-function isWished(id){ return getWishlist().includes(id); }
-function toggleWish(id){
-  let list = getWishlist();
-  if(list.includes(id)){ list = list.filter(x=>x!==id); }
-  else{ list.push(id); }
-  localStorage.setItem('as_wishlist', JSON.stringify(list));
-  return list.includes(id);
-}
+/* المفضلة اتشالت من الموقع: مفيش حفظ ولا صفحة */
+function getWishlist(){ return []; }
+function isWished(){ return false; }
+function toggleWish(){ return false; }
 
 /* ---------- تمت مشاهدته مؤخرًا (محفوظة على الجهاز فقط) ---------- */
 function getRecentlyViewed(){
@@ -2538,7 +2521,6 @@ function updateBottomNav(path){
   let key = 'home';
   if(path==='/products' && offersTab) key = 'offers';
   else if(path==='/products' || path.startsWith('/product/')) key = 'products';
-  else if(path==='/wishlist') key = 'wishlist';
   else if(path==='/gifts') key = 'products';
   else if(path==='/') key = 'home';
   else key = null;
@@ -2565,7 +2547,7 @@ async function route(){
   if(path==='/') return renderHome();
   if(path==='/products') return renderProducts(params);
   if(path.startsWith('/product/')) return renderProductDetail(path.split('/product/')[1]);
-  if(path==='/wishlist') return renderWishlist();
+  if(path==='/wishlist'){ location.replace('#/'); return; }
   if(path==='/gifts') return renderGiftFinder();
   if(path==='/admin') return showAdmin();
   renderHome();
@@ -2829,7 +2811,6 @@ function productCard(p, opts){
   const wished = isWished(p.id);
   return `
   <div class="card" style="position:relative;">
-    <button class="wish-btn ${wished?'active':''}" data-wish="${p.id}">${wished?'♥':'♡'}</button>
     <a href="#/product/${p.id}">
     <div class="thumb">
       ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}" data-hero="${p.id}">` : noImagePlaceholder()}
@@ -3209,7 +3190,6 @@ async function renderProductDetail(id){
         <div class="pd-actions">
           ${waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="waOrderBtn">اطلب عبر واتساب</button>` : ''}
           <button class="btn-pill btn-outline" id="shareBtn">مشاركة</button>
-          <button class="wish-btn-lg ${isWished(p.id)?'active':''}" id="pdWishBtn" data-wish="${p.id}">${isWished(p.id)?'♥':'♡'}</button>
         </div>
         ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
         <div style="margin-top:16px;">
@@ -3331,13 +3311,6 @@ async function renderProductDetail(id){
     const url = location.href;
     if(navigator.share){ navigator.share({title:p.name, url}); }
     else { await navigator.clipboard.writeText(url); toast('تم نسخ رابط المنتج'); }
-  };
-  document.getElementById('pdWishBtn').onclick = ()=>{
-    const active = toggleWish(p.id);
-    const btn = document.getElementById('pdWishBtn');
-    btn.classList.toggle('active', active);
-    btn.textContent = active ? '♥' : '♡';
-    toast(active ? 'أضيف للمفضلة' : 'أزيل من المفضلة');
   };
   const rateOpenBtn = document.getElementById('rateOpen');
   if(rateOpenBtn) rateOpenBtn.onclick = ()=>{
@@ -3679,26 +3652,8 @@ async function renderGiftFinder(){
   draw();
 }
 
-/* ---------- 11.5) Wishlist page ---------- */
-async function renderWishlist(){
-  viewEl.innerHTML = skeletonCards(4);
-  try{
-    if(!PRODUCTS.length) await loadProducts();
-  }catch(e){
-    viewEl.innerHTML = errorState('تعذّر تحميل المفضلة، تحقق من اتصال الإنترنت', renderWishlist);
-    bindRetry(renderWishlist);
-    return;
-  }
-  const ids = getWishlist();
-  const items = PRODUCTS.filter(p=> ids.includes(p.id));
-  viewEl.innerHTML = `
-    <div class="wrap section">
-      <div class="section-head"><h2>❤️ المفضلة</h2></div>
-      ${items.length ? `<div class="grid">${items.map(productCard).join('')}</div>` : `<div class="state-msg"><div class="big">🤍</div>لسه مضفتش أي منتج للمفضلة</div>`}
-    </div>
-  `;
-  bindWishButtons();
-}
+/* ---------- 11.5) Wishlist page (اتشالت) ---------- */
+async function renderWishlist(){ location.replace('#/'); }
 
 /* =========================================================================
    ADMIN PANEL
@@ -5024,7 +4979,6 @@ function productCard(p, opts){
   const catLbl = catName(p.category) || '';
   return `
   <div class="card" style="position:relative;">
-    <button class="wish-btn ${wished?'active':''}" data-wish="${p.id}">${wished?'♥':'♡'}</button>
     <a href="#/product/${p.id}">
     <div class="thumb">
       ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}" data-hero="${p.id}">` : noImagePlaceholder()}
@@ -5070,6 +5024,7 @@ document.addEventListener('click', e=>{
 });
 
 /* ---------- 12) Boot ---------- */
+try{ localStorage.removeItem('as_wishlist'); }catch(e){}
 loadSettings();
 route();
 (function recordVisitOnce(){

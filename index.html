@@ -5274,6 +5274,10 @@ function openCartDrawerIfNotCart(){
   drawer.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; move(e.clientX, e.clientY, e); });
   drawer.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(); });
 })();
+window.addEventListener('hashchange', ()=>{
+  const d = document.getElementById('cartDrawer');
+  if(d && d.classList.contains('open')) closeCart();
+});
 let afterTimer = null;
 function afterRender(){
   if(afterTimer) clearTimeout(afterTimer);

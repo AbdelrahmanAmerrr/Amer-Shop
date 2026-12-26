@@ -2634,15 +2634,37 @@ function nearestHero(id){
 window.addEventListener('hashchange', async (e)=>{
   let oldHash = '#/';
   try{ oldHash = new URL(e.oldURL).hash || '#/'; }catch(err){}
+  const pathKey = h=> String(h||'').split('?')[0];
   scrollPositions[oldHash] = window.scrollY;
+  if(scrollPositions[pathKey(oldHash)] == null) scrollPositions[pathKey(oldHash)] = window.scrollY;
   const newHash = location.hash || '#/';
   const isDet = h=> h.replace('#','').startsWith('/product/');
   const isAdm = h=> h.replace('#','').startsWith('/admin');
   const fwd  = isDet(newHash) && !isDet(oldHash) && !isAdm(oldHash);
   const back = isDet(oldHash) && !isDet(newHash) && !isAdm(newHash);
-  if(!back) window.__vc = null;
+  /* بنسيب عدد الكروت المحمّلة زي ما هو عند الرجوع، وإلا القايمة تقصر والصفحة تطير لفوق */
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const restore = ()=> window.scrollTo({top: scrollPositions[newHash] != null ? scrollPositions[newHash] : 0, left: 0, behavior: 'instant'});
+  /* الرجوع لمكان التمرير: بنرجّعه أكتر من مرة لحد ما طول الصفحة يستقر
+     (الكروت والصور بتتحمّل على مراحل، فأول محاولة ممكن تتقصّ عند آخر الصفحة) */
+  const restore = ()=>{
+    const target = scrollPositions[newHash] != null ? scrollPositions[newHash]
+                 : (scrollPositions[pathKey(newHash)] != null ? scrollPositions[pathKey(newHash)] : 0);
+    const apply = ()=>{ window.scrollTo({top: target, left: 0, behavior: 'instant'}); };
+    apply();
+    if(!target) return;
+    let stopped = false;
+    const stop = ()=>{ stopped = true; };
+    const evs = ['wheel','touchstart','pointerdown','keydown'];
+    evs.forEach(ev=> window.addEventListener(ev, stop, {passive:true, once:true}));
+    const t0 = Date.now();
+    const tick = ()=>{
+      if(stopped) return;
+      if(Math.abs(window.scrollY - target) > 2) apply();
+      if(Date.now() - t0 < 1400){ setTimeout(tick, 90); }
+      else { evs.forEach(ev=> window.removeEventListener(ev, stop)); }
+    };
+    setTimeout(tick, 50);
+  };
 
   let src = null, id = null;
   if(document.startViewTransition && !reduce && (fwd || back) && PRODUCTS.length){

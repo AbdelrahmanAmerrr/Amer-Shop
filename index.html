@@ -1275,6 +1275,18 @@ footer .brand{color:#fff;}
 .undo-toast.in{transform:none; opacity:1;}
 .undo-toast button{margin-inline-start:auto; color:var(--gold); font-weight:800; font-size:13px; text-decoration:underline;}
 .fs-chip, .sheet-opt{-webkit-appearance:none; appearance:none; color:var(--ink);}
+.bsel-native{position:absolute !important; width:1px; height:1px; opacity:0; pointer-events:none; margin:0; padding:0; border:0;}
+.bsel{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:9px; background:var(--surface,#FDF8EF); color:var(--navy); font-size:14.5px; font-weight:700; font-family:inherit; text-align:start; -webkit-appearance:none; appearance:none; cursor:pointer;}
+.bsel .bsel-val{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.bsel .bsel-val.placeholder{color:var(--ink-soft); font-weight:600;}
+.bsel .bsel-chev{color:var(--gold-ink); flex:none;}
+.bsel:focus{outline:none;}
+.bsel:focus-visible{outline:2px solid var(--navy); outline-offset:1px; border-color:var(--navy);}
+.bsel-opt{display:flex; align-items:center; gap:10px; width:100%; padding:13px 14px; margin-bottom:8px; background:#fff; border:1.5px solid var(--line); border-radius:6px; font-family:inherit; font-size:15px; font-weight:700; color:var(--navy); text-align:start;}
+.bsel-opt.sel{border-color:var(--gold); background:#FFF9EC;}
+.bsel-opt .bsel-check{margin-inline-start:auto; color:var(--gold-ink); font-weight:900;}
+.field input, .field textarea{-webkit-appearance:none; appearance:none;}
+.field input:focus, .field textarea:focus, .field select:focus{outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(23,35,61,.10);}
 @media (prefers-reduced-motion: no-preference){
   .card, .dc-cat, .cart-line, .xcard{animation:dcIn .5s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i,0) * .12s);}
   .xstrip{animation:dcPop .6s cubic-bezier(.34,1.56,.64,1) both;}
@@ -1384,7 +1396,12 @@ footer .brand{color:#fff;}
     <div class="co-scroll" id="coScroll">
       <div class="field"><label>الاسم</label><input type="text" id="coName"></div>
       <div class="field"><label>رقم الموبايل</label><input type="tel" id="coPhone" inputmode="tel" autocomplete="tel"></div>
-      <div class="field"><label>المحافظة</label><select id="coGov"></select></div>
+      <div class="field"><label id="coGovLbl" for="coGovBtn">المحافظة</label>
+        <select id="coGov" class="bsel-native" tabindex="-1" aria-hidden="true"></select>
+        <button type="button" class="bsel" id="coGovBtn" aria-labelledby="coGovLbl" aria-haspopup="listbox">
+          <span class="bsel-val placeholder">اختار المحافظة</span>
+          <svg class="bsel-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></div>
       <div class="field"><label>المدينة</label><input type="text" id="coCity"></div>
       <div class="field"><label>الشارع / الحي</label><input type="text" id="coStreet"></div>
       <div class="field"><label>ملاحظات (اختياري)</label><input type="text" id="coNotes"></div>
@@ -2149,6 +2166,7 @@ function updateCheckoutSummary(){
     `<div class="co-total"><span>الإجمالي</span><span>${fmtPrice(t.total)}</span></div>`;
 }
 document.getElementById('coGift').onchange = updateCheckoutSummary;
+try{ const _ucs = updateCheckoutSummary; updateCheckoutSummary = function(){ _ucs.apply(this, arguments); if(typeof syncGovField === 'function') syncGovField(); }; }catch(e){}
 document.getElementById('coGiftMsg').oninput = e=>{ document.getElementById('coGiftCount').textContent = `${e.target.value.length}/200`; };
 /* اختيار طريقة الدفع: فودافون كاش أو الدفع عند الاستلام */
 function currentPayMethod(){
@@ -5274,6 +5292,38 @@ function openCartDrawerIfNotCart(){
   drawer.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; move(e.clientX, e.clientY, e); });
   drawer.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(); });
 })();
+function syncGovField(){
+  const sel = document.getElementById('coGov'), btn = document.getElementById('coGovBtn');
+  if(!sel || !btn) return;
+  const val = btn.querySelector('.bsel-val');
+  const opt = sel.options[sel.selectedIndex];
+  const txt = (opt && opt.value) ? opt.textContent.trim() : 'اختار المحافظة';
+  val.textContent = txt;
+  val.classList.toggle('placeholder', !(opt && opt.value));
+}
+function openGovSheet(){
+  const sel = document.getElementById('coGov');
+  if(!sel) return;
+  const cur = sel.value;
+  const rows = Array.from(sel.options).filter(o=>o.value).map(o=>
+    `<button type="button" class="bsel-opt ${o.value===cur?'sel':''}" data-bv="${esc(o.value)}"><span>${esc(o.textContent.trim())}</span><span class="bsel-check">${o.value===cur?'✓':''}</span></button>`).join('');
+  openSheetHtml('المحافظة', `<div class="bsel-list">${rows}</div>`);
+  const body = document.getElementById('gfSheetBody');
+  const selRow = body.querySelector('.bsel-opt.sel');
+  if(selRow) setTimeout(()=>{ try{ selRow.scrollIntoView({block:'center'}); }catch(e){} }, 80);
+  body.querySelectorAll('[data-bv]').forEach(b=> b.onclick = ()=>{
+    sel.value = b.dataset.bv;
+    sel.dispatchEvent(new Event('change', {bubbles:true}));
+    syncGovField();
+    closeGfSheet();
+  });
+}
+document.addEventListener('click', e=>{ if(e.target.closest('#coGovBtn')){ e.preventDefault(); openGovSheet(); } });
+document.addEventListener('keydown', e=>{
+  const sh = document.getElementById('gfSheet');
+  if(e.key === 'Escape' && sh && sh.classList.contains('open')) closeGfSheet();
+});
+document.addEventListener('change', e=>{ if(e.target && e.target.id === 'coGov') syncGovField(); });
 window.addEventListener('hashchange', ()=>{
   const d = document.getElementById('cartDrawer');
   if(d && d.classList.contains('open')) closeCart();
@@ -5288,6 +5338,7 @@ try{
   mo.observe(document.getElementById('app') || document.body, {childList:true, subtree:true});
 }catch(e){}
 document.addEventListener('DOMContentLoaded', afterRender);
+setTimeout(()=>{ try{ syncGovField(); }catch(e){} }, 100);
 setTimeout(afterRender, 900);
 setTimeout(afterRender, 2600);
 

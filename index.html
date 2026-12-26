@@ -59,10 +59,12 @@
   --font-body:'Tajawal', system-ui, sans-serif;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
-html{scroll-behavior:smooth;}
+html{scroll-behavior:smooth; background:var(--ivory);}
 body{
   font-family:var(--font-body);
   background:var(--ivory);
+  min-height:100vh;
+  min-height:100dvh;
   color:var(--ink);
   line-height:1.6;
   overflow-x:hidden;
@@ -395,6 +397,18 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .field textarea{min-height:80px; resize:vertical;}
 .modal-close{position:absolute; top:16px; inset-inline-end:16px; font-size:20px; width:34px; height:34px; border-radius:50%; background:var(--ivory-2);}
 .modal-box{position:relative;}
+
+/* ===================== نافذة تأكيد بهوية المتجر ===================== */
+#bConfirmModal{z-index:260; background:rgba(23,35,61,.5); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);}
+#bConfirmModal .modal-box{background:var(--ivory); border:1px solid var(--line); border-radius:20px; padding:22px 20px 18px; max-width:352px; text-align:center; box-shadow:0 26px 60px -22px rgba(23,35,61,.5);}
+#bConfirmModal .bconfirm-badge{width:46px; height:46px; margin:2px auto 12px; border-radius:50%; background:#F6E7C6; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:800; color:var(--gold-ink); font-family:var(--font-display);}
+#bConfirmModal h3{font-family:var(--font-display); font-size:18px; color:var(--navy); margin:0 0 8px;}
+#bConfirmModal p{font-size:14px; line-height:1.75; color:var(--ink-soft); margin:0 0 18px;}
+#bConfirmModal .bconfirm-actions{display:flex; flex-direction:column; gap:8px;}
+#bConfirmModal .bconfirm-actions .btn-pill{width:100%; justify-content:center; font-size:14.5px; padding:12px 18px;}
+#bConfirmModal .bconfirm-cancel{background:transparent; color:var(--ink-soft); font-weight:700; border:1px solid var(--line);}
+#bConfirmModal .bconfirm-cancel:hover{color:var(--navy); border-color:var(--navy);}
+#bConfirmModal .modal-close{background:var(--ivory-2); color:var(--navy);}
 
 /* ===================== Checkout modal: ثابت الرأس والذيل، الوسط بيسكرول ===================== */
 #checkoutModal{padding:10px;}
@@ -976,7 +990,11 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 /* Hero transition */
 ::view-transition-group(hero){animation-duration:.38s; animation-timing-function:cubic-bezier(.2,.8,.2,1); overflow:hidden; border-radius:14px;}
 ::view-transition-old(hero),::view-transition-new(hero){height:100%; object-fit:cover;}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s; animation-timing-function:cubic-bezier(.2,.8,.2,1);}
+::view-transition-old(root){animation-name:vtOut;}
+::view-transition-new(root){animation-name:vtIn;}
+@keyframes vtOut{from{opacity:1;} to{opacity:0;}}
+@keyframes vtIn{from{opacity:0;} to{opacity:1;}}
 
 /* شريط الرجوع ثابت أسفل الهيدر + Parallax لمعرض الصور */
 .pd-bar{position:static; z-index:auto; padding-top:14px; padding-bottom:8px; margin-bottom:-8px; background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none;}
@@ -1251,6 +1269,7 @@ footer .brand{color:#fff;}
 .grid .price, .card .price{color:var(--navy); font-size:16.5px; font-weight:800;}
 .dc-details-link{margin-inline-start:auto; font-size:11.5px; font-weight:700; color:var(--gold-ink); text-decoration:underline; text-underline-offset:2px; white-space:nowrap;}
 .card-actions.full{display:block;}
+.card > .card-actions.full{padding:0 10px 10px; margin-top:-4px;}
 .card-actions.full .card-add{width:100%; padding:10px 4px; font-size:13px; border-radius:4px;}
 .dc-marquee{background:var(--navy); color:var(--cream); overflow:hidden; direction:ltr; font-size:12.5px; font-weight:700; line-height:1;}
 .dc-marquee .mq-track{display:flex; width:max-content; animation:dcMarq 52s linear infinite; will-change:transform;}
@@ -1266,7 +1285,7 @@ footer .brand{color:#fff;}
 .xstrip h6{font-family:var(--font-body); font-size:13px; font-weight:800; margin-bottom:8px;}
 .xstrip-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none;}
 .xstrip-row::-webkit-scrollbar{display:none;}
-.xcard{flex:0 0 132px; border:1px solid var(--line); border-radius:6px; background:#fff; padding:7px; display:flex; flex-direction:column; gap:4px;}
+.xcard{flex:0 0 132px; border:1px solid var(--line); border-radius:6px; background:#fff; padding:7px; display:flex; flex-direction:column; gap:4px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
 .xcard img{width:100%; aspect-ratio:1/1; object-fit:contain; border-radius:4px; background:var(--ivory-2);}
 .xcard b{font-size:11.5px; font-weight:700; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
 .xcard .xp{font-size:12px; font-weight:800; color:var(--navy);}
@@ -1459,6 +1478,19 @@ footer .brand{color:#fff;}
   <div class="sheet-grab"></div>
   <h3 id="gfSheetTitle"></h3>
   <div id="gfSheetBody"></div>
+</div>
+
+<div class="modal-overlay" id="bConfirmModal" role="dialog" aria-modal="true" aria-labelledby="bConfirmTitle" aria-describedby="bConfirmMsg">
+  <div class="modal-box">
+    <button class="modal-close bconfirm-x" aria-label="إغلاق">✕</button>
+    <div class="bconfirm-badge" id="bConfirmBadge">؟</div>
+    <h3 id="bConfirmTitle">تأكيد</h3>
+    <p id="bConfirmMsg"></p>
+    <div class="bconfirm-actions">
+      <button class="btn-pill btn-gold" id="bConfirmOk">موافق</button>
+      <button class="btn-pill bconfirm-cancel" id="bConfirmCancel">إلغاء</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1813,6 +1845,49 @@ function toast(msg){
 }
 function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
+/* ---------- نوافذ التأكيد بهوية المتجر (بدل نوافذ المتصفح) ---------- */
+let bConfirmResolve = null, bConfirmPrev = null, bConfirmKey = null;
+function brandDialog(opts){
+  opts = opts || {};
+  return new Promise(resolve=>{
+    const ov = document.getElementById('bConfirmModal');
+    if(!ov){ resolve(window.confirm(opts.message||opts.title||'')); return; }
+    if(bConfirmResolve) bConfirmResolve(false);
+    bConfirmPrev = document.activeElement;
+    const titleEl = document.getElementById('bConfirmTitle');
+    const msgEl = document.getElementById('bConfirmMsg');
+    const badge = document.getElementById('bConfirmBadge');
+    const okBtn = document.getElementById('bConfirmOk');
+    const noBtn = document.getElementById('bConfirmCancel');
+    titleEl.textContent = opts.title || 'تأكيد';
+    if(opts.message){ msgEl.textContent = opts.message; msgEl.classList.remove('hidden'); }
+    else { msgEl.textContent = ''; msgEl.classList.add('hidden'); }
+    if(badge) badge.textContent = opts.icon || '؟';
+    okBtn.textContent = opts.okText || 'موافق';
+    noBtn.textContent = opts.cancelText || 'إلغاء';
+    noBtn.classList.toggle('hidden', !!opts.hideCancel);
+    const done = (val)=>{
+      if(!bConfirmResolve) return;
+      bConfirmResolve = null;
+      ov.classList.remove('open');
+      if(bConfirmKey){ document.removeEventListener('keydown', bConfirmKey, true); bConfirmKey = null; }
+      if(bConfirmPrev && bConfirmPrev.focus){ try{ bConfirmPrev.focus({preventScroll:true}); }catch(e){} }
+      resolve(val);
+    };
+    bConfirmResolve = done;
+    bConfirmKey = (e)=>{ if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(false); } };
+    document.addEventListener('keydown', bConfirmKey, true);
+    okBtn.onclick = ()=> done(true);
+    noBtn.onclick = ()=> done(false);
+    const x = ov.querySelector('.bconfirm-x');
+    if(x) x.onclick = ()=> done(false);
+    ov.onclick = (e)=>{ if(e.target === ov) done(false); };
+    ov.classList.add('open');
+    setTimeout(()=>{ try{ okBtn.focus({preventScroll:true}); }catch(e){} }, 90);
+  });
+}
+function brandConfirm(opts){ return brandDialog(opts); }
+function brandAlert(opts){ const o = Object.assign({}, opts||{}); o.hideCancel = true; o.okText = o.okText || 'تمام'; return brandDialog(o); }
 /* الطلب اللي اتكتب فيه حاجة مايتقفلش بالغلط لو دوست بره الفورم */
 function checkoutDirty(){
   if(['coName','coPhone','coCity','coStreet','coNotes','coGiftMsg'].some(id=>{ const el=document.getElementById(id); return el && String(el.value||'').trim(); })) return true;
@@ -1822,9 +1897,14 @@ function checkoutDirty(){
   return !!(g && g.checked);
 }
 document.addEventListener('click', e=>{
+  if(e.target && e.target.id === 'bConfirmModal') return;
   const c = e.target.closest('[data-close]');
   if(c){
-    if(c.dataset.close==='checkoutModal' && checkoutDirty() && !confirm('هتقفل الطلب وتفقد اللي كتبته؟')) return;
+    if(c.dataset.close==='checkoutModal' && checkoutDirty()){
+      brandConfirm({title:'هتقفل الطلب؟', message:'اللي كتبته في الفورم هيتشال لو قفلت دلوقتي.', icon:'!', okText:'اقفل الطلب', cancelText:'رجعني للفورم'})
+        .then(ok=>{ if(ok) closeModal('checkoutModal'); });
+      return;
+    }
     closeModal(c.dataset.close);
     return;
   }
@@ -2136,6 +2216,11 @@ function renderCart(){
     if(!xp) return;
     const cname = (xp.colors && xp.colors.length===1) ? xp.colors[0].name : null;
     addToCart(xp, 1, cname); renderCart(); toast('أضيف للسلة 🛒');
+  });
+  body.querySelectorAll('[data-xgo]').forEach(c=>{
+    const go = (e)=>{ if(e && e.target.closest('[data-xadd]')) return; location.hash = '#/product/' + c.dataset.xgo; };
+    c.onclick = go;
+    c.onkeydown = (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(e); } };
   });
   document.getElementById('goCheckout').onclick = ()=>{
     const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
@@ -2521,8 +2606,10 @@ let fastNav = false;
    لأن نفس المنتج ممكن يظهر أكتر من مرة في نفس الصفحة (صفوف الرئيسية، أكتر من فرع). */
 let heroEl = null, heroT = 0;
 document.addEventListener('click', e=>{
-  const a = e.target.closest('.card a[href^="#/product/"]');
-  if(a){ heroEl = a.querySelector('img[data-hero]'); heroT = Date.now(); }
+  const a = e.target.closest('a[href^="#/product/"]');
+  if(a){ heroEl = a.querySelector('img[data-hero]') || a.querySelector('img'); heroT = Date.now(); return; }
+  const xc = e.target.closest('[data-xgo]');
+  if(xc){ heroEl = xc.querySelector('img'); heroT = Date.now(); }
 }, true);
 function nearestHero(id){
   const list = Array.from(document.querySelectorAll('img[data-hero]')).filter(i=>i.dataset.hero===id);
@@ -2561,6 +2648,18 @@ window.addEventListener('hashchange', async (e)=>{
   heroEl = null;
 
   if(!src){
+    /* تنقّل عادي: نفس الخلفية الكريمي وانتقال ناعم بدل القفزة */
+    if(document.startViewTransition && !reduce && !isAdm(newHash) && !isAdm(oldHash)){
+      try{
+        const t = document.startViewTransition(async ()=>{
+          fastNav = true;
+          try{ await Promise.race([route(), new Promise(r=>setTimeout(r, 2500))]); }finally{ fastNav = false; }
+          restore();
+        });
+        await t.finished.catch(()=>{});
+        return;
+      }catch(err){}
+    }
     await route();
     requestAnimationFrame(restore);
     return;
@@ -2901,9 +3000,9 @@ function productCard(p, opts){
       ${hasDiscount ? `<span class="save-line">وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
       ${countdownLine(p)}
       ${(opts && opts.showEnd && hasDiscount && offerShort(p)) ? `<div class="end-line">${offerShort(p)}</div>` : ''}
-      <div class="card-actions full">${(p.status!=='out' && Number(p.price)>0) ? `<button type="button" class="card-add" data-qadd="${p.id}" aria-label="أضف للسلة">أضف للسلة</button>` : ''}</div>
     </div>
     </a>
+    <div class="card-actions full">${(p.status!=='out' && Number(p.price)>0) ? `<button type="button" class="card-add" data-qadd="${p.id}" aria-label="أضف للسلة">أضف للسلة</button>` : ''}</div>
   </div>`;
 }
 function bindWishButtons(){
@@ -2935,6 +3034,10 @@ document.addEventListener('click', e=>{
   const lab = card.querySelector('.sw-name'); if(lab) lab.textContent = c.name;
 });
 /* إضافة سريعة للسلة من بطاقة المنتج */
+document.addEventListener('click', e=>{
+  /* الزرار مش جوه اللينك، وده تأمين إضافي لو حصل أي تداخل */
+  if(e.target && e.target.closest && e.target.closest('[data-qadd], [data-xadd]')) e.preventDefault();
+}, true);
 document.addEventListener('click', e=>{
   const q = e.target.closest('[data-qadd]');
   if(!q) return;
@@ -3997,7 +4100,7 @@ async function renderAdminProducts(){
   function bindRowActions(){
     document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openProductModal(PRODUCTS.find(p=>p.id===b.dataset.edit)));
     document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
-      if(!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+      if(!await brandConfirm({title:'حذف المنتج', message:'المنتج هيتشال من المتجر نهائيًا. مش هينفع ترجّعه.', icon:'!', okText:'احذف المنتج', cancelText:'إلغاء'})) return;
       try{
         const {error} = await withTimeout(supa.from('products').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
         if(error) throw error;
@@ -4286,7 +4389,7 @@ async function renderAdminCategories(){
   document.querySelectorAll('[data-down]').forEach(b=> b.onclick = ()=> moveCategory(b.dataset.down, 1));
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openCatModal(CATEGORIES.find(c=>c.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
-    if(!confirm('حذف هذا القسم؟')) return;
+    if(!await brandConfirm({title:'حذف القسم', message:'القسم هيتشال من المتجر نهائيًا.', icon:'!', okText:'احذف القسم', cancelText:'إلغاء'})) return;
     try{
       const {error} = await withTimeout(supa.from('categories').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
       if(error) throw error;
@@ -4340,7 +4443,7 @@ function renderSubcatList(){
     openImagePicker(categoryKey, 'subcategories', url=>save(url), cur.image_url ? ()=>save(null) : null);
   });
   wrap.querySelectorAll('[data-subcat-del]').forEach(b=> b.onclick = async ()=>{
-    if(!confirm('حذف هذه الفئة الفرعية؟')) return;
+    if(!await brandConfirm({title:'حذف الفئة الفرعية', message:'الفئة هتتشال نهائيًا.', icon:'!', okText:'احذف', cancelText:'إلغاء'})) return;
     try{
       const {error} = await withTimeout(supa.from('subcategories').delete().eq('id', b.dataset.subcatDel), 15000, 'انتهت مهلة الاتصال');
       if(error) throw error;
@@ -4615,7 +4718,7 @@ async function renderAdminOrders(){
       });
     });
     document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
-      if(!confirm('حذف هذا الطلب نهائيًا؟')) return;
+      if(!await brandConfirm({title:'حذف الطلب', message:'الطلب هيتشال من السجلات نهائيًا.', icon:'!', okText:'احذف الطلب', cancelText:'إلغاء'})) return;
       try{
         const {error} = await withTimeout(supa.from('orders').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
         if(error) throw error;
@@ -4663,7 +4766,7 @@ async function renderAdminBanners(){
   document.getElementById('addBanBtn').onclick = ()=> openBannerModal(null);
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openBannerModal(banners.find(x=>x.id===b.dataset.edit)));
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
-    if(!confirm('حذف هذا البانر؟')) return;
+    if(!await brandConfirm({title:'حذف البانر', message:'البانر هيتشال من الصفحة الرئيسية.', icon:'!', okText:'احذف البانر', cancelText:'إلغاء'})) return;
     try{
       const {error} = await withTimeout(supa.from('banners').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
       if(error) throw error;
@@ -4912,7 +5015,7 @@ async function renderAdminCampaigns(){
     }catch(e){ handleAdminError(e); }
   });
   document.querySelectorAll('[data-camp-del]').forEach(b=> b.onclick = async ()=>{
-    if(!confirm('حذف هذا العرض؟')) return;
+    if(!await brandConfirm({title:'حذف العرض', message:'العرض هيتشال نهائيًا والأسعار ترجع زي ما كانت.', icon:'!', okText:'احذف العرض', cancelText:'إلغاء'})) return;
     try{
       const {error} = await withTimeout(supa.from('campaigns').delete().eq('id', b.dataset.campDel), 15000, 'انتهت مهلة الاتصال');
       if(error) throw error;
@@ -5126,9 +5229,9 @@ function productCard(p, opts){
       ${hasDiscount ? `<span class="save-line">وفر ${fmtPrice(Number(p.old_price)-Number(p.price))}</span>` : ''}
       ${countdownLine(p)}
       ${(opts && opts.showEnd && hasDiscount && offerShort(p)) ? `<div class="end-line">${offerShort(p)}</div>` : ''}
-      <div class="card-actions full">${(p.status!=='out' && Number(p.price)>0) ? `<button type="button" class="card-add" data-qadd="${p.id}" aria-label="أضف للسلة">أضف للسلة</button>` : ''}</div>
     </div>
     </a>
+    <div class="card-actions full">${(p.status!=='out' && Number(p.price)>0) ? `<button type="button" class="card-add" data-qadd="${p.id}" aria-label="أضف للسلة">أضف للسلة</button>` : ''}</div>
   </div>`;
 }
 
@@ -5199,7 +5302,7 @@ function buildMarquee(){
     .map(p=> `${esc(p.name)}: وفّر ${fmtPrice(Number(p.old_price)-Number(p.price))}`);
   if(!items.length){ box.hidden = true; return; }
   const one = items.map(t=> `<span class="mq-item">${t}</span><span class="mq-sep">◆</span>`).join('');
-  track.innerHTML = one + one;
+  if(track.dataset.mq !== one){ track.innerHTML = one + one; track.dataset.mq = one; }
   box.hidden = false;
 }
 let undoEl = null, undoFn = null, undoTimer = null;
@@ -5231,7 +5334,7 @@ function crossSellStrip(lines){
   const picks = same.sort((a,b)=> (b.views||0)-(a.views||0)).slice(0, 4);
   if(!picks.length) return '';
   return `<div class="xstrip"><h6>كمّل عرضك</h6><div class="xstrip-row">${picks.map(p=>`
-    <div class="xcard">
+    <div class="xcard" data-xgo="${p.id}" role="link" tabindex="0">
       <img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">
       <b>${esc(p.name)}</b>
       <span class="xp">${priceLabel(p)}</span>
@@ -5309,8 +5412,9 @@ function openGovSheet(){
     `<button type="button" class="bsel-opt ${o.value===cur?'sel':''}" data-bv="${esc(o.value)}"><span>${esc(o.textContent.trim())}</span><span class="bsel-check">${o.value===cur?'✓':''}</span></button>`).join('');
   openSheetHtml('المحافظة', `<div class="bsel-list">${rows}</div>`);
   const body = document.getElementById('gfSheetBody');
+  const sheet = document.getElementById('gfSheet');
   const selRow = body.querySelector('.bsel-opt.sel');
-  if(selRow) setTimeout(()=>{ try{ selRow.scrollIntoView({block:'center'}); }catch(e){} }, 80);
+  if(selRow && sheet) setTimeout(()=>{ try{ sheet.scrollTop = Math.max(0, selRow.offsetTop - sheet.clientHeight/2 + selRow.offsetHeight/2); }catch(e){} }, 80);
   body.querySelectorAll('[data-bv]').forEach(b=> b.onclick = ()=>{
     sel.value = b.dataset.bv;
     sel.dispatchEvent(new Event('change', {bubbles:true}));

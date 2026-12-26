@@ -996,40 +996,20 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 @keyframes vtOut{from{opacity:1;} to{opacity:0;}}
 @keyframes vtIn{from{opacity:0;} to{opacity:1;}}
 ::view-transition{background:var(--ivory);}
-/* ===== تجارب حركة فتح المنتج (بتشتغل بس لما يطلب المتصفح مود معيّن) ===== */
-html.vt-sheet-up::view-transition-old(root){animation:none;}
-html.vt-sheet-up::view-transition-new(root){animation:vtSheetUp .34s cubic-bezier(.2,.8,.2,1) both; border-radius:18px 18px 0 0; overflow:hidden;}
-@keyframes vtSheetUp{from{transform:translateY(100%);} to{transform:translateY(0);}}
-html.vt-sheet-down::view-transition-old(root){animation:vtSheetDown .3s cubic-bezier(.4,0,.25,1) both; border-radius:18px 18px 0 0; overflow:hidden;}
-html.vt-sheet-down::view-transition-new(root){animation:none;}
-@keyframes vtSheetDown{from{transform:translateY(0);} to{transform:translateY(100%);}}
+/* ===== حركة فتح المنتج: الصورة بتطير من الكارت لمكانها، والمحتوى بيطلع بتتابع ===== */
 @media (prefers-reduced-motion: no-preference){
   @keyframes pdRise{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}
   @keyframes pdHeroSettle{from{transform:scale(1.02);} to{transform:scale(1);}}
-  @keyframes pdHeroScale{from{transform:scale(1.04);} to{transform:scale(1);}}
-  body[data-motion="a"] .pd-gallery img{animation:pdHeroSettle .34s cubic-bezier(.2,.8,.2,1) both;}
-  body[data-motion="a"] .pd-info > *{animation:pdRise .32s cubic-bezier(.2,.8,.2,1) both;}
-  body[data-motion="a"] .pd-info > *:nth-child(1){animation-delay:.05s;}
-  body[data-motion="a"] .pd-info > *:nth-child(2){animation-delay:.1s;}
-  body[data-motion="a"] .pd-info > *:nth-child(3){animation-delay:.15s;}
-  body[data-motion="a"] .pd-info > *:nth-child(4){animation-delay:.2s;}
-  body[data-motion="a"] .pd-info > *:nth-child(5){animation-delay:.25s;}
-  body[data-motion="a"] .pd-info > *:nth-child(6){animation-delay:.3s;}
-  body[data-motion="a"] .pd-info > *:nth-child(n+7){animation-delay:.34s;}
-  body[data-motion="c"] .pd-bar{animation:pdRise .28s cubic-bezier(.2,.8,.2,1) both;}
-  body[data-motion="c"] .pd-gallery img{animation:pdHeroScale .4s cubic-bezier(.16,.84,.3,1) both;}
-  body[data-motion="c"] .pd-meta{animation:pdRise .3s cubic-bezier(.2,.8,.2,1) .05s both;}
-  body[data-motion="c"] .pd-info h1{animation:pdRise .3s cubic-bezier(.2,.8,.2,1) .12s both;}
-  body[data-motion="c"] .pd-price-row{animation:pdRise .3s cubic-bezier(.2,.8,.2,1) .24s both;}
-  body[data-motion="c"] .deal-save{animation:pdRise .28s cubic-bezier(.2,.8,.2,1) .28s both;}
-  body[data-motion="c"] .buy-row{animation:pdRise .3s cubic-bezier(.2,.8,.2,1) .3s both;}
+  body.product-view .pd-gallery img{animation:pdHeroSettle .34s cubic-bezier(.2,.8,.2,1) both;}
+  body.product-view .pd-info > *{animation:pdRise .32s cubic-bezier(.2,.8,.2,1) both;}
+  body.product-view .pd-info > *:nth-child(1){animation-delay:.05s;}
+  body.product-view .pd-info > *:nth-child(2){animation-delay:.1s;}
+  body.product-view .pd-info > *:nth-child(3){animation-delay:.15s;}
+  body.product-view .pd-info > *:nth-child(4){animation-delay:.2s;}
+  body.product-view .pd-info > *:nth-child(5){animation-delay:.25s;}
+  body.product-view .pd-info > *:nth-child(6){animation-delay:.3s;}
+  body.product-view .pd-info > *:nth-child(n+7){animation-delay:.34s;}
 }
-/* شيت المنتج: مقبض سحب */
-body[data-motion="b"] #view{border-radius:18px 18px 0 0;}
-.pd-grab{position:sticky; top:0; z-index:60; height:24px; display:flex; align-items:center; justify-content:center; background:var(--ivory); touch-action:none;}
-.pd-grab i{display:block; width:44px; height:5px; border-radius:3px; background:var(--line);}
-body.sheet-dragging header.site, body.sheet-dragging #view, body.sheet-dragging #buyBar, body.sheet-dragging #bottomNav{transform:translateY(var(--sheet-y,0px)); transition:none;}
-body.sheet-settle header.site, body.sheet-settle #view, body.sheet-settle #buyBar, body.sheet-settle #bottomNav{transition:transform .26s cubic-bezier(.2,.8,.2,1); transform:translateY(var(--sheet-y,0px));}
 
 /* شريط الرجوع ثابت أسفل الهيدر + Parallax لمعرض الصور */
 .pd-bar{position:static; z-index:auto; padding-top:14px; padding-bottom:8px; margin-bottom:-8px; background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none;}
@@ -2640,56 +2620,6 @@ let fastNav = false;
    اسم الانتقال "hero" ثابت لكن بيتحط على عنصر واحد بس في كل مرة،
    لأن نفس المنتج ممكن يظهر أكتر من مرة في نفس الصفحة (صفوف الرئيسية، أكتر من فرع). */
 let heroEl = null, heroT = 0;
-/* اختيار تجربة حركة فتح المنتج من الرابط (?motion=a|b|c) وبتتحفظ للموبايل الحالي */
-function motionMode(){
-  let m = '';
-  try{ m = (new URLSearchParams((location.hash.split('?')[1])||'')).get('motion') || ''; }catch(e){}
-  m = String(m||'').toLowerCase();
-  if(m === 'a' || m === 'b' || m === 'c'){ try{ sessionStorage.setItem('as_motion', m); }catch(e){} return m; }
-  try{ const s = sessionStorage.getItem('as_motion'); if(s === 'a' || s === 'b' || s === 'c') return s; }catch(e){}
-  return '';
-}
-/* مقبض الشيت + السحب لتحت للإغلاق (مود b) */
-function ensureSheetGrab(){
-  const v = document.getElementById('view');
-  if(!v || v.querySelector('.pd-grab')) return;
-  const g = document.createElement('div');
-  g.className = 'pd-grab';
-  g.innerHTML = '<i></i>';
-  v.prepend(g);
-  let sy = 0, dy = 0, dragging = false, t0 = 0;
-  const root = document.documentElement;
-  const setY = (y)=>{ root.style.setProperty('--sheet-y', Math.round(y) + 'px'); };
-  const start = (y)=>{ sy = y; dy = 0; dragging = true; t0 = Date.now(); document.body.classList.add('sheet-dragging'); };
-  const move = (y)=>{ if(!dragging) return; dy = Math.max(0, y - sy); setY(dy); };
-  const end = ()=>{
-    if(!dragging) return;
-    dragging = false;
-    document.body.classList.remove('sheet-dragging');
-    document.body.classList.add('sheet-settle');
-    const flick = dy > 45 && (Date.now() - t0) < 280;
-    if(dy > 110 || flick){
-      setY(window.innerHeight);
-      setTimeout(()=>{ document.body.classList.remove('sheet-settle'); history.back(); }, 180);
-    } else {
-      setY(0);
-      setTimeout(()=>{ document.body.classList.remove('sheet-settle'); root.style.removeProperty('--sheet-y'); }, 300);
-    }
-  };
-  g.addEventListener('touchstart', e=>{ const t = e.touches[0]; if(t) start(t.clientY); }, {passive:true});
-  g.addEventListener('touchmove', e=>{ const t = e.touches[0]; if(!t) return; if(e.cancelable) e.preventDefault(); move(t.clientY); }, {passive:false});
-  g.addEventListener('touchend', end);
-  g.addEventListener('touchcancel', end);
-  g.addEventListener('mousedown', e=>{ e.preventDefault(); start(e.clientY); });
-  g.addEventListener('mousemove', e=>{ if(dragging) move(e.clientY); });
-  g.addEventListener('mouseup', end);
-}
-document.addEventListener('click', e=>{
-  const a = e.target.closest('a[href^="#/product/"]');
-  if(a){ heroEl = a.querySelector('img[data-hero]') || a.querySelector('img'); heroT = Date.now(); return; }
-  const xc = e.target.closest('[data-xgo]');
-  if(xc){ heroEl = xc.querySelector('img'); heroT = Date.now(); }
-}, true);
 function nearestHero(id){
   const list = Array.from(document.querySelectorAll('img[data-hero]')).filter(i=>i.dataset.hero===id);
   const mid = window.innerHeight/2; let best=null, bd=1e9;
@@ -2714,37 +2644,8 @@ window.addEventListener('hashchange', async (e)=>{
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const restore = ()=> window.scrollTo({top: scrollPositions[newHash] != null ? scrollPositions[newHash] : 0, left: 0, behavior: 'instant'});
 
-  const motion = motionMode();
-  document.body.dataset.motion = motion;
-  document.body.classList.remove('sheet-dragging','sheet-settle');
-  try{ document.documentElement.style.removeProperty('--sheet-y'); }catch(err){}
-
-  /* (b) المنتج بيفتح كشيت من تحت */
-  if(motion === 'b' && (fwd || back) && !isAdm(newHash) && !isAdm(oldHash)){
-    const cls = fwd ? 'vt-sheet-up' : 'vt-sheet-down';
-    if(document.startViewTransition && !reduce){
-      document.documentElement.classList.add(cls);
-      try{
-        const t = document.startViewTransition(async ()=>{
-          fastNav = true;
-          try{ await Promise.race([route(), new Promise(r=>setTimeout(r, 2500))]); }finally{ fastNav = false; }
-          restore();
-          if(fwd) ensureSheetGrab();
-        });
-        await t.finished.catch(()=>{});
-      }catch(err){ await route(); requestAnimationFrame(restore); if(fwd) ensureSheetGrab(); }
-      document.documentElement.classList.remove(cls);
-      heroEl = null;
-      return;
-    }
-    await route(); requestAnimationFrame(restore);
-    if(fwd) ensureSheetGrab();
-    heroEl = null;
-    return;
-  }
-
   let src = null, id = null;
-  if(motion !== 'c' && document.startViewTransition && !reduce && (fwd || back) && PRODUCTS.length){
+  if(document.startViewTransition && !reduce && (fwd || back) && PRODUCTS.length){
     if(fwd){
       if(heroEl && heroEl.isConnected && Date.now()-heroT < 1500){ src = heroEl; id = heroEl.dataset.hero; }
     }else{
@@ -5553,7 +5454,6 @@ document.addEventListener('DOMContentLoaded', afterRender);
 setTimeout(()=>{ try{ syncGovField(); }catch(e){} }, 100);
 setTimeout(afterRender, 900);
 setTimeout(afterRender, 2600);
-try{ document.body.dataset.motion = motionMode(); }catch(e){}
 
 /* ---------- 12) Boot ---------- */
 try{ localStorage.removeItem('as_wishlist'); }catch(e){}

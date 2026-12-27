@@ -873,6 +873,9 @@ table th{background:var(--ivory-2); font-weight:700;}
 .od-home{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:210px;
   padding:13px 26px; border-radius:6px; background:var(--navy); color:var(--cream);
   font-family:var(--font-body); font-weight:800; font-size:14.5px;}
+.od-wa{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:210px;
+  padding:13px 26px; border-radius:6px; background:var(--gold); color:var(--navy);
+  font-family:var(--font-body); font-weight:800; font-size:14.5px;}
 .od-home:active{transform:translateY(1px);}
 .od-offers{font-family:var(--font-body); font-weight:800; font-size:13.5px; color:var(--gold-ink);
   border-bottom:1.5px solid var(--gold-ink); padding-bottom:3px;}
@@ -2406,9 +2409,10 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const vod = document.querySelector('input[name="coPay"][value="vodafone_cash"]'); if(vod) vod.checked = true;
   syncPayUI();
   btn.disabled = false; btn.textContent = 'أرسل الطلب على واتساب';
-  /* شاشة التأكيد الأول، وبعدين نفتح واتساب — فلما يرجع للصفحة يلاقي التأكيد */
+  /* شاشة التأكيد بتترسم في نفس الصفحة، وواتساب بيتفتح من غير ما نسيبها —
+     فلما العميل يرجع من واتساب يلاقي التأكيد قدامه من غير تحديث */
   location.hash = saved ? `#/order?code=${code}` : '#/order';
-  setTimeout(()=>{ location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`; }, 420);
+  odOpenWhatsApp(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`);
 };
 updateCartBadge();
 
@@ -2866,6 +2870,38 @@ function renderOrderDone(params){
       </div>
     </section>`;
   window.scrollTo(0,0);
+}
+/* فتح واتساب من غير ما نسيب صفحة الموقع: بنستخدم رابط التطبيق (whatsapp://) اللي بيفتح الواتساب
+   فوق الصفحة ومايغيّرش عنوانها. لو التطبيق مفتحش (كمبيوتر أو واتساب مش مسطب) بنظهر زرار
+   بيفتح wa.me، عشان الطلب يوصل في كل الحالات. */
+function odOpenWhatsApp(waUrl){
+  let appUrl = '';
+  try{
+    const u = new URL(waUrl);
+    const phone = u.pathname.replace(/\//g,'');
+    const text = u.searchParams.get('text') || '';
+    appUrl = `whatsapp://send?phone=${phone}&text=${encodeURIComponent(text)}`;
+  }catch(e){ appUrl = ''; }
+  let left = false;
+  const onHide = ()=>{ if(document.hidden) left = true; };
+  document.addEventListener('visibilitychange', onHide);
+  try{ if(appUrl) location.href = appUrl; }catch(e){}
+  setTimeout(()=>{
+    document.removeEventListener('visibilitychange', onHide);
+    /* لو الصفحة مخفتش، يعني واتساب مفتحش — بنعرض زرار يفتحه عشان الطلب يوصل */
+    if(!left) odWaFallback(waUrl);
+  }, 1500);
+}
+function odWaFallback(waUrl){
+  const box = document.querySelector('.od-actions');
+  if(!box || !waUrl || box.querySelector('.od-wa')) return;
+  const a = document.createElement('a');
+  a.className = 'od-wa';
+  a.href = waUrl;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'أرسل الطلب على واتساب';
+  box.insertBefore(a, box.firstChild);
 }
 
 /* ---------- 7) Home view ---------- */

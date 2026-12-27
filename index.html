@@ -817,26 +817,24 @@ table th{background:var(--ivory-2); font-weight:700;}
 
 /* ===================== Campaign banner (flash sale) ===================== */
 .camp-wrap{display:flex; flex-direction:column; gap:12px; margin-top:6px;}
-.camp-banner{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:11px 13px; border-radius:18px; color:#fff; background:linear-gradient(235deg,#D22F56 0%,#7E1832 50%,#28101A 100%); overflow:hidden; box-shadow:0 16px 28px -12px rgba(206,45,82,.55); transition:transform .25s; -webkit-tap-highlight-color:transparent;}
+.camp-banner{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:11px 13px; border-radius:18px; color:var(--ivory); background:linear-gradient(235deg,var(--navy) 0%,#22314F 55%,#1A2540 100%); overflow:hidden; box-shadow:0 16px 28px -12px rgba(23,35,61,.45); transition:transform .25s; -webkit-tap-highlight-color:transparent;}
 .camp-banner:hover{transform:translateY(-2px);}
-.camp-banner::before{content:''; position:absolute; width:238px; height:238px; border-radius:50%; border:1.5px solid rgba(255,255,255,.12); left:-119px; top:-139px; pointer-events:none;}
-.camp-banner::after{content:''; position:absolute; top:-10%; bottom:-10%; width:34%; right:-40%; background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.2) 50%,transparent 100%); pointer-events:none; z-index:3; will-change:transform; animation:campShine 4s ease-in-out infinite;}
+.camp-banner::before{content:''; position:absolute; width:238px; height:238px; border-radius:50%; border:1.5px solid rgba(184,137,47,.22); left:-119px; top:-139px; pointer-events:none;}
+.camp-banner::after{content:''; position:absolute; top:-10%; bottom:-10%; width:34%; right:-40%; background:linear-gradient(105deg,transparent 0%,rgba(184,137,47,.16) 50%,transparent 100%); pointer-events:none; z-index:3; will-change:transform; animation:campShine 4s ease-in-out infinite;}
 @keyframes campShine{0%{transform:translateX(0) skewX(-18deg);} 22%{transform:translateX(-430%) skewX(-18deg);} 100%{transform:translateX(-430%) skewX(-18deg);}}
 @keyframes campPulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.035);}}
-.camp-badge{position:relative; width:68px; height:68px;}
-.camp-badge svg{position:absolute; inset:0; width:100%; height:100%; filter:drop-shadow(0 3px 6px rgba(0,0,0,.25)); animation:campSpin 18s linear infinite;}
-@keyframes campSpin{to{transform:rotate(360deg);}}
-.cb-txt{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#241203; line-height:1;}
-.cb-txt small{font-size:14px; font-weight:800; margin-bottom:1px;}
+.camp-badge{position:relative; width:68px; height:68px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; background:rgba(184,137,47,.08);}
+.cb-txt{display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--gold); line-height:1;}
+.cb-txt small{font-size:14px; font-weight:800; margin-bottom:1px; color:var(--ivory); opacity:.85;}
 .cb-txt b{font-size:25px; font-weight:800; letter-spacing:-.5px;}
 .camp-body{min-width:0; position:relative; z-index:1;}
 .camp-body h3{font-family:var(--font-body); font-weight:800; font-size:18px; line-height:1.15;}
 .camp-body p{font-size:14.5px; font-weight:300; opacity:.85; line-height:1.2; margin:1px 0 8px;}
 .camp-timer{display:grid; grid-template-columns:repeat(4,36px); gap:4px; justify-content:start;}
-.camp-timer > div{height:37px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(25,0,8,.28); border-radius:10px; text-align:center;}
-.camp-timer b{display:block; font-size:15px; font-weight:800; line-height:1.15;}
+.camp-timer > div{height:37px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(184,137,47,.14); border:1px solid rgba(184,137,47,.22); border-radius:10px; text-align:center;}
+.camp-timer b{display:block; font-size:15px; font-weight:800; line-height:1.15; color:var(--gold-soft);}
 .camp-timer small{display:block; font-size:11px; font-weight:300; line-height:1.15; opacity:.78;}
-.camp-img{position:relative; z-index:1; width:68px; height:68px; border-radius:14px; overflow:hidden; border:3px solid #fff; transform:rotate(-3deg); box-shadow:0 6px 14px rgba(0,0,0,.35);}
+.camp-img{position:relative; z-index:1; width:68px; height:68px; border-radius:14px; overflow:hidden; border:3px solid var(--gold); transform:rotate(-3deg); box-shadow:0 6px 14px rgba(0,0,0,.3);}
 .camp-img img{width:100%; height:100%; object-fit:cover;}
 @media (min-width:760px){
   .camp-banner{padding:20px 28px; gap:22px; border-radius:22px;}
@@ -850,7 +848,7 @@ table th{background:var(--ivory-2); font-weight:700;}
   .camp-img{width:120px; height:120px; border-width:4px; border-radius:18px;}
 }
 @media (prefers-reduced-motion: reduce){
-  .camp-banner::after, .camp-badge svg{animation:none;}
+  .camp-banner::after{animation:none;}
 }
 .camp-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:14px; border-radius:14px; background:linear-gradient(120deg,#FDECF0,#FFF5F7); border:1px solid #f4c4d0; color:#9a1f42; font-weight:800; font-size:13.5px;}
 .camp-bar button{font-size:12px; font-weight:800; color:#9a1f42; white-space:nowrap;}
@@ -2462,7 +2460,7 @@ function campaignBanner(c){
   const small = c.scope==='all' ? 'خصم' : 'خصم حتى';
   const sub = c.subtitle || (c.scope==='all' ? 'على كل المنتجات' : c.scope==='categories' ? 'على أقسام مختارة' : 'على منتجات مختارة');
   return `<a class="camp-banner" href="#/products?offers=1">
-    <div class="camp-badge">${CAMP_STAR}<div class="cb-txt"><small>${small}</small><b>${pct.toLocaleString('ar-EG')}%</b></div></div>
+    <div class="camp-badge"><div class="cb-txt"><small>${small}</small><b>${pct.toLocaleString('ar-EG')}%</b></div></div>
     <div class="camp-body">
       <h3>${esc(c.title||'عروض لفترة محدودة')}</h3>
       <p>${esc(sub)}</p>
@@ -5266,6 +5264,15 @@ async function renderHome(){
       <div class="dc-trust-i">${DC_ICO.wallet}<span>فودافون كاش</span></div>
       <a class="dc-trust-i" href="https://wa.me/${dcWaDigits()}" target="_blank" rel="noopener">${DC_ICO.wa}<span>اطلب على واتساب</span></a>
     </div></section>
+    ${ACTIVE_BANNER ? `<section class="wrap" style="margin-top:16px;">
+      <a class="promo-banner" href="${esc(ACTIVE_BANNER.link || '#/products')}">
+        ${ACTIVE_BANNER.image_url ? `<img src="${esc(ACTIVE_BANNER.image_url)}" alt="">` : ''}
+        <div class="content">
+          <h3>${esc(ACTIVE_BANNER.title||'')}</h3>
+          ${ACTIVE_BANNER.subtitle ? `<p>${esc(ACTIVE_BANNER.subtitle)}</p>` : ''}
+        </div>
+      </a>
+    </section>` : ''}
     ${campaignBanners()}
     <section class="wrap dc-sec">
       <div class="dc-sechead"><h2>الأقسام</h2><a href="#/products">الكل ⟵</a></div>

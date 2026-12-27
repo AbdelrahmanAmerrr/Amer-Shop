@@ -850,6 +850,35 @@ table th{background:var(--ivory-2); font-weight:700;}
 @media (prefers-reduced-motion: reduce){
   .camp-banner::after{animation:none;}
 }
+/* ---------- شاشة تأكيد الطلب بعد الواتساب ---------- */
+.od-wrap{max-width:520px; margin:0 auto; padding:30px 22px 44px; text-align:center;
+  min-height:calc(100vh - 320px); display:flex; flex-direction:column; justify-content:center;}
+.od-mark{width:96px; height:96px; margin:0 auto 24px; border-radius:50%; background:var(--navy);
+  display:flex; align-items:center; justify-content:center; position:relative;
+  box-shadow:0 16px 32px -16px rgba(23,35,61,.6); animation:odPop .36s cubic-bezier(.2,.9,.3,1.15) both;}
+.od-mark::after{content:''; position:absolute; inset:-9px; border-radius:50%; border:1.5px solid rgba(184,137,47,.42);}
+.od-mark svg{width:44px; height:44px; fill:none; stroke:var(--gold-soft); stroke-width:3.4;
+  stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:46; stroke-dashoffset:46;
+  animation:odDraw .48s .14s ease forwards;}
+@keyframes odPop{from{transform:scale(.86); opacity:0;} to{transform:scale(1); opacity:1;}}
+@keyframes odDraw{to{stroke-dashoffset:0;}}
+.od-body{animation:odUp .4s .08s ease both;}
+@keyframes odUp{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+.od-h{font-family:var(--font-display); font-weight:800; font-size:26px; line-height:1.3; color:var(--navy); margin:0 0 10px;}
+.od-p{font-family:var(--font-body); font-size:14.5px; line-height:1.85; color:var(--ink-soft); margin:0 auto; max-width:320px;}
+.od-ref{display:inline-flex; align-items:center; gap:8px; margin-top:20px; padding:9px 15px; border-radius:6px;
+  border:1px solid var(--line); background:var(--surface); font-size:13px; color:var(--ink-soft);}
+.od-ref b{font-family:var(--font-display); font-size:14.5px; letter-spacing:1.5px; color:var(--gold-ink); direction:ltr; unicode-bidi:isolate;}
+.od-actions{margin-top:28px; display:flex; flex-direction:column; align-items:center; gap:16px;}
+.od-home{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:210px;
+  padding:13px 26px; border-radius:6px; background:var(--navy); color:var(--cream);
+  font-family:var(--font-body); font-weight:800; font-size:14.5px;}
+.od-home:active{transform:translateY(1px);}
+.od-offers{font-family:var(--font-body); font-weight:800; font-size:13.5px; color:var(--gold-ink);
+  border-bottom:1.5px solid var(--gold-ink); padding-bottom:3px;}
+@media (prefers-reduced-motion: reduce){
+  .od-mark, .od-mark svg, .od-body{animation:none; stroke-dashoffset:0;}
+}
 .camp-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:14px; border-radius:14px; background:linear-gradient(120deg,#FDECF0,#FFF5F7); border:1px solid #f4c4d0; color:#9a1f42; font-weight:800; font-size:13.5px;}
 .camp-bar button{font-size:12px; font-weight:800; color:#9a1f42; white-space:nowrap;}
 .camp-quick{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
@@ -2354,6 +2383,7 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const items = lines.map(l=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price)}));
   const code = genOrderCode();
   const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null, order_code:code, payment_method:payMethod, payment_ref:payRef||null};
+  let saved = true;
   try{
     let {error} = await withTimeout(supa.from('orders').insert(row), 15000, 'انتهت مهلة الاتصال');
     if(error){
@@ -2363,7 +2393,7 @@ document.getElementById('coSubmit').onclick = async ()=>{
       ({error} = await withTimeout(supa.from('orders').insert(legacy), 15000, 'انتهت مهلة الاتصال'));
     }
     if(error) throw error;
-  }catch(e){ toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
+  }catch(e){ saved = false; toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
   orderGuardMark();
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
   const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'الدفع عند الاستلام'), payRef});
@@ -2376,7 +2406,9 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const vod = document.querySelector('input[name="coPay"][value="vodafone_cash"]'); if(vod) vod.checked = true;
   syncPayUI();
   btn.disabled = false; btn.textContent = 'أرسل الطلب على واتساب';
-  location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+  /* شاشة التأكيد الأول، وبعدين نفتح واتساب — فلما يرجع للصفحة يلاقي التأكيد */
+  location.hash = saved ? `#/order?code=${code}` : '#/order';
+  setTimeout(()=>{ location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`; }, 420);
 };
 updateCartBadge();
 
@@ -2811,7 +2843,29 @@ async function route(){
   if(path==='/wishlist'){ location.replace('#/'); return; }
   if(path==='/gifts') return renderGiftFinder();
   if(path==='/admin') return showAdmin();
+  if(path==='/order') return renderOrderDone(params);
   renderHome();
+}
+
+/* شاشة تأكيد الطلب: بتظهر بعد ما الطلب يتسجل ويتبعت على واتساب */
+function renderOrderDone(params){
+  const code = String((params && params.get('code')) || '').replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase();
+  viewEl.innerHTML = `
+    <section class="wrap">
+      <div class="od-wrap">
+        <div class="od-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.4l4.7 4.6L19 7.8"/></svg></div>
+        <div class="od-body">
+          <h1 class="od-h">شكراً لطلبك</h1>
+          <p class="od-p">وصلنا طلبك، وهنكلمك على واتساب لتأكيد التوصيل.</p>
+          ${code ? `<div class="od-ref">رقم الطلب <b>#${esc(code)}</b></div>` : ''}
+          <div class="od-actions">
+            <a class="od-home" href="#/">العودة للرئيسية</a>
+            <a class="od-offers" href="#/products?offers=1">اتفرج على العروض ⟵</a>
+          </div>
+        </div>
+      </div>
+    </section>`;
+  window.scrollTo(0,0);
 }
 
 /* ---------- 7) Home view ---------- */

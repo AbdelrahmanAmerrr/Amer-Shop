@@ -1326,6 +1326,8 @@ footer .brand{color:#fff;}
   .xstrip{animation:dcPop .6s cubic-bezier(.34,1.56,.64,1) both;}
 }
 @keyframes dcIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+/* الرجوع: الصفحة اللي ورا لازم تكون ظاهرة بالكامل من أول لحظة (مفيش دخول متتابع) */
+body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in .xcard, body.skip-in .xstrip, body.skip-in .grid > *{animation:none !important; opacity:1 !important; transform:none !important;}
 @keyframes dcPop{from{opacity:0; transform:scale(.85)} to{opacity:1; transform:none}}
 </style>
 
@@ -2620,6 +2622,34 @@ let fastNav = false;
    اسم الانتقال "hero" ثابت لكن بيتحط على عنصر واحد بس في كل مرة،
    لأن نفس المنتج ممكن يظهر أكتر من مرة في نفس الصفحة (صفوف الرئيسية، أكتر من فرع). */
 let heroEl = null, heroT = 0;
+/* طيران صورة المنتج راجعة لمكان الكارت بالظبط */
+function flyBackHero(fromRect, url, pid){
+  const dest = nearestHero(pid);
+  if(!dest || !Element.prototype.animate || !fromRect) return;
+  const d = dest.getBoundingClientRect();
+  if(!d.width || !d.height) return;
+  const clone = document.createElement('img');
+  clone.src = url;
+  clone.alt = '';
+  clone.setAttribute('aria-hidden','true');
+  clone.style.cssText = 'position:fixed; z-index:400; pointer-events:none; object-fit:cover; border-radius:14px; box-shadow:0 18px 40px -18px rgba(23,35,61,.45); left:'+d.left+'px; top:'+d.top+'px; width:'+d.width+'px; height:'+d.height+'px;';
+  document.body.appendChild(clone);
+  const prevVis = dest.style.visibility;
+  dest.style.visibility = 'hidden';
+  const sx = fromRect.width / d.width, sy = fromRect.height / d.height;
+  const dx = fromRect.left - d.left, dy = fromRect.top - d.top;
+  let done = false;
+  const finish = ()=>{ if(done) return; done = true; try{ clone.remove(); }catch(e){} dest.style.visibility = prevVis; };
+  try{
+    const anim = clone.animate([
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')', borderRadius:'14px'},
+      {transform:'none', borderRadius:'6px'}
+    ], {duration:330, easing:'cubic-bezier(.2,.8,.2,1)'});
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+  }catch(e){ finish(); return; }
+  setTimeout(finish, 800);
+}
 function nearestHero(id){
   const list = Array.from(document.querySelectorAll('img[data-hero]')).filter(i=>i.dataset.hero===id);
   const mid = window.innerHeight/2; let best=null, bd=1e9;
@@ -2666,15 +2696,39 @@ window.addEventListener('hashchange', async (e)=>{
     setTimeout(tick, 50);
   };
 
-  let src = null, id = null;
-  if(document.startViewTransition && !reduce && (fwd || back) && PRODUCTS.length){
-    if(fwd){
-      if(heroEl && heroEl.isConnected && Date.now()-heroT < 1500){ src = heroEl; id = heroEl.dataset.hero; }
-    }else{
-      const d = document.querySelector('.pd-slide img[data-hero]');
-      const tr = document.getElementById('pdTrack');
-      if(d && (!tr || Math.abs(tr.scrollLeft) < 5)){ src = d; id = d.dataset.hero; }
+  /* الرجوع من المنتج: بنبدّل الصفحة فورًا (الصفحة اللي ورا بتكون جاهزة ومرسومة)
+     وبعدين بنطيّر صورة المنتج بنفسنا لمكان الكارت. مش بنستخدم لقطة شاشة للصفحة الجديدة
+     لأنها في السكرول العميق ساعات بتطلع فاضية والصورة تفضل لوحدها على خلفية فاضية. */
+  if(back && !isAdm(oldHash) && !isAdm(newHash)){
+    const heroImg = document.querySelector('.pd-slide img[data-hero]');
+    const heroPid = heroImg ? heroImg.dataset.hero : null;
+    const heroUrl = heroImg ? (heroImg.currentSrc || heroImg.src || '') : '';
+    let fromRect = null;
+    try{
+      if(heroImg && heroUrl){
+        const tr = document.getElementById('pdTrack');
+        const q = heroImg.getBoundingClientRect();
+        if(q.width && q.height && (!tr || Math.abs(tr.scrollLeft) < 5)) fromRect = {left:q.left, top:q.top, width:q.width, height:q.height};
+      }
+    }catch(e){}
+    heroEl = null;
+    document.body.classList.add('skip-in');
+    fastNav = true;
+    try{ await Promise.race([route(), new Promise(r=>setTimeout(r, 2500))]); }finally{ fastNav = false; }
+    /* الصفحة اللي ورا لازم تبقى ظاهرة بالكامل قبل ما الصورة تطير، فبنلغي تلاشي الدخول */
+    const vEl = document.getElementById('view');
+    if(vEl){ vEl.classList.remove('fade-in'); vEl.style.animation = 'none'; void vEl.offsetWidth; }
+    restore();
+    if(fromRect && heroPid && !reduce){
+      setTimeout(()=>{ try{ flyBackHero(fromRect, heroUrl, heroPid); }catch(e){} }, 30);
     }
+    setTimeout(()=>{ document.body.classList.remove('skip-in'); }, 700);
+    return;
+  }
+
+  let src = null, id = null;
+  if(document.startViewTransition && !reduce && fwd && PRODUCTS.length){
+    if(heroEl && heroEl.isConnected && Date.now()-heroT < 1500){ src = heroEl; id = heroEl.dataset.hero; }
   }
   heroEl = null;
 

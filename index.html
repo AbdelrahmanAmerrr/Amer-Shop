@@ -2718,11 +2718,18 @@ window.addEventListener('hashchange', async (e)=>{
     /* الصفحة اللي ورا لازم تبقى ظاهرة بالكامل قبل ما الصورة تطير، فبنلغي تلاشي الدخول */
     const vEl = document.getElementById('view');
     if(vEl){ vEl.classList.remove('fade-in'); vEl.style.animation = 'none'; void vEl.offsetWidth; }
+    /* نثبّت الكروت ظاهرة على طول: بنلغي أنيميشن الدخول على العناصر نفسها (مش بالكلاس)
+       علشان ما يبدأش تاني لما الكلاس يتشال */
+    document.querySelectorAll('#view .card, #view .dc-cat, #view .cart-line, #view .xcard, #view .xstrip, #view .grid > *').forEach(el=>{
+      el.style.animation = 'none';
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+    document.body.classList.remove('skip-in');
     restore();
     if(fromRect && heroPid && !reduce){
       setTimeout(()=>{ try{ flyBackHero(fromRect, heroUrl, heroPid); }catch(e){} }, 30);
     }
-    setTimeout(()=>{ document.body.classList.remove('skip-in'); }, 700);
     return;
   }
 

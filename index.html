@@ -2470,8 +2470,10 @@ function campaignLive(c){
   const n = Date.now();
   return !!c.active && new Date(c.starts_at).getTime() <= n && new Date(c.ends_at).getTime() > n;
 }
+/* منتجات مستثناة من عروض الحملات: سعرها النهائي محسوب يدويًا ومش بيتخصم تاني */
+const CAMPAIGN_EXEMPT_IDS = ['4a7204ef-f73e-4618-8e48-5945a0e8873b'];
 function campaignApplies(c, p){
-  if(p && p.perfume && p.perfume.no_offers) return false; /* منتج مستثنى من العروض */
+  if(p && (CAMPAIGN_EXEMPT_IDS.includes(p.id) || (p.perfume && p.perfume.no_offers))) return false;
   if(c.scope==='all') return true;
   if(c.scope==='categories') return (c.category_keys||[]).some(k=>inCat(p,k));
   if(c.scope==='products') return (c.product_ids||[]).includes(p.id);

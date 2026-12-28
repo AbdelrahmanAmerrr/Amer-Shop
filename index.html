@@ -1373,7 +1373,6 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
       <a href="#/products?cat=Hijab" data-route="cat">طرح</a>
       <a href="#/products?cat=perfume" data-route="cat">perfumes</a>
       <a href="#/products?cat=men" data-route="cat">ساعات</a>
-      <a href="#/products?cat=boxes" data-route="cat">بوكسات</a>
       <a href="#/gifts" data-route="gifts" id="navGiftLink">🎁 مساعد الهدايا</a>
     </nav>
     <div class="nav-actions">
@@ -2472,6 +2471,7 @@ function campaignLive(c){
   return !!c.active && new Date(c.starts_at).getTime() <= n && new Date(c.ends_at).getTime() > n;
 }
 function campaignApplies(c, p){
+  if(p && p.perfume && p.perfume.no_offers) return false; /* منتج مستثنى من العروض */
   if(c.scope==='all') return true;
   if(c.scope==='categories') return (c.category_keys||[]).some(k=>inCat(p,k));
   if(c.scope==='products') return (c.product_ids||[]).includes(p.id);

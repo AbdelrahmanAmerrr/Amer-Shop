@@ -2485,7 +2485,16 @@ const CAMPAIGN_EXEMPT_IDS = ['4a7204ef-f73e-4618-8e48-5945a0e8873b',
   '98a65d7f-ea6a-41eb-a7a8-eecb11019d5a', // بوكس هيرش ٥ قطع
   'e322b338-f6e9-45d0-947d-b0f189c725df', // Kayali Vanilla Candy Rock Sugar 42 100 ml
   '03c77a08-d001-48d1-84d7-8cf4b073387a', // خمرة ميرا ١٠٠ مل
-  '6d8deb44-65d0-421a-8d21-0b2b2b679ac1']; // بوكس لافيرن كولكشن ٣ × ١٠٠ مل
+  '6d8deb44-65d0-421a-8d21-0b2b2b679ac1', // بوكس لافيرن كولكشن ٣ × ١٠٠ مل
+  'f2797b8c-1e86-4408-8cbc-53768208e208', // 1 Million Prive ١٠٠ مل
+  '2d923b56-af4b-4c7a-b9bf-7c1790f03966', // 1 Million Lucky ١٠٠ مل
+  'fa0361cb-5c3b-4b12-8d42-75d5d2e921cf', // Phantom ١٠٠ مل
+  '48597939-7993-4307-88bf-10dd290e38c3', // Phantom Parfum ١٠٠ مل
+  'da0d1a96-9443-4017-aa5f-96544da7aec7', // Lost Cherry ١٠٠ مل
+  '90850d84-417b-47a5-b2d0-db307ec565d4', // Oud Wood Intense ١٠٠ مل
+  '67c3d8b6-43cc-4696-be40-9a8f2c33e326', // Ultra Male ١٠٠ مل
+  'e6e7d6bd-3355-4bd8-8340-cb676268dad5', // The One for Men EDP ١٠٠ مل
+  '005617fa-9224-4d79-b896-c08743ba7cbd']; // The One for Men EDT ١٠٠ مل
 function campaignApplies(c, p){
   if(p && (CAMPAIGN_EXEMPT_IDS.includes(p.id) || (p.perfume && p.perfume.no_offers))) return false;
   if(c.scope==='all') return true;
@@ -3725,7 +3734,7 @@ async function renderProductDetail(id){
 
 /* ---------- Perfume details (الهرم العطري) ---------- */
 const PF_FAMILIES = ['شرقي','شرقي خشبي','خشبي','زهري','زهري فواكه','حمضي منعش','أكواتيك / بحري','فانيلي / جورماند','مسكي','جلدي','عودي','أروماتيك'];
-const PF_CONCENTRATIONS = ['Extrait de Parfum','Eau de Parfum (EDP)','Eau de Toilette (EDT)','Eau de Cologne (EDC)','Body Mist','زيت عطري'];
+const PF_CONCENTRATIONS = ['Extrait de Parfum','Parfum','Eau de Parfum (EDP)','Eau de Toilette (EDT)','Eau de Toilette Intense','Eau de Cologne (EDC)','Body Mist','زيت عطري'];
 const PF_GENDERS = ['للجنسين','رجالي','حريمي'];
 const PF_LONGEVITY = ['','ضعيف','متوسط','جيد','قوي','ممتاز'];
 const PF_SILLAGE = ['','هادئ','خفيف','متوسط','قوي','فواح'];

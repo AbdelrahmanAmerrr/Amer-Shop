@@ -2494,7 +2494,8 @@ const CAMPAIGN_EXEMPT_IDS = ['4a7204ef-f73e-4618-8e48-5945a0e8873b',
   '90850d84-417b-47a5-b2d0-db307ec565d4', // Oud Wood Intense ١٠٠ مل
   '67c3d8b6-43cc-4696-be40-9a8f2c33e326', // Ultra Male ١٠٠ مل
   'e6e7d6bd-3355-4bd8-8340-cb676268dad5', // The One for Men EDP ١٠٠ مل
-  '005617fa-9224-4d79-b896-c08743ba7cbd']; // The One for Men EDT ١٠٠ مل
+  '005617fa-9224-4d79-b896-c08743ba7cbd', // The One for Men EDT ١٠٠ مل
+  '8ca0a71f-1aed-41d8-9860-bfdafd52764d']; // Le Male Le Parfum ١٠٠ مل
 function campaignApplies(c, p){
   if(p && (CAMPAIGN_EXEMPT_IDS.includes(p.id) || (p.perfume && p.perfume.no_offers))) return false;
   if(c.scope==='all') return true;

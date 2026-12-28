@@ -2495,7 +2495,28 @@ const CAMPAIGN_EXEMPT_IDS = ['4a7204ef-f73e-4618-8e48-5945a0e8873b',
   '67c3d8b6-43cc-4696-be40-9a8f2c33e326', // Ultra Male ١٠٠ مل
   'e6e7d6bd-3355-4bd8-8340-cb676268dad5', // The One for Men EDP ١٠٠ مل
   '005617fa-9224-4d79-b896-c08743ba7cbd', // The One for Men EDT ١٠٠ مل
-  '8ca0a71f-1aed-41d8-9860-bfdafd52764d']; // Le Male Le Parfum ١٠٠ مل
+  '8ca0a71f-1aed-41d8-9860-bfdafd52764d', // Le Male Le Parfum ١٠٠ مل
+  'd9116a86-7429-4141-8d4b-5898c75c2b1e', // Acqua di Gio Profumo
+  '776c7605-88b9-458b-b457-113b7ae6b58b', // Acqua di Gio Profondo
+  'f5ca1dba-dfc2-40f3-91e5-c589e298d6ce', // MYSLF
+  '2e41c484-c533-4a19-98fe-0b92e6b3ac9c', // La'Dor Bakhur Waien
+  '4e3f1579-7638-4ce4-8ac9-99127c9a3570', // Hersh 55
+  '65798dae-d070-4bd1-b8f1-c9c8cad8c384', // Born in Roma Uomo
+  '53254452-20cf-4999-b761-c391b3259fe8', // Black XS L'Exces
+  'e26ea7b1-ff9e-41fb-ba4f-fef7ce44653b', // Imperium Asdaaf
+  '9c506b74-67ff-43f7-8d91-13e9ace1e409', // Black Orchid
+  'c9b37e13-d405-400c-a2a5-6bdb969fb783', // Eros Energy
+  '3cf12e29-e189-4775-a9b7-57ba405782ea', // Eros EDP
+  'aa095232-d29a-44e6-80c1-3af799f6a129', // Y Le Parfum
+  'e02f5e35-a6fb-4e02-b28c-e0ab35ffd6dd', // Y EDP
+  'ff38bd6a-4cfa-4fc3-8e32-f50acdf0e07f', // SWY Absolutely
+  'b9cf238a-19ea-4e3d-8e1d-95465fa272d4', // SWY Tobacco
+  '862fe6ac-bc59-400b-9e10-fa6c1955c3d0', // SWY Freeze
+  '0629c83e-a217-4eff-8536-3a8207f4a038', // SWY Amber
+  '616236bf-d4ee-4345-8e31-15dcde945ad4', // SWY Intensely
+  '1df9fd02-e9d0-46d3-8dd8-ca45cb339d36', // 1 Million Royal
+  '18dc51ee-5887-4709-a0b9-88a9c19e445b', // Bleu de Chanel موجود
+  '258ebf65-8c9d-480a-8bc7-c233bab0f7b6']; // Imperial Valley موجود
 function campaignApplies(c, p){
   if(p && (CAMPAIGN_EXEMPT_IDS.includes(p.id) || (p.perfume && p.perfume.no_offers))) return false;
   if(c.scope==='all') return true;

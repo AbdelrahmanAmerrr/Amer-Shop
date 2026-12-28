@@ -1373,7 +1373,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
       <a href="#/products" data-route="products">كل المنتجات</a>
       <a href="#/products?cat=Hijab" data-route="cat">طرح</a>
       <a href="#/products?cat=perfume" data-route="cat">perfumes</a>
-      <a href="#/products?cat=men" data-route="cat">ساعات</a>
+      <a href="#/products?cat=men" data-route="cat" data-catlink="men">ساعات</a>
       <a href="#/gifts" data-route="gifts" id="navGiftLink">🎁 مساعد الهدايا</a>
     </nav>
     <div class="nav-actions">
@@ -2004,8 +2004,14 @@ function arLabel(name){
 }
 function catLabel(c){ return arLabel(c && c.name) || (c && c.key) || ''; }
 /* أقسام مخفية من واجهة المحل بس — بتفضل موجودة في قاعدة البيانات وفي الأدمن */
-const HIDDEN_CATS = ['toys'];
+const HIDDEN_CATS = ['toys','men'];
 function frontCats(){ return (CATEGORIES||[]).filter(c=>c && !HIDDEN_CATS.includes(c.key)); }
+/* منتج تابع لقسم مخفي = مش بيظهر في واجهة المحل (بيفضل في قاعدة البيانات وفي الأدمن) */
+function isHiddenProduct(p){
+  if(!p) return false;
+  const keys = [p.category].concat(Array.isArray(p.extra_categories)?p.extra_categories:[]);
+  return keys.some(k=> k && HIDDEN_CATS.includes(k));
+}
 function catName(key){
   const c = CATEGORIES.find(x=>x.key===key) || {};
   return arLabel(c.name) || CAT_LABELS[key] || key;
@@ -2014,6 +2020,9 @@ function syncFooterCats(){
   const el = document.getElementById('footerCats');
   if(!el || !CATEGORIES.length) return;
   el.textContent = frontCats().map(c=>catLabel(c)).filter(Boolean).join(' · ');
+}
+function syncHiddenLinks(){
+  document.querySelectorAll('[data-catlink]').forEach(a=>{ a.classList.toggle('hidden', HIDDEN_CATS.includes(a.dataset.catlink)); });
 }
 /* ---------- بحث ذكي: مرادفات + أقسام ---------- */
 const SEARCH_GROUPS = [
@@ -2594,7 +2603,7 @@ async function loadProducts(){
   if(error) throw error;
   PRODUCTS = data || [];
   PRODUCTS_MODE = siteMode();
-  if(PRODUCTS_MODE==='site'){ await loadCampaigns(); applyCampaigns(); }
+  if(PRODUCTS_MODE==='site'){ PRODUCTS = PRODUCTS.filter(p=> !isHiddenProduct(p)); await loadCampaigns(); applyCampaigns(); }
   else{ CAMPAIGNS = []; }
 }
 function giftEnabled(){ return SETTINGS.gift_finder_enabled !== false; }
@@ -2964,6 +2973,7 @@ async function renderHome(){
     await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner(), loadRatings()]);
     ensureCategoryCoverage();
     syncFooterCats();
+    syncHiddenLinks();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل الموقع، تحقق من اتصال الإنترنت وحاول مرة أخرى', renderHome);
     bindRetry(renderHome);
@@ -2971,7 +2981,7 @@ async function renderHome(){
   }
 
   const LOGO_SRC = (document.querySelector('header.site .brand img')||{}).src || '';
-  const windows = CATEGORIES.map(c=>{
+  const windows = frontCats().map(c=>{
     const sample = PRODUCTS.find(p=>inCat(p,c.key) && p.images && p.images[0]);
     const img = c.image_url || (sample ? sample.images[0] : '');
     const count = PRODUCTS.filter(p=>inCat(p,c.key)).length;
@@ -3296,6 +3306,7 @@ async function renderProducts(params){
     await Promise.all([loadCategories(), loadSubcategories(), loadProducts(), loadRatings()]);
     ensureCategoryCoverage();
     syncFooterCats();
+    syncHiddenLinks();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل المنتجات، تحقق من اتصال الإنترنت', ()=>renderProducts(params));
     bindRetry(()=>renderProducts(params));
@@ -3303,6 +3314,8 @@ async function renderProducts(params){
   }
   let cat = params.get('cat') || '';
   let subcat = params.get('subcat') || '';
+  if(cat && HIDDEN_CATS.includes(cat)) cat = '';
+  if(subcat){ const _s = (SUBCATEGORIES||[]).find(x=>x.id===subcat); if(_s && HIDDEN_CATS.includes(_s.category_key)) subcat=''; }
   let search = window.__pendingSearch || '';
   window.__pendingSearch = '';
   let sort = 'newest';
@@ -3551,7 +3564,7 @@ async function renderProductDetail(id){
       return;
     }
   }
-  if(!p){ viewEl.innerHTML = `<div class="wrap"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div><div class="wrap state-msg">المنتج غير موجود</div>`; bindBackBtn(); return; }
+  if(!p || (siteMode()==='site' && isHiddenProduct(p))){ viewEl.innerHTML = `<div class="wrap"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div><div class="wrap state-msg">المنتج غير موجود</div>`; bindBackBtn(); return; }
 
   supa.rpc('increment_product_views', {p_id: id}).then(()=>{}).catch(()=>{});
   addRecentlyViewed(id);
@@ -3998,6 +4011,7 @@ async function renderGiftFinder(){
     await Promise.all([loadCategories(), loadProducts(), loadRatings(), loadSettings()]);
     ensureCategoryCoverage();
     syncFooterCats();
+    syncHiddenLinks();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل مساعد الهدايا، تحقق من اتصال الإنترنت', renderGiftFinder);
     bindRetry(renderGiftFinder);
@@ -5081,6 +5095,7 @@ async function renderAdminGifts(){
     await Promise.all([loadProducts(), loadCategories(), loadSettings()]);
     ensureCategoryCoverage();
     syncFooterCats();
+    syncHiddenLinks();
   }catch(e){
     document.getElementById('adminContent').innerHTML = errorState('تعذّر تحميل مساعد الهدايا', renderAdminGifts);
     bindRetry(renderAdminGifts);
@@ -5369,6 +5384,7 @@ async function renderHome(){
     await Promise.all([loadCategories(), loadProducts(), loadSettings(), loadActiveBanner(), loadRatings()]);
     ensureCategoryCoverage();
     syncFooterCats();
+    syncHiddenLinks();
   }catch(e){
     viewEl.innerHTML = errorState('تعذّر تحميل الموقع، تحقق من اتصال الإنترنت وحاول مرة أخرى', renderHome);
     bindRetry(renderHome);

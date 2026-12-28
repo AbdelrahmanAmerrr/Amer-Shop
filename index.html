@@ -2516,7 +2516,10 @@ const CAMPAIGN_EXEMPT_IDS = ['4a7204ef-f73e-4618-8e48-5945a0e8873b',
   '616236bf-d4ee-4345-8e31-15dcde945ad4', // SWY Intensely
   '1df9fd02-e9d0-46d3-8dd8-ca45cb339d36', // 1 Million Royal
   '18dc51ee-5887-4709-a0b9-88a9c19e445b', // Bleu de Chanel موجود
-  '258ebf65-8c9d-480a-8bc7-c233bab0f7b6']; // Imperial Valley موجود
+  '258ebf65-8c9d-480a-8bc7-c233bab0f7b6', // Imperial Valley موجود
+  'b222c231-2572-4afb-b0b1-c1f932f04bf8', // Kalan PDM
+  'c54750df-3855-45fc-a721-63da880e866d', // Althaïr PDM
+  'b5f98624-bfce-41b0-ae18-05131b513352']; // Invictus Victory
 function campaignApplies(c, p){
   if(p && (CAMPAIGN_EXEMPT_IDS.includes(p.id) || (p.perfume && p.perfume.no_offers))) return false;
   if(c.scope==='all') return true;

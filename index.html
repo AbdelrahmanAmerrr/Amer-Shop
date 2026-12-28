@@ -347,6 +347,10 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .pd-wrap > *{min-width:0;}
 .pd-back-btn{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:8px 16px; font-family:var(--font-body); font-weight:700; font-size:13.5px; color:var(--ink); margin:14px 0 -8px;}
 .pd-back-btn:active{background:var(--ivory-2);}
+.pd-bar{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.pd-share-btn{display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; flex:none; padding:0; background:#fff; border:1.5px solid var(--line); border-radius:20px; color:var(--ink);}
+.pd-share-btn:active{background:var(--ivory-2);}
+.pd-share-btn svg{width:18px; height:18px;}
 .pd-gallery{position:relative; aspect-ratio:1/1; border-radius:var(--radius); overflow:hidden; background:var(--ivory-2);}
 .pd-track{display:flex; height:100%; direction:rtl; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y;}
 .pd-track::-webkit-scrollbar{display:none;}
@@ -3577,7 +3581,7 @@ async function renderProductDetail(id){
   const igLink = (SETTINGS.instagram||'').trim();
 
   viewEl.innerHTML = `
-    <div class="wrap pd-bar"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>
+    <div class="wrap pd-bar"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button><button type="button" class="pd-share-btn" id="shareBtn" aria-label="مشاركة" title="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 13.3l7.2 4.2M15.6 6.5L8.4 10.7"/></svg></button></div>
     <div class="wrap pd-wrap">
       <div>
         <div class="pd-gallery" id="pdMain">
@@ -3609,9 +3613,6 @@ async function renderProductDetail(id){
           </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>`}
         ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         ${productOffersPanel(p, PRODUCTS)}
-        <div class="pd-actions">
-          <button class="btn-pill btn-outline" id="shareBtn" style="flex:1; justify-content:center;">مشاركة</button>
-        </div>
         ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
         <div style="margin-top:16px;">
           ${getRatedSet().includes(p.id)

@@ -3581,7 +3581,7 @@ async function renderProductDetail(id){
   const igLink = (SETTINGS.instagram||'').trim();
 
   viewEl.innerHTML = `
-    <div class="wrap pd-bar"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button><button type="button" class="pd-share-btn" id="shareBtn" aria-label="مشاركة" title="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 13.3l7.2 4.2M15.6 6.5L8.4 10.7"/></svg></button></div>
+    <div class="wrap pd-bar"><button type="button" class="pd-share-btn" id="shareBtn" aria-label="مشاركة" title="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 13.3l7.2 4.2M15.6 6.5L8.4 10.7"/></svg></button><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>
     <div class="wrap pd-wrap">
       <div>
         <div class="pd-gallery" id="pdMain">

@@ -2003,6 +2003,9 @@ function arLabel(name){
   return CAT_NAME_AR[n.toLowerCase()] || n;
 }
 function catLabel(c){ return arLabel(c && c.name) || (c && c.key) || ''; }
+/* أقسام مخفية من واجهة المحل بس — بتفضل موجودة في قاعدة البيانات وفي الأدمن */
+const HIDDEN_CATS = ['toys'];
+function frontCats(){ return (CATEGORIES||[]).filter(c=>c && !HIDDEN_CATS.includes(c.key)); }
 function catName(key){
   const c = CATEGORIES.find(x=>x.key===key) || {};
   return arLabel(c.name) || CAT_LABELS[key] || key;
@@ -2010,7 +2013,7 @@ function catName(key){
 function syncFooterCats(){
   const el = document.getElementById('footerCats');
   if(!el || !CATEGORIES.length) return;
-  el.textContent = CATEGORIES.map(c=>catLabel(c)).filter(Boolean).join(' · ');
+  el.textContent = frontCats().map(c=>catLabel(c)).filter(Boolean).join(' · ');
 }
 /* ---------- بحث ذكي: مرادفات + أقسام ---------- */
 const SEARCH_GROUPS = [
@@ -3373,7 +3376,7 @@ async function renderProducts(params){
       <div class="chip-row scroll">
         ${(offersCount || offersOnly) ? `<button type="button" class="chip chip-offers ${offersOnly?'on':''}" id="offersChip">🔥 العروض</button>` : ''}
         <button class="chip ${cat===''?'active':''}" data-cat="">الكل</button>
-        ${CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(catLabel(c))}</button>`).join('')}
+        ${frontCats().map(c=>`<button class="chip" data-cat="${esc(c.key)}">${esc(catLabel(c))}</button>`).join('')}
       </div>
       <div class="sub-wrap hidden" id="subWrap">
         <button type="button" class="sub-arrow l" data-dir="-1" aria-label="يسار">‹</button>
@@ -5322,7 +5325,7 @@ async function renderHome(){
     return;
   }
 
-  const cats = CATEGORIES.map((c,i)=>{
+  const cats = frontCats().map((c,i)=>{
     const list = PRODUCTS.filter(p=>inCat(p,c.key));
     const sample = list.find(p=>p.images && p.images[0]);
     const img = c.image_url || (sample ? sample.images[0] : '');

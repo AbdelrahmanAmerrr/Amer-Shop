@@ -2483,7 +2483,8 @@ const CAMPAIGN_EXEMPT_IDS = ['4a7204ef-f73e-4618-8e48-5945a0e8873b',
   'cd641489-0e82-4169-8b1b-aeede0859768', // خمرة دخان 40 مل
   '4996aae4-b8d4-4a8e-9cf5-26fbe2084776', // خمرة كلاسيك 40 مل
   '98a65d7f-ea6a-41eb-a7a8-eecb11019d5a', // بوكس هيرش ٥ قطع
-  'e322b338-f6e9-45d0-947d-b0f189c725df']; // Kayali Vanilla Candy Rock Sugar 42 100 ml
+  'e322b338-f6e9-45d0-947d-b0f189c725df', // Kayali Vanilla Candy Rock Sugar 42 100 ml
+  '03c77a08-d001-48d1-84d7-8cf4b073387a']; // خمرة ميرا ١٠٠ مل
 function campaignApplies(c, p){
   if(p && (CAMPAIGN_EXEMPT_IDS.includes(p.id) || (p.perfume && p.perfume.no_offers))) return false;
   if(c.scope==='all') return true;

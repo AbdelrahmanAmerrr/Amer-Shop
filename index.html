@@ -2314,6 +2314,7 @@ function updateCheckoutSummary(){
   const t = checkoutTotals();
   document.getElementById('coGiftPrice').textContent = giftWrapPrice() ? `+${fmtPrice(giftWrapPrice())}` : 'مجاني';
   document.getElementById('coGiftMsgWrap').classList.toggle('hidden', !t.gift);
+  const _sn = document.getElementById('coShipNote'); if(_sn) _sn.textContent = shippingNote();
   document.getElementById('coSummary').innerHTML =
     `<div><span>المنتجات</span><span>${fmtPrice(t.subtotal)}</span></div>` +
     (t.gift ? `<div><span>تغليف كهدية</span><span>${t.wrap ? fmtPrice(t.wrap) : 'مجاني'}</span></div>` : '') +
@@ -2337,7 +2338,6 @@ function syncPayUI(){
 }
 document.querySelectorAll('input[name="coPay"]').forEach(r=> r.addEventListener('change', syncPayUI));
 syncPayUI();
-(function(){ const n = document.getElementById('coShipNote'); if(n) n.textContent = shippingNote(); })();
 /* الدفع بفودافون كاش: عرض الرقم ونسخه */
 document.getElementById('coWalletNum').textContent = PAY_WALLET_DISPLAY;
 document.getElementById('coCopyWallet').onclick = async ()=>{

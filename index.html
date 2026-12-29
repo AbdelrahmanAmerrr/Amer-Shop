@@ -1240,11 +1240,11 @@ header.site{background:var(--cream); border-bottom:1px solid var(--line); backdr
 .badge.discount{background:var(--gold-ink); box-shadow:none; animation:none; font-size:12px; padding:4px 10px;}
 .badge.discount::after{display:none;}
 .badge.out{background:#7A7466;}
-.orig-badge{display:inline-flex; align-items:center; gap:4px; background:var(--ivory-2,#FDF8EF); color:var(--gold-ink); border:1px solid var(--gold-ink); border-radius:20px; padding:3px 10px; font-size:11px; font-weight:800; letter-spacing:.3px; line-height:1.6; white-space:nowrap;}
-.thumb .orig-badge{position:absolute; bottom:8px; inset-inline-start:8px; z-index:2; box-shadow:0 2px 8px rgba(0,0,0,.10);}
-.pd-meta .orig-badge{margin-inline-start:8px; font-size:11.5px;}
-.cart-line h5 .orig-badge{margin-inline-start:6px; font-size:9.5px; padding:2px 7px; vertical-align:middle;}
-.gp-item .orig-badge{margin-inline-start:6px; font-size:10px; padding:2px 7px;}
+.orig-badge{display:inline-flex; align-items:center; justify-content:center; font-family:Georgia,'Times New Roman','Noto Serif',serif; font-size:9px; font-weight:400; letter-spacing:.2em; text-indent:.2em; text-transform:uppercase; line-height:1; color:var(--gold-soft,#E4C88C); background:#17233D; border:1px solid rgba(228,200,140,.5); border-radius:3px; padding:4px 7px; white-space:nowrap;}
+.thumb .orig-badge{position:absolute; bottom:8px; inset-inline-start:8px; z-index:2;}
+.pd-meta .orig-badge{margin-inline-start:8px; font-size:10px; padding:5px 8px; letter-spacing:.22em; text-indent:.22em;}
+.cart-line h5 .orig-badge{margin-inline-start:6px; font-size:8px; padding:3px 6px; vertical-align:middle; letter-spacing:.16em; text-indent:.16em;}
+.gp-item .orig-badge{margin-inline-start:6px; font-size:8px; padding:3px 6px; letter-spacing:.16em; text-indent:.16em;}
 .wish-btn{border-radius:4px; border:1px solid var(--line); background:rgba(255,255,255,.92); box-shadow:none; font-size:14px; width:28px; height:28px;}
 .wish-btn.active{color:var(--gold-ink);}
 .card .body{padding:10px 10px 12px; gap:5px;}
@@ -1668,7 +1668,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
     </div>
     <div id="perfumeFields" class="pf-fields hidden">
       <div class="field">
-        <label class="pf-toggle"><input type="checkbox" id="prodOriginal"> 🏅 منتج أصلي (علامة ORIGINAL على الكارت وصفحة المنتج والسلة)</label>
+        <label class="pf-toggle"><input type="checkbox" id="prodOriginal"> 🏅 منتج ORIGINAL (يظهر على الكارت وصفحة المنتج والسلة)</label>
       </div>
       <div style="display:flex; gap:10px;">
         <div class="field" style="flex:1"><label>العائلة العطرية</label><input type="text" id="pfFamily" list="pfFamilies" placeholder="مثلاً: شرقي خشبي"></div>
@@ -2071,7 +2071,7 @@ function catName(key){
 function isOriginal(p){
   return !!(p && (p.original === true || (p.perfume && p.perfume.original === true)));
 }
-const ORIG_BADGE_HTML = '<span class="orig-badge">أصلي · ORIGINAL</span>';
+const ORIG_BADGE_HTML = '<span class="orig-badge">ORIGINAL</span>';
 function syncFooterCats(){
   const el = document.getElementById('footerCats');
   if(!el) return;

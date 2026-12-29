@@ -1664,7 +1664,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
       <div class="tag-picks" id="prodTags"></div>
     </div>
     <div class="field">
-      <label class="pf-toggle"><input type="checkbox" id="prodIsPerfume"> 🧴 هذا المنتج عطر (إضافة الهرم العطري والتفاصيل)</label>
+      <label class="pf-toggle"><input type="checkbox" id="prodIsPerfume"> هذا المنتج عطر (إضافة الهرم العطري والتفاصيل)</label>
     </div>
     <div id="perfumeFields" class="pf-fields hidden">
       <div class="field">
@@ -3403,7 +3403,7 @@ function productCard(p, opts){
     <div class="body">
       <h4>${esc(p.name)}</h4>
       ${(Array.isArray(p.colors) && p.colors.length>=2) ? `<div class="card-sw">${p.colors.slice(0,5).map((c,i)=>`<span class="sw-dot" role="button" tabindex="0" data-swatch="${i}" data-pid="${p.id}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></span>`).join('')}${p.colors.length>5 ? `<span class="sw-more">+${p.colors.length-5}</span>` : ''}<span class="sw-name"></span></div>` : ''}
-      ${(p.perfume && (p.perfume.concentration || p.perfume.size)) ? `<div class="pf-card-meta">🧴 ${esc([pfShortConc(p.perfume.concentration), p.perfume.size].filter(Boolean).join(' · '))}</div>` : ''}
+      ${(p.perfume && (p.perfume.concentration || p.perfume.size)) ? `<div class="pf-card-meta">${esc([pfShortConc(p.perfume.concentration), p.perfume.size].filter(Boolean).join(' · '))}</div>` : ''}
       ${(()=>{const r=getRatingInfo(p.id); return r.count ? starsHtml(r.avg, r.count) : '';})()}
       <div class="price-row">
         <span class="price">${priceLabel(p)}</span>
@@ -3773,14 +3773,14 @@ async function renderProductDetail(id){
         <div id="pdThumbsWrap">${thumbsInner(images)}</div>
       </div>
       <div class="pd-info">
-        <div class="pd-meta"><span>${esc(catNameStr)}</span>${Number(p.views||0)>=100 ? `·<span id="pdViews">👁 ${Number(p.views).toLocaleString('ar-EG')} مشاهدة</span>` : ''}${isOriginal(p) ? ' ' + ORIG_BADGE_HTML : ''}</div>
+        <div class="pd-meta"><span>${esc(catNameStr)}</span>${Number(p.views||0)>=100 ? `·<span id="pdViews">${Number(p.views).toLocaleString('ar-EG')} مشاهدة</span>` : ''}${isOriginal(p) ? ' ' + ORIG_BADGE_HTML : ''}</div>
         <h1>${esc(p.name)}</h1>
         ${(()=>{const r=getRatingInfo(p.id); return r.count ? `<div style="margin-bottom:8px;">${starsHtml(r.avg, r.count, 'lg')}</div>` : '';})()}
         <div class="pd-price-row">
           <span class="pd-price ${hasDiscount?'sale':''}" id="pdPrice">${priceLabel(p)}</span>
           ${hasDiscount ? `<span class="price-old" style="font-size:16px" id="pdOld">بدل ${fmtPrice(p.old_price)}</span><span class="deal-tag" id="pdDeal">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
-        ${hasDiscount ? `<div class="deal-save" id="pdSave"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
+        ${hasDiscount ? `<div class="deal-save" id="pdSave"><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
         ${(p.colors && p.colors.length && !bundleTiers(p)) ? `<div class="color-panel"><div class="pd-label">اللون: <span id="colorNameLabel">${esc(p.colors[0].name)}</span></div><div class="color-row" id="colorRow">${p.colors.map((c,i)=>`<button type="button" class="color-swatch ${i===0?'active':''}" data-color-i="${i}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div></div>` : ''}
         
         ${(bundleTiers(p) && p.status!=='out') ? '' : ((p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">
@@ -3788,7 +3788,7 @@ async function renderProductDetail(id){
             <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
           </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>${p.status==='out' && waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="oosAskBtn" style="width:100%; justify-content:center;">اسأل عنه على واتساب</button>` : ''}`)}
         ${offerBlockHTML(p)}
-        ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
+        ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         ${productOffersPanel(p, PRODUCTS)}
         ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
         <div style="margin-top:16px;">
@@ -3836,7 +3836,7 @@ async function renderProductDetail(id){
     const dealEl = document.getElementById('pdDeal');
     if(dealEl){ dealEl.textContent = 'خصم ' + discPct(tot, oldTot) + '%'; dealEl.style.display = (oldTot>tot) ? '' : 'none'; }
     const saveEl = document.getElementById('pdSave');
-    if(saveEl){ const sv = oldTot - tot; saveEl.innerHTML = `<span>💸</span><span>وفّرت ${fmtPrice(sv)} ${qty===1 ? 'على القطعة دي' : 'على الطلب ده'}</span>`; saveEl.style.display = (sv>0) ? '' : 'none'; }
+    if(saveEl){ const sv = oldTot - tot; saveEl.innerHTML = `<span>وفّرت ${fmtPrice(sv)} ${qty===1 ? 'على القطعة دي' : 'على الطلب ده'}</span>`; saveEl.style.display = (sv>0) ? '' : 'none'; }
     const bb = document.querySelector('#buyBar .bb-price');
     if(bb) bb.innerHTML = `<b>${fmtPrice(tot)}</b>${oldTot>tot ? `<span class="price-old">بدل ${fmtPrice(oldTot)}</span>` : ''}`;
   }
@@ -4043,7 +4043,7 @@ async function renderProductDetail(id){
 
 
 /* ---------- Perfume details (الهرم العطري) ---------- */
-const PF_FAMILIES = ['شرقي','شرقي خشبي','خشبي','زهري','زهري فواكه','حمضي منعش','أكواتيك / بحري','فانيلي / جورماند','مسكي','جلدي','عودي','أروماتيك'];
+const PF_FAMILIES = ['شرقي حار','فوجير شرقي','شرقي','شرقي خشبي','خشبي','زهري','زهري فواكه','حمضي منعش','أكواتيك / بحري','فانيلي / جورماند','مسكي','جلدي','عودي','أروماتيك'];
 const PF_CONCENTRATIONS = ['Extrait de Parfum','Parfum','Eau de Parfum (EDP)','Eau de Toilette (EDT)','Eau de Toilette Intense','Eau de Cologne (EDC)','Body Mist','زيت عطري'];
 const PF_GENDERS = ['للجنسين','رجالي','حريمي'];
 const PF_LONGEVITY = ['','ضعيف','متوسط','جيد','قوي','ممتاز'];
@@ -4077,7 +4077,7 @@ function perfumeSection(p){
   const pyramid = tiersAll.length ? `<div class="pf-pyramid">${tiersAll.map((x,i)=>`
       <div class="pf-tier ${x.k}" style="padding-inline:${pads[i]}%">
         <div class="pf-tier-label">${x.label} · ${x.en}<small>${x.when}</small></div>
-        <div class="pf-notes">${x.list.map(n=>`<span class="pf-note">${pfNoteIcon(n) ? pfNoteIcon(n)+' ' : ''}${esc(n)}</span>`).join('')}</div>
+        <div class="pf-notes">${x.list.map(n=>`<span class="pf-note">${esc(n)}</span>`).join('')}</div>
       </div>`).join('')}</div>` : '';
   const specs = [['العائلة العطرية',pf.family],['التركيز',pf.concentration],['الحجم',pf.size],['مناسب لـ',pf.gender]].filter(x=>x[1]);
   const dots = n => `<span class="pf-dots">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
@@ -4091,7 +4091,7 @@ function perfumeSection(p){
     </div>` : '';
   if(!pyramid && !specs.length && !meters.length && !when) return '';
   return `<section class="wrap perfume-sec">
-    <div class="pf-head"><h2>🧴 تفاصيل العطر</h2></div>
+    <div class="pf-head"><h2>تفاصيل العطر</h2></div>
     <div class="pf-layout">
       ${pyramid ? `<div>${pyramid}</div>` : ''}
       <div>
@@ -5753,7 +5753,7 @@ function productCard(p, opts){
       ${catLbl ? `<span class="dc-catlabel">${esc(catLbl)}</span>` : ''}
       <h4>${esc(p.name)}</h4>
       ${(Array.isArray(p.colors) && p.colors.length>=2) ? `<div class="card-sw">${p.colors.slice(0,5).map((c,i)=>`<span class="sw-dot" role="button" tabindex="0" data-swatch="${i}" data-pid="${p.id}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></span>`).join('')}${p.colors.length>5 ? `<span class="sw-more">+${p.colors.length-5}</span>` : ''}<span class="sw-name"></span></div>` : ''}
-      ${(p.perfume && (p.perfume.concentration || p.perfume.size)) ? `<div class="pf-card-meta">🧴 ${esc([pfShortConc(p.perfume.concentration), p.perfume.size].filter(Boolean).join(' · '))}</div>` : ''}
+      ${(p.perfume && (p.perfume.concentration || p.perfume.size)) ? `<div class="pf-card-meta">${esc([pfShortConc(p.perfume.concentration), p.perfume.size].filter(Boolean).join(' · '))}</div>` : ''}
       ${(()=>{const r=getRatingInfo(p.id); return r.count ? starsHtml(r.avg, r.count) : '';})()}
       <div class="price-row">
         <span class="price">${priceLabel(p)}</span>

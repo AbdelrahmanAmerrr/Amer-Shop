@@ -2316,7 +2316,7 @@ function renderCart(){
     </div>`).join('');
   const total = lines.reduce((s,l)=>s+lineTotal(l),0);
   const pieces = lines.reduce((s,l)=>s+l.qty,0);
-  const bundleSaving = lines.reduce((s,l)=> s + (bundleTiers(l.p) ? (l.qty*Number(l.p.price) - lineTotal(l)) : 0), 0);
+  const bundleSaving = lines.reduce((s,l)=> s + (bundleTiers(l.p) ? (l.qty*Number(l.p.old_price||l.p.price) - lineTotal(l)) : 0), 0);
   const perPieceLine = bundleSaving > 0
     ? `<div class="per-piece" style="margin:-2px 0 10px;">وفّرت ${fmtPrice(bundleSaving)} على الطلب · ${pieces.toLocaleString('ar-EG')} قطعة</div>`
     : (pieces > 1 ? `<div class="per-piece" style="margin:-2px 0 10px;">${fmtPrice(Math.round(total/pieces))} للقطعة · ${pieces.toLocaleString('ar-EG')} قطعة</div>` : '');
@@ -3259,10 +3259,10 @@ function bundleBlockHTML(p){
   const t = bundleTiers(p); if(!t) return '';
   const n = v=> Number(v).toLocaleString('ar-EG');
   const cards = t.map(tier=>{
-    const save = tier.q * Number(p.price) - tier.price;
+    const save = tier.q * Number(p.old_price) - tier.price;
     return `<button type="button" class="bundle-card" data-bq="${tier.q}">
       <span class="bc-q">${tier.q===1 ? 'قطعة واحدة' : `${n(tier.q)} بـ${fmtPrice(tier.price)}`}</span>
-      ${save>0 ? `<b class="bc-p bc-save">وفّرت ${fmtPrice(save)}</b>` : `<b class="bc-p">${fmtPrice(tier.price)}</b>`}
+      ${(tier.q>1 && save>0) ? `<b class="bc-p bc-save">وفّرت ${fmtPrice(save)}</b>` : `<b class="bc-p">${fmtPrice(tier.price)}</b>`}
     </button>`;
   }).join('');
   return `<div class="bundle-block"><div class="bundle-head"><i>🎁</i> وفّر أكتر <small>اختار الكمية والسعر بيتحسب على طول</small></div><div class="bundle-cards">${cards}</div></div>`;
@@ -3797,7 +3797,7 @@ async function renderProductDetail(id){
   function paintPriceRow(){
     if(!bundleOn) return;
     const tot = bundleTotal(p, qty);
-    const oldTot = (qty===1) ? Number(p.old_price) : qty*Number(p.price);
+    const oldTot = qty*Number(p.old_price);
     const prEl = document.getElementById('pdPrice'); if(prEl) prEl.textContent = fmtPrice(tot);
     const oldEl = document.getElementById('pdOld');
     if(oldEl){ oldEl.textContent = 'بدل ' + fmtPrice(oldTot); oldEl.style.display = (oldTot>tot) ? '' : 'none'; }

@@ -1333,9 +1333,9 @@ footer .brand{color:#fff;}
 .drawer .drawer-body{touch-action:pan-y;}
 .xstrip{margin:14px 0 4px; border-top:1px solid var(--line); padding-top:12px;}
 .xstrip h6{font-family:var(--font-body); font-size:13px; font-weight:800; margin-bottom:8px;}
-.xstrip-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none;}
+.xstrip-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scroll-snap-type:x proximity;}
 .xstrip-row::-webkit-scrollbar{display:none;}
-.xcard{flex:0 0 132px; border:1px solid var(--line); border-radius:6px; background:#fff; padding:7px; display:flex; flex-direction:column; gap:4px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+.xcard{flex:0 0 132px; border:1px solid var(--line); border-radius:6px; background:#fff; padding:7px; display:flex; flex-direction:column; gap:4px; cursor:pointer; -webkit-tap-highlight-color:transparent; scroll-snap-align:start;}
 .xcard img{width:100%; aspect-ratio:1/1; object-fit:contain; border-radius:4px; background:var(--ivory-2);}
 .xcard b{font-size:11.5px; font-weight:700; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
 .xcard .xp{font-size:12px; font-weight:800; color:var(--navy);}
@@ -3581,7 +3581,7 @@ async function renderProductDetail(id){
   const igLink = (SETTINGS.instagram||'').trim();
 
   viewEl.innerHTML = `
-    <div class="wrap pd-bar"><button type="button" class="pd-share-btn" id="shareBtn" aria-label="مشاركة" title="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 13.3l7.2 4.2M15.6 6.5L8.4 10.7"/></svg></button><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button></div>
+    <div class="wrap pd-bar"><button class="pd-back-btn" id="pdBackBtn">→ رجوع</button><button type="button" class="pd-share-btn" id="shareBtn" aria-label="مشاركة" title="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 13.3l7.2 4.2M15.6 6.5L8.4 10.7"/></svg></button></div>
     <div class="wrap pd-wrap">
       <div>
         <div class="pd-gallery" id="pdMain">
@@ -5645,7 +5645,7 @@ function openCartDrawerIfNotCart(){
     }
     dx = 0;
   }
-  const ignore = t => !!(t && t.closest && t.closest('button, a, input, textarea, select'));
+  const ignore = t => !!(t && t.closest && t.closest('button, a, input, textarea, select, .xstrip-row, .scroll-row, .pd-track'));
   drawer.addEventListener('touchstart', e=>{ if(ignore(e.target)) return; const t = e.touches[0]; if(t) start(t.clientX, t.clientY); }, {passive:true});
   drawer.addEventListener('touchmove', e=>{ const t = e.touches[0]; if(t) move(t.clientX, t.clientY, e); }, {passive:false});
   drawer.addEventListener('touchend', end);

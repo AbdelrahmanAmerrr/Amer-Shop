@@ -1408,12 +1408,12 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
 <div class="dc-marquee" id="dcMarquee" hidden><div class="mq-track" id="mqTrack"></div></div>
 <header class="site">
   <div class="wrap nav">
-    <a href="#/" class="brand" data-nav="home"><img src="assets/logo-round-96.png" alt="عامر برستيج"><span class="bname">عامر برستيج<span class="bsub">عطور · أكسسوارات رجالي وحريمي</span></span></a>
+    <a href="#/" class="brand" data-nav="home"><img src="assets/logo-round-96.png" alt="عامر برستيج"><span class="bname">عامر برستيج<span class="bsub">PERFUMES · ACCESSORIES · طرح</span></span></a>
     <nav class="nav-links">
       <a href="#/" data-route="home">الرئيسية</a>
       <a href="#/products" data-route="products">كل المنتجات</a>
       <a href="#/products?cat=Hijab" data-route="cat">طرح</a>
-      <a href="#/products?cat=perfume" data-route="cat">perfumes</a>
+      <a href="#/products?cat=perfume" data-route="cat">PERFUMES</a>
       <a href="#/products?cat=men" data-route="cat" data-catlink="men">ساعات</a>
       <a href="#/gifts" data-route="gifts" id="navGiftLink">🎁 مساعد الهدايا</a>
     </nav>
@@ -1472,7 +1472,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
 <footer>
   <div class="wrap">
     <div class="brand">عامر <em style="font-style:normal; color:var(--coral);">برستيج</em></div>
-    <p id="footerCats">عطور · أكسسوارات رجالي وحريمي</p>
+    <p id="footerCats">PERFUMES · ACCESSORIES · طرح</p>
     <div class="footer-contact">
       <p>📍 سلامون القماش، عزبة الشعراء، بجوار بقالة الشيخ إبراهيم رزق</p>
       <p>📞 <a href="tel:+201099097240" dir="ltr">0109 909 7240</a> · <a href="https://wa.me/201099097240" target="_blank" rel="noopener">واتساب</a></p>
@@ -2040,13 +2040,12 @@ function noImagePlaceholder(){
 const CAT_LABELS = {toys:'ألعاب أطفال', women:'إكسسوارات حريمي', men:'إكسسوارات رجالي'};
 const CAT_CLASS = {toys:'toys', women:'women', men:'men'};
 /* أسماء الأقسام للعرض بالعربي (من غير ما نلمس بيانات المتجر) */
-const CAT_NAME_AR = {perfumes:'عطور', perfume:'عطور', beauty:'عناية وتجميل', toys:'ألعاب أطفال', watches:'ساعات'};
+/* أسماء الأقسام بتظهر زي ما هي متسجلة في لوحة التحكم بالظبط: الإنجليزي إنجليزي والعربي عربي */
 function arLabel(name){
   const n = String(name==null ? '' : name).trim();
-  if(!n) return '';
-  return CAT_NAME_AR[n.toLowerCase()] || n;
+  return n || '';
 }
-function catLabel(c){ return arLabel(c && c.name) || (c && c.key) || ''; }
+function catLabel(c){ if(!c) return ''; return arLabel(c.name) || c.key || ''; }
 /* أقسام مخفية من واجهة المحل بس — بتفضل موجودة في قاعدة البيانات وفي الأدمن */
 const HIDDEN_CATS = ['toys','men'];
 function frontCats(){ return (CATEGORIES||[]).filter(c=>c && !HIDDEN_CATS.includes(c.key)); }
@@ -2063,7 +2062,7 @@ function catName(key){
 function syncFooterCats(){
   const el = document.getElementById('footerCats');
   if(!el) return;
-  el.textContent = 'عطور · أكسسوارات رجالي وحريمي';
+  el.textContent = 'PERFUMES · ACCESSORIES · طرح';
 }
 function syncHiddenLinks(){
   document.querySelectorAll('[data-catlink]').forEach(a=>{ a.classList.toggle('hidden', HIDDEN_CATS.includes(a.dataset.catlink)); });
@@ -4621,7 +4620,7 @@ async function renderAdminProducts(){
     </div>
     <div class="chip-row" id="prodCatTabs">
       <button class="chip prod-cat-tab" data-cat="">الكل (${PRODUCTS.length})</button>
-      ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(c.name)} (${PRODUCTS.filter(p=>inCat(p,c.key)).length})</button>`).join('')}
+      ${CATEGORIES.map(c=>`<button class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(catLabel(c))} (${PRODUCTS.filter(p=>inCat(p,c.key)).length})</button>`).join('')}
     </div>
     <div class="arow-list" id="prodTableBody"></div>
     <div id="prodPagination" style="margin-top:14px;"></div>
@@ -4764,7 +4763,7 @@ function openProductModal(p){
   document.getElementById('prodId').value = p ? p.id : '';
   document.getElementById('prodName').value = p ? p.name : '';
   document.getElementById('prodDesc').value = p ? (p.description||'') : '';
-  document.getElementById('prodCat').innerHTML = CATEGORIES.map(c=>`<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
+  document.getElementById('prodCat').innerHTML = CATEGORIES.map(c=>`<option value="${esc(c.key)}">${esc(catLabel(c))}</option>`).join('');
   document.getElementById('prodCat').value = p ? p.category : (CATEGORIES[0]?.key||'');
   populateProdSubcat(p ? p.subcategory_id : '');
   renderExtraSubs(p ? p.extra_subcategories : []);

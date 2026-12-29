@@ -19,7 +19,7 @@
 })();
 </script>
 <title>عامر برستيج — Amer Prestige</title>
-<meta name="description" content="عامر برستيج — عطور وطرح وهدايا">
+<meta name="description" content="عامر برستيج — عطور وأكسسوارات رجالي وحريمي">
 <meta name="theme-color" content="#241C28">
 
 <!-- Favicon & App Icons -->
@@ -28,7 +28,7 @@
 
 <!-- Open Graph / Social Share -->
 <meta property="og:title" content="عامر برستيج — Amer Prestige">
-<meta property="og:description" content="عطور وطرح وهدايا">
+<meta property="og:description" content="عطور وأكسسوارات رجالي وحريمي">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://amer-shop.pages.dev/assets/logo-round-512.png">
 <meta property="og:image:alt" content="عامر برستيج">
@@ -1371,7 +1371,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
 <div class="dc-marquee" id="dcMarquee" hidden><div class="mq-track" id="mqTrack"></div></div>
 <header class="site">
   <div class="wrap nav">
-    <a href="#/" class="brand" data-nav="home"><img src="assets/logo-round-96.png" alt="عامر برستيج"><span class="bname">عامر برستيج<span class="bsub">عطور · طرح · هدايا</span></span></a>
+    <a href="#/" class="brand" data-nav="home"><img src="assets/logo-round-96.png" alt="عامر برستيج"><span class="bname">عامر برستيج<span class="bsub">عطور · أكسسوارات رجالي وحريمي</span></span></a>
     <nav class="nav-links">
       <a href="#/" data-route="home">الرئيسية</a>
       <a href="#/products" data-route="products">كل المنتجات</a>
@@ -1435,7 +1435,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
 <footer>
   <div class="wrap">
     <div class="brand">عامر <em style="font-style:normal; color:var(--coral);">برستيج</em></div>
-    <p id="footerCats">عطور · طرح</p>
+    <p id="footerCats">عطور · أكسسوارات رجالي وحريمي</p>
     <div class="footer-contact">
       <p>📍 سلامون القماش، عزبة الشعراء، بجوار بقالة الشيخ إبراهيم رزق</p>
       <p>📞 <a href="tel:+201099097240" dir="ltr">0109 909 7240</a> · <a href="https://wa.me/201099097240" target="_blank" rel="noopener">واتساب</a></p>
@@ -2025,8 +2025,8 @@ function catName(key){
 }
 function syncFooterCats(){
   const el = document.getElementById('footerCats');
-  if(!el || !CATEGORIES.length) return;
-  el.textContent = frontCats().map(c=>catLabel(c)).filter(Boolean).join(' · ');
+  if(!el) return;
+  el.textContent = 'عطور · أكسسوارات رجالي وحريمي';
 }
 function syncHiddenLinks(){
   document.querySelectorAll('[data-catlink]').forEach(a=>{ a.classList.toggle('hidden', HIDDEN_CATS.includes(a.dataset.catlink)); });
@@ -3041,7 +3041,7 @@ async function renderHome(){
       <div class="wrap hero-grid">
         <div class="store-intro">
           <h1>${LOGO_SRC ? `<img class="hero-logo" src="${esc(LOGO_SRC)}" alt="">` : ''}عامر <em style="font-style:normal; color:var(--coral);">برستيج</em></h1>
-          <p>عطور وطرح وهدايا — بجودة مختارة وسعر مناسب.</p>
+          <p>عطور وأكسسوارات رجالي وحريمي — بجودة مختارة وأسعار في المتناول.</p>
           ${SETTINGS.address ? `<div class="intro-address">📍 ${esc(SETTINGS.address)}</div>` : ''}
           <div class="social-row">
             ${SETTINGS.whatsapp ? `<a class="icon-btn icon-whatsapp" href="https://wa.me/${esc(SETTINGS.whatsapp.replace(/[^0-9]/g,''))}" target="_blank" aria-label="واتساب">${ICON_WHATSAPP}</a>` : ''}
@@ -5449,8 +5449,8 @@ async function renderHome(){
     </section>
     <section class="wrap dc-hero">
       <div class="dc-eyebrow">${DC_ICO.box}<span>سلامون القماش · عزبة الشعراء</span></div>
-      <h1>عطور وطرح بجودة مختارة</h1>
-      <p>حريمي ورجالي، وأسعار في المتناول</p>
+      <h1>عطور وأكسسوارات رجالي وحريمي</h1>
+      <p>بجودة مختارة وأسعار في المتناول</p>
       <a class="dc-cta" href="#/products">اتفرج على الأقسام ⟵</a>
     </section>
     <section class="wrap"><div class="dc-trust">

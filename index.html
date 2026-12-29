@@ -371,7 +371,7 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .pd-thumbs img.active{border-color:var(--gold); opacity:1;}
 .pd-info h1{font-family:var(--font-display); font-size:28px; margin-bottom:8px;}
 .pd-meta{display:flex; gap:10px; align-items:center; color:var(--ink-soft); font-size:13.5px; margin-bottom:14px;}
-.pd-price-row{display:flex; align-items:baseline; gap:12px; margin-bottom:16px;}
+.pd-price-row{display:flex; align-items:baseline; gap:12px; row-gap:6px; flex-wrap:wrap; margin-bottom:16px;}
 .pd-price{font-size:28px; font-weight:900; font-family:var(--font-display); color:var(--ink);}
 .pd-price.sale{color:#C7234B;}
 .deal-tag{padding:4px 12px; border-radius:20px; background:linear-gradient(135deg,#F0365F,#B01E48); color:#fff; font-weight:800; font-size:13px; position:relative; overflow:hidden; animation:dealPulse 2s ease-in-out infinite;}
@@ -392,6 +392,27 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .bundle-card:active{transform:scale(.98);}
 .cl-total{font-size:12.5px; font-weight:900; color:var(--gold-ink); margin-top:3px;}
 @media (max-width:400px){ .bundle-card{padding:9px 4px;} .bundle-card .bc-p{font-size:13px;} }
+/* ---------- بلوك «اختر العرض المناسب» ---------- */
+.offer-block{margin-top:14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; padding:12px;}
+.offer-head{display:flex; flex-direction:column; gap:3px; margin-bottom:10px;}
+.offer-head b{font-size:15px; font-weight:900; color:var(--ink);}
+.offer-head small{font-size:11.5px; color:var(--ink-soft); font-weight:700;}
+.offer-wrap{border:1.5px solid var(--line); border-radius:12px; margin-bottom:8px; background:var(--ivory-2); overflow:hidden; transition:border-color .15s, box-shadow .15s;}
+.offer-wrap.sel{border-color:var(--gold); background:#fff; box-shadow:0 0 0 2px rgba(184,137,47,.14);}
+.offer-opt{display:flex; align-items:center; gap:10px; padding:12px; cursor:pointer;}
+.offer-opt input{width:18px; height:18px; accent-color:var(--gold-ink); flex:none; margin:0; cursor:pointer;}
+.oo-txt{display:flex; flex-direction:column; gap:5px; min-width:0;}
+.oo-t{font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.45;}
+.oo-badge{align-self:flex-start; font-size:11px; font-weight:800; color:var(--gold-ink); background:#FFF3D6; border:1px solid rgba(184,137,47,.35); border-radius:6px; padding:2px 7px;}
+.offer-pieces{display:none; padding:0 12px 12px;}
+.offer-wrap.sel .offer-pieces{display:block;}
+.piece{padding-top:10px;}
+.piece + .piece{border-top:1px dashed var(--line); margin-top:10px;}
+.piece-h{font-size:12.5px; font-weight:800; color:var(--ink-soft); margin-bottom:8px;}
+.piece-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.piece-name{font-size:12.5px; font-weight:800; color:var(--ink);}
+.offer-add{width:100%; justify-content:center; margin-top:4px;}
+@media (max-width:400px){ .oo-t{font-size:13px;} .offer-opt{padding:11px 10px; gap:8px;} }
 .offer-countdown{margin:-10px 0 16px; font-size:13px; font-weight:700; color:#C7234B;}
 .pd-desc{color:var(--ink-soft); margin-bottom:18px; line-height:1.8;}
 .pd-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
@@ -999,6 +1020,7 @@ table th{background:var(--ivory-2); font-weight:700;}
   .deal-save{margin:-2px 0 10px; padding:8px 12px; font-size:13px;}
   .offer-countdown{margin:-4px 0 10px;}
 }
+@media (max-width:400px){ .pd-price{font-size:24px;} .pd-price-row{gap:8px;} .pd-price-row .price-old{font-size:12px;} .pd-price-row .deal-tag{font-size:12px; padding:3px 10px;} }
 
 /* ===================== Compact cards for narrow phones (Android 360px) ===================== */
 html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
@@ -3263,19 +3285,37 @@ function lookAlike(p, all){
   push(sameSub); push(sameCat);
   return out.slice(0,4);
 }
-/* ---------- بلوك «وفّر أكتر» في صفحة المنتج ---------- */
-function bundleBlockHTML(p){
+/* ---------- بلوك «اختر العرض المناسب» في صفحة المنتج ---------- */
+function offerBlockHTML(p){
   const t = bundleTiers(p); if(!t) return '';
+  const colors = Array.isArray(p.colors) ? p.colors : [];
   const n = v=> Number(v).toLocaleString('ar-EG');
-  const cards = t.map(tier=>{
-    const save = tier.q * Number(p.old_price) - tier.price;
-    return `<button type="button" class="bundle-card" data-bq="${tier.q}">
-      <span class="bc-q">${tier.q===1 ? 'قطعة واحدة' : `${n(tier.q)} بـ${fmtPrice(tier.price)}`}</span>
-      ${(tier.q>1 && save>0) ? `<b class="bc-p bc-save">وفّرت ${fmtPrice(save)}</b>` : `<b class="bc-p">${fmtPrice(tier.price)}</b>`}
-    </button>`;
+  const tiers = t.slice().sort((a,b)=> a.q - b.q);
+  const rows = tiers.map((tier,i)=>{
+    const word = tier.q===1 ? 'قطعة' : (tier.q===2 ? 'قطعتين' : `${n(tier.q)} قطع`);
+    const pieces = colors.length ? Array.from({length: tier.q}, (_,k)=>`
+      <div class="piece">
+        <div class="piece-h">اختيار اللون للقطعة رقم ${n(k+1)}</div>
+        <div class="piece-row" data-piece="${k}">
+          ${colors.map((c,j)=>`<button type="button" class="color-swatch piece-sw ${j===0?'active':''}" data-piece="${k}" data-color-i="${j}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}
+          <span class="piece-name">${esc(colors[0] ? colors[0].name : '')}</span>
+        </div>
+      </div>`).join('') : '';
+    return `<div class="offer-wrap ${i===0?'sel':''}" data-oq="${tier.q}">
+      <label class="offer-opt">
+        <input type="radio" name="offerPick" value="${tier.q}" ${i===0?'checked':''}>
+        <span class="oo-txt"><span class="oo-t">اشتري ${word} بسعر ${fmtPrice(tier.price)}</span>${tier.q>1 ? `<span class="oo-badge">+ شحن مجاني</span>` : ''}</span>
+      </label>
+      ${pieces ? `<div class="offer-pieces">${pieces}</div>` : ''}
+    </div>`;
   }).join('');
-  return `<div class="bundle-block"><div class="bundle-head"><i>🎁</i> وفّر أكتر <small>اختار الكمية والسعر بيتحسب على طول</small></div><div class="bundle-cards">${cards}</div></div>`;
+  return `<div class="offer-block" id="offerBlock">
+    <div class="offer-head"><b>اختر العرض المناسب</b><small>وفّر أكتر لما تاخد أكتر من قطعة</small></div>
+    ${rows}
+    <button type="button" class="btn-pill btn-gold offer-add" id="offerAddBtn">أضف للسلة</button>
+  </div>`;
 }
+
 function productOffersPanel(p, all){
   const end = offerEndOf(p);
   const look = lookAlike(p, all);
@@ -3728,13 +3768,13 @@ async function renderProductDetail(id){
           ${hasDiscount ? `<span class="price-old" style="font-size:16px" id="pdOld">بدل ${fmtPrice(p.old_price)}</span><span class="deal-tag" id="pdDeal">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
         ${hasDiscount ? `<div class="deal-save" id="pdSave"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
-        ${(p.colors && p.colors.length) ? `<div class="color-panel"><div class="pd-label">اللون: <span id="colorNameLabel">${esc(p.colors[0].name)}</span></div><div class="color-row" id="colorRow">${p.colors.map((c,i)=>`<button type="button" class="color-swatch ${i===0?'active':''}" data-color-i="${i}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div></div>` : ''}
+        ${(p.colors && p.colors.length && !bundleTiers(p)) ? `<div class="color-panel"><div class="pd-label">اللون: <span id="colorNameLabel">${esc(p.colors[0].name)}</span></div><div class="color-row" id="colorRow">${p.colors.map((c,i)=>`<button type="button" class="color-swatch ${i===0?'active':''}" data-color-i="${i}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div></div>` : ''}
         
-        ${(p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">
+        ${(bundleTiers(p) && p.status!=='out') ? '' : ((p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">
             <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div>
             <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
-          </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>${p.status==='out' && waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="oosAskBtn" style="width:100%; justify-content:center;">اسأل عنه على واتساب</button>` : ''}`}
-        ${bundleBlockHTML(p)}
+          </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>${p.status==='out' && waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="oosAskBtn" style="width:100%; justify-content:center;">اسأل عنه على واتساب</button>` : ''}`)}
+        ${offerBlockHTML(p)}
         ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         ${productOffersPanel(p, PRODUCTS)}
         ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
@@ -3786,27 +3826,71 @@ async function renderProductDetail(id){
     if(saveEl){ const sv = oldTot - tot; saveEl.innerHTML = `<span>💸</span><span>وفّرت ${fmtPrice(sv)} ${qty===1 ? 'على القطعة دي' : 'على الطلب ده'}</span>`; saveEl.style.display = (sv>0) ? '' : 'none'; }
     const bb = document.querySelector('#buyBar .bb-price');
     if(bb) bb.innerHTML = `<b>${fmtPrice(tot)}</b>${oldTot>tot ? `<span class="price-old">بدل ${fmtPrice(oldTot)}</span>` : ''}`;
-    document.querySelectorAll('.bundle-card').forEach(c=> c.classList.toggle('sel', Number(c.dataset.bq)===qty));
   }
   if(qv){
     document.getElementById('qMinus').onclick = ()=>{ qty = Math.max(1, qty-1); qv.textContent = qty; paintPriceRow(); };
     document.getElementById('qPlus').onclick = ()=>{ qty = Math.min(maxQty, qty+1); qv.textContent = qty; paintPriceRow(); };
     document.getElementById('addCartBtn').onclick = ()=>{ addToCartAnimated(p, qty, selectedColor, currentGalleryImg(), openCartDrawerIfNotCart); };
   }
-  document.querySelectorAll('.bundle-card').forEach(card=>{
-    card.onclick = ()=>{
-      qty = Math.max(1, Math.min(maxQty, Number(card.dataset.bq)||1));
-      if(qv) qv.textContent = qty;
-      paintPriceRow();
-      addToCartAnimated(p, qty, selectedColor, currentGalleryImg(), openCartDrawerIfNotCart);
-    };
-  });
+  /* ---------- «اختر العرض المناسب»: كل قطعة بلونها ---------- */
+  const pieceColors = (p.colors && p.colors.length) ? new Array(Math.max(1, bundleMaxQty(p))).fill(p.colors[0].name) : [];
+  function galleryForColorName(name){
+    const c = (p.colors||[]).find(x=> x.name===name); if(!c) return;
+    const perColor = (Array.isArray(c.images) && c.images.length) ? c.images : (c.image ? [c.image] : []);
+    if(perColor.length) applyGallery(perColor);
+    else if(c.image){ const idx = images.indexOf(c.image); if(idx>=0) goToImage(idx); }
+  }
+  function paintOffer(){
+    const box = document.getElementById('offerBlock'); if(!box) return;
+    box.querySelectorAll('.offer-wrap').forEach(w=> w.classList.toggle('sel', Number(w.dataset.oq)===qty));
+    box.querySelectorAll('.piece-row').forEach(row=>{
+      const k = Number(row.dataset.piece);
+      row.querySelectorAll('.piece-sw').forEach(sw=>{
+        const c = p.colors[Number(sw.dataset.colorI)];
+        sw.classList.toggle('active', !!c && c.name===pieceColors[k]);
+      });
+      const nm = row.querySelector('.piece-name');
+      if(nm) nm.textContent = pieceColors[k] || '';
+    });
+  }
+  function addSet(){
+    if(!bundleOn) return;
+    const counts = {};
+    for(let i=0;i<qty;i++){ const key = pieceColors[i] || ''; counts[key] = (counts[key]||0)+1; }
+    Object.keys(counts).forEach(k=> addToCart(p, counts[k], k || null));
+    updateCartBadge(); renderCart(); openCartDrawerIfNotCart();
+  }
+  if(bundleOn){
+    const box = document.getElementById('offerBlock');
+    if(box){
+      box.querySelectorAll('.offer-opt input').forEach(inp=>{
+        inp.onchange = ()=>{
+          qty = Math.max(1, Math.min(maxQty, Number(inp.value)||1));
+          paintPriceRow(); paintOffer();
+          if(pieceColors[0]) galleryForColorName(pieceColors[0]);
+        };
+      });
+      box.querySelectorAll('.piece-sw').forEach(sw=>{
+        sw.onclick = (e)=>{
+          e.preventDefault(); e.stopPropagation();
+          const k = Number(sw.dataset.piece), c = p.colors[Number(sw.dataset.colorI)];
+          if(!c) return;
+          pieceColors[k] = c.name; selectedColor = pieceColors[0];
+          paintOffer(); galleryForColorName(c.name);
+        };
+      });
+      const oa = document.getElementById('offerAddBtn');
+      if(oa) oa.onclick = ()=> addSet();
+      paintOffer();
+    }
+  }
   paintPriceRow();
 
   const waBtn = document.getElementById('waOrderBtn');
   const sendWa = ()=>{
     let msg = `السلام عليكم، عايز أطلب المنتج ده من عامر برستيج:\n\n• ${p.name}`;
-    if(selectedColor) msg += `\nاللون: ${selectedColor}`;
+    if(bundleOn) msg += `\nالقطع: ${pieceColors.slice(0,qty).map((c,i)=>`${i+1}) ${c}`).join(' · ')}`;
+    else if(selectedColor) msg += `\nاللون: ${selectedColor}`;
     msg += `\nالكمية: ${qty}\nالسعر: ${fmtPrice(bundleOn ? bundleTotal(p, qty) : p.price)}\n\nالرابط: ${location.href}`;
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
   };
@@ -3830,7 +3914,7 @@ async function renderProductDetail(id){
     updateCartBadge();
     document.getElementById('bbCart').onclick = openCart;
     const add = document.getElementById('bbAdd');
-    if(add) add.onclick = ()=>{ addToCartAnimated(p, qty, selectedColor, currentGalleryImg(), openCartDrawerIfNotCart); add.classList.add('added'); setTimeout(()=> add.classList.remove('added'), 700); };
+    if(add) add.onclick = ()=>{ if(bundleOn){ addSet(); } else { addToCartAnimated(p, qty, selectedColor, currentGalleryImg(), openCartDrawerIfNotCart); } add.classList.add('added'); setTimeout(()=> add.classList.remove('added'), 700); };
     const wa = document.getElementById('bbWa');
     if(wa) wa.onclick = sendWa;
     paintPriceRow();

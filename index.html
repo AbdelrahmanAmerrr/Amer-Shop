@@ -3569,9 +3569,11 @@ async function renderProducts(params){
     if(campId) list = list.filter(p=>p._camp===campId);
     if(offersOnly) list = list.filter(p=>isDiscountActive(p));
     if(cat) list = list.filter(p=>inCat(p,cat));
+    const baseList = list;
     if(subcat===ORIG_SUBCAT) list = list.filter(p=> isOriginal(p));
     else if(subcat) list = list.filter(p=> (p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat))) && !isOriginal(p));
-    if(search) list = searchFilter(list, search);
+    else list = list.filter(p=> !isOriginal(p));
+    if(search) list = searchFilter(subcat ? list : baseList, search);
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
     if(sort==='brand') list.sort((a,b)=> brandRank(a)-brandRank(b) || new Date(b.created_at||0) - new Date(a.created_at||0));
     if(sort==='newest') list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));

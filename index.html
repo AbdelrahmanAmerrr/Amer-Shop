@@ -19,7 +19,7 @@
 })();
 </script>
 <title>عامر برستيج — Amer Prestige</title>
-<meta name="description" content="عامر برستيج — ألعاب أطفال، طرح، عطور، ساعات، هدايا">
+<meta name="description" content="عامر برستيج — عطور وطرح وهدايا">
 <meta name="theme-color" content="#241C28">
 
 <!-- Favicon & App Icons -->
@@ -28,7 +28,7 @@
 
 <!-- Open Graph / Social Share -->
 <meta property="og:title" content="عامر برستيج — Amer Prestige">
-<meta property="og:description" content="ألعاب أطفال، طرح، عطور، ساعات">
+<meta property="og:description" content="عطور وطرح وهدايا">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://amer-shop.pages.dev/assets/logo-round-512.png">
 <meta property="og:image:alt" content="عامر برستيج">
@@ -1371,7 +1371,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
 <div class="dc-marquee" id="dcMarquee" hidden><div class="mq-track" id="mqTrack"></div></div>
 <header class="site">
   <div class="wrap nav">
-    <a href="#/" class="brand" data-nav="home"><img src="assets/logo-round-96.png" alt="عامر برستيج"><span class="bname">عامر برستيج<span class="bsub">هدايا · ألعاب · عطور</span></span></a>
+    <a href="#/" class="brand" data-nav="home"><img src="assets/logo-round-96.png" alt="عامر برستيج"><span class="bname">عامر برستيج<span class="bsub">عطور · طرح · هدايا</span></span></a>
     <nav class="nav-links">
       <a href="#/" data-route="home">الرئيسية</a>
       <a href="#/products" data-route="products">كل المنتجات</a>
@@ -1435,13 +1435,14 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
 <footer>
   <div class="wrap">
     <div class="brand">عامر <em style="font-style:normal; color:var(--coral);">برستيج</em></div>
-    <p id="footerCats">عطور · ساعات · طرح</p>
+    <p id="footerCats">عطور · طرح</p>
     <div class="footer-contact">
       <p>📍 سلامون القماش، عزبة الشعراء، بجوار بقالة الشيخ إبراهيم رزق</p>
       <p>📞 <a href="tel:+201099097240" dir="ltr">0109 909 7240</a> · <a href="https://wa.me/201099097240" target="_blank" rel="noopener">واتساب</a></p>
       <p>📷 <a href="https://www.instagram.com/amer__prestige/" target="_blank" rel="noopener" dir="ltr">@amer__prestige</a></p>
     </div>
     <div class="social-row" id="footerSocial" style="justify-content:center; margin-top:14px;"></div>
+    <p style="margin-top:14px;"><a href="#/returns" style="color:inherit; text-decoration:underline; font-size:13px;">سياسة الاستبدال والاسترجاع</a></p>
     <p style="margin-top:16px; opacity:.6;">© <span id="year"></span> عامر برستيج. جميع الحقوق محفوظة.</p>
   </div>
 </footer>
@@ -1484,15 +1485,15 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
       </div>
       <div class="pay-block">
         <div class="pay-title">طريقة الدفع</div>
-        <label class="pay-opt sel" id="payOptVodafone">
-          <input type="radio" name="coPay" value="vodafone_cash" checked>
-          <span class="pay-radio"></span>
-          <span class="pay-body"><b>فودافون كاش</b><small>حوّل إجمالي الطلب على المحفظة قبل ما تأكد الطلب</small></span>
-        </label>
-        <label class="pay-opt" id="payOptCod">
-          <input type="radio" name="coPay" value="cod">
+        <label class="pay-opt sel" id="payOptCod">
+          <input type="radio" name="coPay" value="cod" checked>
           <span class="pay-radio"></span>
           <span class="pay-body"><b>الدفع عند الاستلام</b><small>تدفع للمندوب لما الطلب يوصلك</small></span>
+        </label>
+        <label class="pay-opt" id="payOptVodafone">
+          <input type="radio" name="coPay" value="vodafone_cash">
+          <span class="pay-radio"></span>
+          <span class="pay-body"><b>فودافون كاش</b><small>حوّل إجمالي الطلب على المحفظة وبعدها اكتب رقم العملية</small></span>
         </label>
         <div id="coWalletBox">
           <div class="pay-wallet">
@@ -1511,7 +1512,9 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
     <div class="co-foot">
       <button class="btn-pill btn-whatsapp" id="coSubmit">أرسل الطلب على واتساب</button>
       <p>هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
-      <p style="font-weight:800; color:var(--ink);">الدفع: فودافون كاش أو عند الاستلام</p>
+      <p style="font-weight:800; color:var(--ink);" id="coShipNote">الشحن بيتحدد على واتساب حسب المحافظة</p>
+      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
+      <p>بإرسالك الطلب أنت موافق على <a href="#/returns" style="color:inherit; text-decoration:underline;">سياسة الاستبدال والاسترجاع</a>.</p>
     </div>
   </div>
 </div>
@@ -2260,7 +2263,7 @@ function renderCart(){
   foot.innerHTML = `<div class="cart-total"><span>الإجمالي</span><span>${fmtPrice(total)}</span></div>
     ${pieces > 1 ? `<div class="per-piece" style="margin:-2px 0 10px;">${fmtPrice(Math.round(total/pieces))} للقطعة · ${pieces.toLocaleString('ar-EG')} قطعة</div>` : ''}
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="goCheckout">إتمام الطلب</button>
-    <p style="font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center;">الدفع: فودافون كاش أو عند الاستلام</p>`;
+    <p style="font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center;">الدفع: الدفع عند الاستلام أو فودافون كاش</p>`;
   body.querySelectorAll('[data-cq]').forEach(b=>b.onclick = ()=>{
     const c = getCart(); const idx = Number(b.dataset.cq); const ln = lines[idx];
     const it = c.find(x=>cartKeyEq(x,{id:ln.p.id, color:ln.color}));
@@ -2297,6 +2300,9 @@ document.getElementById('bnCartBtn').onclick = openCart;
 document.getElementById('drawerClose').onclick = closeCart;
 document.getElementById('drawerOverlay').onclick = closeCart;
 function giftWrapPrice(){ return Math.max(0, Number(SETTINGS.gift_wrap_price)||0); }
+/* الشحن: قيمة واحدة قابلة للتغيير — لما يحدد أسعار الشحن نستبدل النص ده أو نضيف shipping_note في الإعدادات */
+const SHIPPING_NOTE_DEFAULT = 'الشحن بيتحدد على واتساب حسب المحافظة';
+function shippingNote(){ return String((SETTINGS && SETTINGS.shipping_note) || '').trim() || SHIPPING_NOTE_DEFAULT; }
 function checkoutTotals(){
   const lines = cartLines();
   const subtotal = lines.reduce((s,l)=>s+Number(l.p.price)*l.qty,0);
@@ -2311,6 +2317,7 @@ function updateCheckoutSummary(){
   document.getElementById('coSummary').innerHTML =
     `<div><span>المنتجات</span><span>${fmtPrice(t.subtotal)}</span></div>` +
     (t.gift ? `<div><span>تغليف كهدية</span><span>${t.wrap ? fmtPrice(t.wrap) : 'مجاني'}</span></div>` : '') +
+    `<div><span>الشحن</span><span>${esc(shippingNote())}</span></div>` +
     `<div class="co-total"><span>الإجمالي</span><span>${fmtPrice(t.total)}</span></div>`;
 }
 document.getElementById('coGift').onchange = updateCheckoutSummary;
@@ -2319,7 +2326,7 @@ document.getElementById('coGiftMsg').oninput = e=>{ document.getElementById('coG
 /* اختيار طريقة الدفع: فودافون كاش أو الدفع عند الاستلام */
 function currentPayMethod(){
   const r = document.querySelector('input[name="coPay"]:checked');
-  return r ? r.value : 'vodafone_cash';
+  return r ? r.value : 'cod';
 }
 function syncPayUI(){
   const m = currentPayMethod();
@@ -2330,6 +2337,7 @@ function syncPayUI(){
 }
 document.querySelectorAll('input[name="coPay"]').forEach(r=> r.addEventListener('change', syncPayUI));
 syncPayUI();
+(function(){ const n = document.getElementById('coShipNote'); if(n) n.textContent = shippingNote(); })();
 /* الدفع بفودافون كاش: عرض الرقم ونسخه */
 document.getElementById('coWalletNum').textContent = PAY_WALLET_DISPLAY;
 document.getElementById('coCopyWallet').onclick = async ()=>{
@@ -2357,6 +2365,7 @@ function buildOrderMessage(o){
     if(o.giftMsg) msg += `\n💌 رسالة الإهداء: ${o.giftMsg}`;
   }
   if(o.pay) msg += `\n\n💳 الدفع: ${o.pay}` + (o.payRef ? `\n🧾 مرجع التحويل: ${o.payRef}` : '');
+  msg += `\n\n🚚 الشحن: ${o.shipNote || shippingNote()}`;
   msg += `\n\nالإجمالي: ${fmtPrice(o.total)}\n\n👤 الاسم: ${o.name}\n📞 الموبايل: ${o.phone}\n📍 العنوان: ${o.gov} - ${o.city} - ${o.street}` + (o.notes ? `\n📝 ملاحظات: ${o.notes}` : '') + `\n\nيرجى تأكيد استلام الطلب 🙏`;
   return msg;
 }
@@ -2422,7 +2431,7 @@ document.getElementById('coSubmit').onclick = async ()=>{
   document.getElementById('coGiftCount').textContent = '0/200';
   ['coName','coPhone','coCity','coStreet','coNotes','coPayRef'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('coGov').value = '';
-  const vod = document.querySelector('input[name="coPay"][value="vodafone_cash"]'); if(vod) vod.checked = true;
+  const cod = document.querySelector('input[name="coPay"][value="cod"]'); if(cod) cod.checked = true;
   syncPayUI();
   btn.disabled = false; btn.textContent = 'أرسل الطلب على واتساب';
   /* شاشة التأكيد بتترسم في نفس الصفحة، وواتساب بيتفتح من غير ما نسيبها —
@@ -2914,6 +2923,7 @@ async function route(){
   if(path==='/gifts') return renderGiftFinder();
   if(path==='/admin') return showAdmin();
   if(path==='/order') return renderOrderDone(params);
+  if(path==='/returns') return renderReturns();
   renderHome();
 }
 
@@ -2933,6 +2943,26 @@ function renderOrderDone(params){
             <a class="od-offers" href="#/products?offers=1">اتفرج على العروض ⟵</a>
           </div>
         </div>
+      </div>
+    </section>`;
+  window.scrollTo(0,0);
+}
+/* صفحة سياسة الاستبدال والاسترجاع */
+function renderReturns(){
+  viewEl.innerHTML = `
+    <section class="wrap" style="padding-top:10px; padding-bottom:44px;">
+      <div style="max-width:680px; margin:0 auto;">
+        <h1 style="font-family:var(--font-display); font-size:26px; line-height:1.6; margin:14px 0 6px;">سياسة الاستبدال والاسترجاع</h1>
+        <p style="color:var(--ink-soft); font-size:13px; margin-bottom:18px;">آخر تحديث: ديسمبر ٢٠٢٦</p>
+        <div style="font-size:15px; line-height:1.95; color:var(--ink);">
+          <p style="margin-bottom:12px;">عندك <b>١٤ يوم</b> من يوم استلام الطلب تستبدل أو ترجّع المنتج.</p>
+          <p style="margin-bottom:12px;">المنتج لازم يكون بحالته الأصلية: مقفول، ماستعملش، وبكامل التغليف والملحقات.</p>
+          <p style="margin-bottom:12px;"><b>استثناءات:</b> العطور المفتوحة، ومستحضرات العناية ومستلزمات النظافة، ما بترجعش لأسباب صحية — إلا لو فيها عيب من عندنا أو وصلت غلط.</p>
+          <p style="margin-bottom:12px;"><b>شحن الإرجاع:</b> لو المنتج فيه عيب أو وصل غلط، الشحن على حسابنا. لو التغيير بسبب تغيير رأي، شحن الإرجاع على العميل.</p>
+          <p style="margin-bottom:12px;"><b>إزاي تطلب استبدال أو استرجاع؟</b> كلّمنا على واتساب <a href="https://wa.me/201099097240" target="_blank" rel="noopener" dir="ltr" style="color:inherit;">0109 909 7240</a> برقم الطلب واسم المنتج وصورة له، وهنرد عليك في نفس اليوم لتحديد طريقة الإرجاع أو الاستبدال.</p>
+          <p style="margin-bottom:12px;"><b>المبلغ:</b> بيرجع بنفس طريقة الدفع بعد استلام المنتج ومراجعته، خلال ٣ أيام عمل.</p>
+        </div>
+        <div style="margin-top:22px;"><a class="btn-pill btn-gold" href="#/products" style="display:inline-flex; justify-content:center;">تسوّق تاني</a></div>
       </div>
     </section>`;
   window.scrollTo(0,0);
@@ -3011,7 +3041,7 @@ async function renderHome(){
       <div class="wrap hero-grid">
         <div class="store-intro">
           <h1>${LOGO_SRC ? `<img class="hero-logo" src="${esc(LOGO_SRC)}" alt="">` : ''}عامر <em style="font-style:normal; color:var(--coral);">برستيج</em></h1>
-          <p>هدايا وألعاب أطفال بمشتملاتها، وإكسسوارات حريمي ورجالي — بجودة مختارة وسعر مناسب.</p>
+          <p>عطور وطرح وهدايا — بجودة مختارة وسعر مناسب.</p>
           ${SETTINGS.address ? `<div class="intro-address">📍 ${esc(SETTINGS.address)}</div>` : ''}
           <div class="social-row">
             ${SETTINGS.whatsapp ? `<a class="icon-btn icon-whatsapp" href="https://wa.me/${esc(SETTINGS.whatsapp.replace(/[^0-9]/g,''))}" target="_blank" aria-label="واتساب">${ICON_WHATSAPP}</a>` : ''}
@@ -3610,7 +3640,7 @@ async function renderProductDetail(id){
         ${(p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">
             <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div>
             <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
-          </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>`}
+          </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>${p.status==='out' && waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="oosAskBtn" style="width:100%; justify-content:center;">اسأل عنه على واتساب</button>` : ''}`}
         ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         ${productOffersPanel(p, PRODUCTS)}
         ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
@@ -3659,6 +3689,11 @@ async function renderProductDetail(id){
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
   };
   if(waBtn) waBtn.onclick = sendWa;
+  const oosAsk = document.getElementById('oosAskBtn');
+  if(oosAsk) oosAsk.onclick = ()=>{
+    const m = `السلام عليكم، عايز أعرف إمتى يتوفر: ${p.name}\n\nالرابط: ${location.href}`;
+    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(m)}`, '_blank');
+  };
   /* شريط شراء ثابت أسفل الشاشة (موبايل): السعر + أضف للسلة + واتساب + السلة */
   (function buildBuyBar(){
     const old = document.getElementById('buyBar'); if(old) old.remove();
@@ -5414,8 +5449,8 @@ async function renderHome(){
     </section>
     <section class="wrap dc-hero">
       <div class="dc-eyebrow">${DC_ICO.box}<span>سلامون القماش · عزبة الشعراء</span></div>
-      <h1>هدايا وألعاب أطفال بمشتملاتها</h1>
-      <p>حرّيمي ورجالي، بجودة مختارة وسعر مناسب</p>
+      <h1>عطور وطرح بجودة مختارة</h1>
+      <p>حريمي ورجالي، وأسعار في المتناول</p>
       <a class="dc-cta" href="#/products">اتفرج على الأقسام ⟵</a>
     </section>
     <section class="wrap"><div class="dc-trust">
@@ -5694,7 +5729,7 @@ window.addEventListener('hashchange', ()=>{
 let afterTimer = null;
 function afterRender(){
   if(afterTimer) clearTimeout(afterTimer);
-  afterTimer = setTimeout(()=>{ staggerAll(); startCountdowns(); buildMarquee(); }, 60);
+  afterTimer = setTimeout(()=>{ staggerAll(); startCountdowns(); buildMarquee(); try{ syncFooterCats(); syncHiddenLinks(); }catch(e){} }, 60);
 }
 try{
   const mo = new MutationObserver(()=> afterRender());

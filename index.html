@@ -1512,7 +1512,7 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
     <div class="co-foot">
       <button class="btn-pill btn-whatsapp" id="coSubmit">أرسل الطلب على واتساب</button>
       <p>هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
-      <p style="font-weight:800; color:var(--ink);" id="coShipNote">الشحن بيتحدد على واتساب حسب المحافظة</p>      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
+      <p style="font-weight:800; color:var(--ink);" id="coShipNote">الشحن بيتحدد على واتساب حسب العنوان وشركة الشحن</p>      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
       <p>بإرسالك الطلب أنت موافق على <a href="#/returns" style="color:inherit; text-decoration:underline;">سياسة الاستبدال والاسترجاع</a>.</p>
     </div>
   </div>
@@ -2300,7 +2300,7 @@ document.getElementById('drawerClose').onclick = closeCart;
 document.getElementById('drawerOverlay').onclick = closeCart;
 function giftWrapPrice(){ return Math.max(0, Number(SETTINGS.gift_wrap_price)||0); }
 /* الشحن: قيمة واحدة قابلة للتغيير — لما يحدد أسعار الشحن نستبدل النص ده أو نضيف shipping_note في الإعدادات */
-const SHIPPING_NOTE_DEFAULT = 'بيتحدد على واتساب حسب المحافظة';
+const SHIPPING_NOTE_DEFAULT = 'بيتحدد على واتساب حسب العنوان وشركة الشحن';
 function shippingNote(){ return String((SETTINGS && SETTINGS.shipping_note) || '').trim() || SHIPPING_NOTE_DEFAULT; }
 function checkoutTotals(){
   const lines = cartLines();

@@ -377,6 +377,21 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .deal-tag{padding:4px 12px; border-radius:20px; background:linear-gradient(135deg,#F0365F,#B01E48); color:#fff; font-weight:800; font-size:13px; position:relative; overflow:hidden; animation:dealPulse 2s ease-in-out infinite;}
 .deal-tag::after{content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%); transform:translateX(-130%); animation:dealShine 2.8s ease-in-out infinite;}
 .deal-save{display:flex; align-items:center; gap:8px; margin:-6px 0 16px; padding:10px 14px; border-radius:12px; background:linear-gradient(120deg,#C7234B,#8E1B3B); color:#fff; font-weight:800; font-size:14px;}
+/* ---------- عروض الكمية (وفّر أكتر) ---------- */
+.bundle-block{margin:0 0 18px; padding:13px 13px 11px; border:1.5px solid var(--line); border-radius:14px; background:#fff;}
+.bundle-head{display:flex; align-items:center; gap:7px; font-weight:900; font-size:14.5px; color:var(--ink); margin-bottom:10px;}
+.bundle-head i{font-style:normal; font-size:15px;}
+.bundle-head small{font-size:12px; font-weight:700; color:var(--ink-soft);}
+.bundle-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.bundle-card{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:11px 6px; border:1.5px solid var(--line); border-radius:12px; background:var(--ivory-2); cursor:pointer; font-family:var(--font-body); text-align:center; transition:border-color .15s, background .15s, box-shadow .15s;}
+.bundle-card .bc-q{font-size:12.5px; font-weight:800; color:var(--ink-soft);}
+.bundle-card .bc-p{font-size:14px; font-weight:900; color:var(--ink); font-family:var(--font-display);}
+.bundle-card .bc-p.bc-save{font-size:12.5px; color:var(--gold-ink); font-family:var(--font-body);}
+.bundle-card .bc-s{font-size:11px; font-weight:800; color:var(--gold-ink);}
+.bundle-card.sel{border-color:var(--gold); background:#fff; box-shadow:0 0 0 2px rgba(184,137,47,.16);}
+.bundle-card:active{transform:scale(.98);}
+.cl-total{font-size:12.5px; font-weight:900; color:var(--gold-ink); margin-top:3px;}
+@media (max-width:400px){ .bundle-card{padding:9px 4px;} .bundle-card .bc-p{font-size:13px;} }
 .offer-countdown{margin:-10px 0 16px; font-size:13px; font-weight:700; color:#C7234B;}
 .pd-desc{color:var(--ink-soft); margin-bottom:18px; line-height:1.8;}
 .pd-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
@@ -2151,6 +2166,23 @@ function payLabelOf(o){
   if(m==='cod') return 'الدفع عند الاستلام';
   return m || '';
 }
+/* ---------- عروض الكمية (باندل): مربوطة بمعرّف المنتج زي استثناءات الحملات ---------- */
+const BUNDLE_OFFERS = {
+  'd27f5890-3ad2-4e89-a69e-50debcb07f65': [{q:1,price:250},{q:2,price:450},{q:3,price:650}],
+  'b8398e89-ea57-4e37-905c-e8ab7e860ed5': [{q:1,price:250},{q:2,price:450},{q:3,price:650}],
+  'df0bd1ad-8cb3-404a-a228-d1c3cd27bf88': [{q:1,price:250},{q:2,price:450},{q:3,price:650}]
+};
+function bundleTiers(p){ return (p && BUNDLE_OFFERS[p.id]) ? BUNDLE_OFFERS[p.id] : null; }
+function bundleMaxQty(p){ const t = bundleTiers(p); return t ? t[t.length-1].q : 0; }
+/* سعر الشريحة لأي كمية: بنقسّم الكمية على أكبر الشرائح المتاحة (٣ ثم ٢ ثم ١) */
+function bundleTotal(p, qty){
+  const t = bundleTiers(p); if(!t) return null;
+  let q = Math.max(1, Math.floor(Number(qty)||1)), sum = 0;
+  const tiers = t.slice().sort((a,b)=> b.q - a.q);
+  for(const tier of tiers){ const n = Math.floor(q / tier.q); if(n){ sum += n*tier.price; q -= n*tier.q; } }
+  return sum || Number(p.price);
+}
+function lineTotal(l){ const b = bundleTotal(l.p, l.qty); return (b==null) ? Number(l.p.price)*l.qty : b; }
 function getCart(){
   try{ return JSON.parse(localStorage.getItem('as_cart')||'[]'); }catch(e){ return []; }
 }
@@ -2274,17 +2306,22 @@ function renderCart(){
       ${(l.p.images && l.p.images[0]) ? `<img src="${esc(l.p.images[0])}" alt="">` : `<div class="no-image" style="width:62px;height:62px;border-radius:10px;"></div>`}
       <div class="cart-line-body">
         <h5>${esc(l.p.name)}</h5>
-        <small>${l.color ? `اللون: ${esc(l.color)} · ` : ''}${fmtPrice(l.p.price)}</small>
+        <small>${l.color ? `اللون: ${esc(l.color)} · ` : ''}${(bundleTiers(l.p) && l.qty>1) ? `عرض ${l.qty.toLocaleString('ar-EG')} بـ${fmtPrice(lineTotal(l))}` : fmtPrice(l.p.price)}</small>
+        ${(bundleTiers(l.p) && l.qty>1) ? `<div class="cl-total">إجمالي ${fmtPrice(lineTotal(l))}</div>` : ''}
         <div class="cart-line-foot">
           <div class="cart-qty"><button data-cq="${i}" data-d="-1" aria-label="تقليل">−</button><span>${l.qty}</span><button data-cq="${i}" data-d="1" aria-label="زيادة">+</button></div>
           <button class="cart-rm" data-crm="${i}" aria-label="حذف من السلة" title="حذف">✕</button>
         </div>
       </div>
     </div>`).join('');
-  const total = lines.reduce((s,l)=>s+Number(l.p.price)*l.qty,0);
+  const total = lines.reduce((s,l)=>s+lineTotal(l),0);
   const pieces = lines.reduce((s,l)=>s+l.qty,0);
+  const bundleSaving = lines.reduce((s,l)=> s + (bundleTiers(l.p) ? (l.qty*Number(l.p.price) - lineTotal(l)) : 0), 0);
+  const perPieceLine = bundleSaving > 0
+    ? `<div class="per-piece" style="margin:-2px 0 10px;">وفّرت ${fmtPrice(bundleSaving)} على الطلب · ${pieces.toLocaleString('ar-EG')} قطعة</div>`
+    : (pieces > 1 ? `<div class="per-piece" style="margin:-2px 0 10px;">${fmtPrice(Math.round(total/pieces))} للقطعة · ${pieces.toLocaleString('ar-EG')} قطعة</div>` : '');
   foot.innerHTML = `<div class="cart-total"><span>الإجمالي</span><span>${fmtPrice(total)}</span></div>
-    ${pieces > 1 ? `<div class="per-piece" style="margin:-2px 0 10px;">${fmtPrice(Math.round(total/pieces))} للقطعة · ${pieces.toLocaleString('ar-EG')} قطعة</div>` : ''}
+    ${perPieceLine}
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="goCheckout">إتمام الطلب</button>
     <p style="font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center;">الدفع: الدفع عند الاستلام أو فودافون كاش</p>`;
   body.querySelectorAll('[data-cq]').forEach(b=>b.onclick = ()=>{
@@ -2328,7 +2365,7 @@ const SHIPPING_NOTE_DEFAULT = 'بيتحدد على واتساب حسب العن�
 function shippingNote(){ return String((SETTINGS && SETTINGS.shipping_note) || '').trim() || SHIPPING_NOTE_DEFAULT; }
 function checkoutTotals(){
   const lines = cartLines();
-  const subtotal = lines.reduce((s,l)=>s+Number(l.p.price)*l.qty,0);
+  const subtotal = lines.reduce((s,l)=>s+lineTotal(l),0);
   const gift = document.getElementById('coGift').checked;
   const wrap = gift ? giftWrapPrice() : 0;
   return {lines, subtotal, gift, wrap, total: subtotal + wrap};
@@ -2382,7 +2419,7 @@ function genOrderCode(){
 }
 function buildOrderMessage(o){
   let msg = `🛍️ طلب جديد من عامر برستيج\nرقم الطلب: #${o.code}\n\nالمنتجات:\n` +
-    o.lines.map(l=>`• ${l.p.name}${l.color?` (${l.color})`:''} × ${l.qty} = ${fmtPrice(Number(l.p.price)*l.qty)}`).join('\n');
+    o.lines.map(l=>`• ${l.p.name}${l.color?` (${l.color})`:''} × ${l.qty} = ${fmtPrice(lineTotal(l))}`).join('\n');
   if(o.gift){
     msg += `\n\n🎁 تغليف كهدية: نعم (${o.wrap ? fmtPrice(o.wrap) : 'مجاني'})`;
     if(o.giftMsg) msg += `\n💌 رسالة الإهداء: ${o.giftMsg}`;
@@ -2431,7 +2468,7 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const btn = document.getElementById('coSubmit'); if(btn.disabled) return;
   btn.disabled = true; btn.textContent = 'جارِ الإرسال...';
   const address = `${gov} - ${city} - ${street}`;
-  const items = lines.map(l=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price)}));
+  const items = lines.map(l=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price), line_total:lineTotal(l)}));
   const code = genOrderCode();
   const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null, order_code:code, payment_method:payMethod, payment_ref:payRef||null};
   let saved = true;
@@ -3217,6 +3254,19 @@ function lookAlike(p, all){
   push(sameSub); push(sameCat);
   return out.slice(0,4);
 }
+/* ---------- بلوك «وفّر أكتر» في صفحة المنتج ---------- */
+function bundleBlockHTML(p){
+  const t = bundleTiers(p); if(!t) return '';
+  const n = v=> Number(v).toLocaleString('ar-EG');
+  const cards = t.map(tier=>{
+    const save = tier.q * Number(p.price) - tier.price;
+    return `<button type="button" class="bundle-card" data-bq="${tier.q}">
+      <span class="bc-q">${tier.q===1 ? 'قطعة واحدة' : `${n(tier.q)} بـ${fmtPrice(tier.price)}`}</span>
+      ${save>0 ? `<b class="bc-p bc-save">وفّرت ${fmtPrice(save)}</b>` : `<b class="bc-p">${fmtPrice(tier.price)}</b>`}
+    </button>`;
+  }).join('');
+  return `<div class="bundle-block"><div class="bundle-head"><i>🎁</i> وفّر أكتر <small>اختار الكمية والسعر بيتحسب على طول</small></div><div class="bundle-cards">${cards}</div></div>`;
+}
 function productOffersPanel(p, all){
   const end = offerEndOf(p);
   const look = lookAlike(p, all);
@@ -3698,15 +3748,16 @@ async function renderProductDetail(id){
         <h1>${esc(p.name)}</h1>
         ${(()=>{const r=getRatingInfo(p.id); return r.count ? `<div style="margin-bottom:8px;">${starsHtml(r.avg, r.count, 'lg')}</div>` : '';})()}
         <div class="pd-price-row">
-          <span class="pd-price ${hasDiscount?'sale':''}">${priceLabel(p)}</span>
-          ${hasDiscount ? `<span class="price-old" style="font-size:16px">بدل ${fmtPrice(p.old_price)}</span><span class="deal-tag">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
+          <span class="pd-price ${hasDiscount?'sale':''}" id="pdPrice">${priceLabel(p)}</span>
+          ${hasDiscount ? `<span class="price-old" style="font-size:16px" id="pdOld">بدل ${fmtPrice(p.old_price)}</span><span class="deal-tag" id="pdDeal">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
-        ${hasDiscount ? `<div class="deal-save"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
+        ${hasDiscount ? `<div class="deal-save" id="pdSave"><span>💸</span><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
         
         ${(p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">
             <div class="qty"><button id="qMinus" aria-label="تقليل">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div>
             <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
           </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>${p.status==='out' && waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="oosAskBtn" style="width:100%; justify-content:center;">اسأل عنه على واتساب</button>` : ''}`}
+        ${bundleBlockHTML(p)}
         ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">⚠️ باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         ${productOffersPanel(p, PRODUCTS)}
         ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
@@ -3741,17 +3792,43 @@ async function renderProductDetail(id){
       };
     });
   }
+  const bundleOn = !!bundleTiers(p);
+  const maxQty = bundleOn ? bundleMaxQty(p) : 20;
+  function paintPriceRow(){
+    if(!bundleOn) return;
+    const tot = bundleTotal(p, qty);
+    const oldTot = (qty===1) ? Number(p.old_price) : qty*Number(p.price);
+    const prEl = document.getElementById('pdPrice'); if(prEl) prEl.textContent = fmtPrice(tot);
+    const oldEl = document.getElementById('pdOld');
+    if(oldEl){ oldEl.textContent = 'بدل ' + fmtPrice(oldTot); oldEl.style.display = (oldTot>tot) ? '' : 'none'; }
+    const dealEl = document.getElementById('pdDeal');
+    if(dealEl){ dealEl.textContent = 'خصم ' + discPct(tot, oldTot) + '%'; dealEl.style.display = (oldTot>tot) ? '' : 'none'; }
+    const saveEl = document.getElementById('pdSave');
+    if(saveEl){ const sv = oldTot - tot; saveEl.innerHTML = `<span>💸</span><span>وفّرت ${fmtPrice(sv)} ${qty===1 ? 'على القطعة دي' : 'على الطلب ده'}</span>`; saveEl.style.display = (sv>0) ? '' : 'none'; }
+    const bb = document.querySelector('#buyBar .bb-price');
+    if(bb) bb.innerHTML = `<b>${fmtPrice(tot)}</b>${oldTot>tot ? `<span class="price-old">بدل ${fmtPrice(oldTot)}</span>` : ''}`;
+    document.querySelectorAll('.bundle-card').forEach(c=> c.classList.toggle('sel', Number(c.dataset.bq)===qty));
+  }
   if(qv){
-    document.getElementById('qMinus').onclick = ()=>{ qty = Math.max(1, qty-1); qv.textContent = qty; };
-    document.getElementById('qPlus').onclick = ()=>{ qty = Math.min(20, qty+1); qv.textContent = qty; };
+    document.getElementById('qMinus').onclick = ()=>{ qty = Math.max(1, qty-1); qv.textContent = qty; paintPriceRow(); };
+    document.getElementById('qPlus').onclick = ()=>{ qty = Math.min(maxQty, qty+1); qv.textContent = qty; paintPriceRow(); };
     document.getElementById('addCartBtn').onclick = ()=>{ addToCartAnimated(p, qty, selectedColor, currentGalleryImg(), openCartDrawerIfNotCart); };
   }
+  document.querySelectorAll('.bundle-card').forEach(card=>{
+    card.onclick = ()=>{
+      qty = Math.max(1, Math.min(maxQty, Number(card.dataset.bq)||1));
+      if(qv) qv.textContent = qty;
+      paintPriceRow();
+      addToCartAnimated(p, qty, selectedColor, currentGalleryImg(), openCartDrawerIfNotCart);
+    };
+  });
+  paintPriceRow();
 
   const waBtn = document.getElementById('waOrderBtn');
   const sendWa = ()=>{
     let msg = `السلام عليكم، عايز أطلب المنتج ده من عامر برستيج:\n\n• ${p.name}`;
     if(selectedColor) msg += `\nاللون: ${selectedColor}`;
-    msg += `\nالكمية: ${qty}\nالسعر: ${fmtPrice(p.price)}\n\nالرابط: ${location.href}`;
+    msg += `\nالكمية: ${qty}\nالسعر: ${fmtPrice(bundleOn ? bundleTotal(p, qty) : p.price)}\n\nالرابط: ${location.href}`;
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
   };
   if(waBtn) waBtn.onclick = sendWa;
@@ -3777,6 +3854,7 @@ async function renderProductDetail(id){
     if(add) add.onclick = ()=>{ addToCartAnimated(p, qty, selectedColor, currentGalleryImg(), openCartDrawerIfNotCart); add.classList.add('added'); setTimeout(()=> add.classList.remove('added'), 700); };
     const wa = document.getElementById('bbWa');
     if(wa) wa.onclick = sendWa;
+    paintPriceRow();
   })();
   /* Parallax: الصورة بتتحرك أبطأ من الصفحة (بتتصفّر عند أعلى الصفحة) */
   (function(){

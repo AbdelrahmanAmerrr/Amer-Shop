@@ -2076,6 +2076,15 @@ function isOriginal(p){
   return !!(p && (p.original === true || (p.perfume && p.perfume.original === true)));
 }
 const ORIG_BADGE_HTML = '<span class="orig-badge">ORIGINAL</span>';
+/* قسم «ORIGINAL» المنفصل: بيقعد جنب أقسام العطور (رجالي/حريمي/للجنسين/بوكسات) وبيجمع كل منتج عليه علامة أصلي */
+const ORIG_SUBCAT = '__original';
+/* ترتيب أشهر الماركات الأول في قوايم المنتجات، وبعدها الباقي بالأحدث */
+const BRAND_ORDER = ['dior','chanel','versace','givenchy','tom ford','ysl','yves saint laurent','boss'];
+function brandRank(p){
+  const hay = (((p && p.name) || '') + ' ' + ((p && p.keywords) || '')).toLowerCase();
+  for(let i=0;i<BRAND_ORDER.length;i++){ if(hay.indexOf(BRAND_ORDER[i]) !== -1) return i; }
+  return BRAND_ORDER.length;
+}
 function syncFooterCats(){
   const el = document.getElementById('footerCats');
   if(!el) return;
@@ -3493,7 +3502,7 @@ async function renderProducts(params){
   if(subcat){ const _s = (SUBCATEGORIES||[]).find(x=>x.id===subcat); if(_s && HIDDEN_CATS.includes(_s.category_key)) subcat=''; }
   let search = window.__pendingSearch || '';
   window.__pendingSearch = '';
-  let sort = 'newest';
+  let sort = 'brand';
   let maxPrice = '';
   let visibleCount = (window.__vc && window.__vc.h===location.hash) ? window.__vc.n : 16;
   let lastList = [];
@@ -3543,10 +3552,12 @@ async function renderProducts(params){
     const row = document.getElementById('subChipRow');
     if(!row || !wrapEl) return;
     const subs = cat ? SUBCATEGORIES.filter(s=>s.category_key===cat) : [];
-    if(!subs.length){ row.innerHTML=''; wrapEl.classList.add('hidden'); return; }
+    const origN = cat ? PRODUCTS.filter(p=> inCat(p,cat) && isOriginal(p)).length : 0;
+    if(!subs.length && !origN){ row.innerHTML=''; wrapEl.classList.add('hidden'); return; }
     wrapEl.classList.remove('hidden');
     const circle = s=> s.image_url ? `<img src="${esc(s.image_url)}" alt="" loading="lazy">` : `<b>${esc((s.name||'').trim().charAt(0))}</b>`;
-    row.innerHTML = `<button type="button" class="sub-tile ${subcat===''?'active':''}" data-subcat=""><span class="sub-circle all"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span class="sub-name">الكل</span></button>` +
+    const origTile = origN ? `<button type="button" class="sub-tile ${subcat===ORIG_SUBCAT?'active':''}" data-subcat="${ORIG_SUBCAT}"><span class="sub-circle" style="background:linear-gradient(135deg,#B8892F,#E7C97A); color:#fff; border-color:#B8892F;"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.6"/><path d="M8.4 13.4 6.6 21l5.4-2.9 5.4 2.9-1.8-7.6"/></svg></span><span class="sub-name">ORIGINAL</span></button>` : '';
+    row.innerHTML = `<button type="button" class="sub-tile ${subcat===''?'active':''}" data-subcat=""><span class="sub-circle all"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span class="sub-name">الكل</span></button>` + origTile +
       subs.map(s=>`<button type="button" class="sub-tile ${subcat===s.id?'active':''}" data-subcat="${esc(s.id)}"><span class="sub-circle">${circle(s)}</span><span class="sub-name">${esc(s.name)}</span></button>`).join('');
     row.querySelectorAll('.sub-tile').forEach(c=>{
       c.onclick = ()=>{ subcat = c.dataset.subcat; visibleCount=PAGE_SIZE; syncUrl(); draw(); };
@@ -3558,9 +3569,11 @@ async function renderProducts(params){
     if(campId) list = list.filter(p=>p._camp===campId);
     if(offersOnly) list = list.filter(p=>isDiscountActive(p));
     if(cat) list = list.filter(p=>inCat(p,cat));
-    if(subcat) list = list.filter(p=> p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat)));
+    if(subcat===ORIG_SUBCAT) list = list.filter(p=> isOriginal(p));
+    else if(subcat) list = list.filter(p=> p.subcategory_id===subcat || (Array.isArray(p.extra_subcategories) && p.extra_subcategories.includes(subcat)));
     if(search) list = searchFilter(list, search);
     if(maxPrice) list = list.filter(p=> Number(p.price||0) <= Number(maxPrice));
+    if(sort==='brand') list.sort((a,b)=> brandRank(a)-brandRank(b) || new Date(b.created_at||0) - new Date(a.created_at||0));
     if(sort==='newest') list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
     if(sort==='price_asc') list.sort((a,b)=>(a.price||0)-(b.price||0));
     if(sort==='price_desc') list.sort((a,b)=>(b.price||0)-(a.price||0));
@@ -3627,7 +3640,7 @@ async function renderProducts(params){
       <div class="pp-meta">
         <span class="pp-count" id="resultsCount"></span>
         <div class="pp-sort">
-          <button type="button" class="pp-sort-btn" id="ppSortBtn">ترتيب: <span id="ppSortLabel">الأحدث</span></button>
+          <button type="button" class="pp-sort-btn" id="ppSortBtn">ترتيب: <span id="ppSortLabel">الأشهر أولًا</span></button>
           <div class="view-toggle">
             <button type="button" data-view="grid" aria-label="عرض شبكة"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
             <button type="button" data-view="list" aria-label="عرض قائمة"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/></svg></button>
@@ -3672,9 +3685,9 @@ async function renderProducts(params){
   };
   searchInput.addEventListener('blur', ()=> setTimeout(()=> suggestBox.classList.add('hidden'), 150));
   searchInput.addEventListener('focus', ()=>{ if(searchInput.value.trim()) showSuggestions(searchInput.value.trim()); });
-  function updateFilterDot(){ document.getElementById('filterDot').classList.toggle('hidden', sort==='newest' && !maxPrice); }
+  function updateFilterDot(){ document.getElementById('filterDot').classList.toggle('hidden', sort==='brand' && !maxPrice); }
   document.getElementById('filterBtn').onclick = ()=>{
-    const SORTS = [['newest','الأحدث'],['price_asc','الأقل سعرًا'],['price_desc','الأعلى سعرًا'],['views','الأكثر مشاهدة']];
+    const SORTS = [['brand','الأشهر أولًا'],['newest','الأحدث'],['price_asc','الأقل سعرًا'],['price_desc','الأعلى سعرًا'],['views','الأكثر مشاهدة']];
     openSheetHtml('تصفية وترتيب', `
       <div class="fs-group"><div class="fs-label">ترتيب المنتجات</div>
         <div class="fs-opts">${SORTS.map(([k,l])=>`<button type="button" class="fs-chip ${sort===k?'active':''}" data-fs-sort="${k}">${l}</button>`).join('')}</div></div>
@@ -3691,7 +3704,7 @@ async function renderProducts(params){
       visibleCount = PAGE_SIZE; updateFilterDot(); closeGfSheet(); draw();
     };
     document.getElementById('fsReset').onclick = ()=>{
-      sort = 'newest'; maxPrice = ''; visibleCount = PAGE_SIZE; updateFilterDot(); closeGfSheet(); draw();
+      sort = 'brand'; maxPrice = ''; visibleCount = PAGE_SIZE; updateFilterDot(); closeGfSheet(); draw();
     };
   };
   document.querySelectorAll('.chip-row > .chip[data-cat]').forEach(c=>{

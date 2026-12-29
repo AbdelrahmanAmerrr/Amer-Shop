@@ -3335,7 +3335,7 @@ function productOffersPanel(p, all){
   if(!end && !look.length) return '';
   const timer = end ? `
       <div class="pdo-timer">
-        <span class="pdo-timer-label">⏰ العرض ينتهي خلال</span>
+        <span class="pdo-timer-label">العرض ينتهي خلال</span>
         <div class="camp-timer" data-camp-end="${esc(end.toISOString())}">
           ${[['d','يوم'],['h','ساعة'],['m','دقيقة'],['s','ثانية']].map(([u,l])=>`<div><b data-u="${u}">--</b><small>${l}</small></div>`).join('')}
         </div>
@@ -3352,7 +3352,7 @@ function productOffersPanel(p, all){
         </div>
       </div>` : '';
   return `<div class="pd-offers">
-      <div class="pdo-head"><span class="pdo-badge">🎁</span> العروض</div>
+      <div class="pdo-head">العروض</div>
       ${timer}
       ${lookHtml}
     </div>`;

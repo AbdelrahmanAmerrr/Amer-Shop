@@ -3410,7 +3410,7 @@ document.addEventListener('click', e=>{
 /* ---------- 8) All products view ---------- */
 /* ---------- قسم الأكسسوارات: بانل مخصص بدل شبكة المنتجات ---------- */
 const ACC_KEY = 'accessories';
-function accItems(){ return PRODUCTS.filter(p=>!isHiddenProduct(p) && inCat(p, ACC_KEY)); }
+function accItems(){ return PRODUCTS.filter(p=>!isHiddenProduct(p) && inCat(p, ACC_KEY)).sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0)); }
 function accPanelHTML(items){
   const head = '<div class="acc-title">ACCESSORIES</div><div class="acc-sub">أكسسوارات</div>';
   const wa = `https://wa.me/${dcWaDigits()}`;

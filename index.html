@@ -1240,6 +1240,11 @@ header.site{background:var(--cream); border-bottom:1px solid var(--line); backdr
 .badge.discount{background:var(--gold-ink); box-shadow:none; animation:none; font-size:12px; padding:4px 10px;}
 .badge.discount::after{display:none;}
 .badge.out{background:#7A7466;}
+.orig-badge{display:inline-flex; align-items:center; gap:4px; background:var(--ivory-2,#FDF8EF); color:var(--gold-ink); border:1px solid var(--gold-ink); border-radius:20px; padding:3px 10px; font-size:11px; font-weight:800; letter-spacing:.3px; line-height:1.6; white-space:nowrap;}
+.thumb .orig-badge{position:absolute; bottom:8px; inset-inline-start:8px; z-index:2; box-shadow:0 2px 8px rgba(0,0,0,.10);}
+.pd-meta .orig-badge{margin-inline-start:8px; font-size:11.5px;}
+.cart-line h5 .orig-badge{margin-inline-start:6px; font-size:9.5px; padding:2px 7px; vertical-align:middle;}
+.gp-item .orig-badge{margin-inline-start:6px; font-size:10px; padding:2px 7px;}
 .wish-btn{border-radius:4px; border:1px solid var(--line); background:rgba(255,255,255,.92); box-shadow:none; font-size:14px; width:28px; height:28px;}
 .wish-btn.active{color:var(--gold-ink);}
 .card .body{padding:10px 10px 12px; gap:5px;}
@@ -1662,6 +1667,9 @@ body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in 
       <label class="pf-toggle"><input type="checkbox" id="prodIsPerfume"> 🧴 هذا المنتج عطر (إضافة الهرم العطري والتفاصيل)</label>
     </div>
     <div id="perfumeFields" class="pf-fields hidden">
+      <div class="field">
+        <label class="pf-toggle"><input type="checkbox" id="prodOriginal"> 🏅 منتج أصلي (علامة ORIGINAL على الكارت وصفحة المنتج والسلة)</label>
+      </div>
       <div style="display:flex; gap:10px;">
         <div class="field" style="flex:1"><label>العائلة العطرية</label><input type="text" id="pfFamily" list="pfFamilies" placeholder="مثلاً: شرقي خشبي"></div>
         <div class="field" style="flex:1"><label>التركيز</label><select id="pfConc"></select></div>
@@ -2059,6 +2067,11 @@ function catName(key){
   const c = CATEGORIES.find(x=>x.key===key) || {};
   return arLabel(c.name) || CAT_LABELS[key] || key;
 }
+/* علامة «أصلي» بتيجي من بيانات المنتج نفسه (perfume.original أو original) — مش صورة على الصور */
+function isOriginal(p){
+  return !!(p && (p.original === true || (p.perfume && p.perfume.original === true)));
+}
+const ORIG_BADGE_HTML = '<span class="orig-badge">أصلي · ORIGINAL</span>';
 function syncFooterCats(){
   const el = document.getElementById('footerCats');
   if(!el) return;
@@ -2333,7 +2346,7 @@ function renderCart(){
     <div class="cart-line">
       ${(()=>{const cc=(l.p.colors||[]).find(c=>c.name===l.color); const th=(cc&&cc.image)||((l.p.images&&l.p.images[0])||''); return th ? `<img src="${esc(th)}" alt="">` : `<div class="no-image" style="width:62px;height:62px;border-radius:10px;"></div>`;})()}
       <div class="cart-line-body">
-        <h5>${esc(l.p.name)}</h5>
+        <h5>${esc(l.p.name)}${isOriginal(l.p) ? ORIG_BADGE_HTML : ''}</h5>
         <small>${l.color ? `اللون: ${esc(l.color)} · ` : ''}${fmtPrice(l.p.price)}</small>
         ${(()=>{const g=groups.find(x=>x.p.id===l.p.id); return (g && g.pieces>1 && g.idxs.length===1) ? `<div class="cl-total">إجمالي ${fmtPrice(alloc[i]!=null?alloc[i]:Number(l.p.price)*l.qty)}</div>` : '';})()}
         <div class="cart-line-foot">
@@ -3385,6 +3398,7 @@ function productCard(p, opts){
     <div class="thumb">
       ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}" data-hero="${p.id}">` : noImagePlaceholder()}
       ${statusBadge}
+      ${isOriginal(p) ? ORIG_BADGE_HTML : ''}
     </div>
     <div class="body">
       <h4>${esc(p.name)}</h4>
@@ -3759,7 +3773,7 @@ async function renderProductDetail(id){
         <div id="pdThumbsWrap">${thumbsInner(images)}</div>
       </div>
       <div class="pd-info">
-        <div class="pd-meta"><span>${esc(catNameStr)}</span>${Number(p.views||0)>=100 ? `·<span id="pdViews">👁 ${Number(p.views).toLocaleString('ar-EG')} مشاهدة</span>` : ''}</div>
+        <div class="pd-meta"><span>${esc(catNameStr)}</span>${Number(p.views||0)>=100 ? `·<span id="pdViews">👁 ${Number(p.views).toLocaleString('ar-EG')} مشاهدة</span>` : ''}${isOriginal(p) ? ' ' + ORIG_BADGE_HTML : ''}</div>
         <h1>${esc(p.name)}</h1>
         ${(()=>{const r=getRatingInfo(p.id); return r.count ? `<div style="margin-bottom:8px;">${starsHtml(r.avg, r.count, 'lg')}</div>` : '';})()}
         <div class="pd-price-row">
@@ -4728,6 +4742,7 @@ function fillPerfumeForm(pf){
   const lv = (arr, sel)=> arr.map((l,i)=>`<option value="${i}" ${i===Number(sel||0)?'selected':''}>${i ? i+' · '+l : 'غير محدد'}</option>`).join('');
   document.getElementById('pfLong').innerHTML = lv(PF_LONGEVITY, x.longevity);
   document.getElementById('pfSill').innerHTML = lv(PF_SILLAGE, x.sillage);
+  document.getElementById('prodOriginal').checked = !!(x.original);
   const chk = (list, sel)=> list.map(s=>`<label class="tag-pick"><input type="checkbox" value="${s.key}" ${(sel||[]).includes(s.key)?'checked':''}> ${s.icon} ${s.label}</label>`).join('');
   document.getElementById('pfSeasons').innerHTML = chk(PF_SEASONS, x.seasons);
   document.getElementById('pfTimes').innerHTML = chk(PF_TIMES, x.times);
@@ -4746,6 +4761,7 @@ function readPerfumeForm(){
     sillage: Number(document.getElementById('pfSill').value)||0,
     seasons: checked('pfSeasons'),
     times: checked('pfTimes'),
+    original: document.getElementById('prodOriginal').checked,
   };
 }
 document.getElementById('prodIsPerfume').onchange = (e)=>{
@@ -5425,7 +5441,7 @@ function drawGiftPickList(){
     const n = giftPickSel.indexOf(p.id);
     return `<div class="gp-item ${n>=0?'sel':''}" data-gp="${esc(p.id)}">
       <img src="${esc((p.images&&p.images[0])||'')}" alt="" onerror="this.style.visibility='hidden'">
-      <div class="gp-name">${esc(p.name)}<small>${esc(catName(p.category))} · ${fmtPrice(p.price)}${p.status==='out'?' · نفد':''}${tagged(p)?' · 🏷 موسوم بالمناسبة':''}</small></div>
+      <div class="gp-name">${esc(p.name)}${isOriginal(p) ? ORIG_BADGE_HTML : ''}<small>${esc(catName(p.category))} · ${fmtPrice(p.price)}${p.status==='out'?' · نفد':''}${tagged(p)?' · 🏷 موسوم بالمناسبة':''}</small></div>
       <span class="gp-check">${n>=0 ? (n+1) : ''}</span>
     </div>`;
   }).join('') || `<div style="padding:18px; text-align:center; color:var(--ink-soft);">لا توجد منتجات</div>`;
@@ -5731,6 +5747,7 @@ function productCard(p, opts){
     <div class="thumb">
       ${img ? `<img src="${esc(img)}" loading="lazy" alt="${esc(p.name)}" data-hero="${p.id}">` : noImagePlaceholder()}
       ${statusBadge}
+      ${isOriginal(p) ? ORIG_BADGE_HTML : ''}
     </div>
     <div class="body">
       ${catLbl ? `<span class="dc-catlabel">${esc(catLbl)}</span>` : ''}

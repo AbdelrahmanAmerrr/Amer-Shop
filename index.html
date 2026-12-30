@@ -2631,14 +2631,17 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const alAlloc = cartAlloc(lines).alloc;
   const items = lines.map((l,i)=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price), line_total:(alAlloc[i]!=null?alAlloc[i]:Number(l.p.price)*l.qty)}));
   const code = genOrderCode();
-  const row = {customer_name:name, phone, address, notes, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null, order_code:code, payment_method:payMethod, payment_ref:payRef||null};
+  /* طريقة الدفع ملهاش عمود في جدول الطلبات، فبتتخزن مع الملاحظات */
+  const payNote = payMethod==='vodafone_cash' ? `فودافون كاش${payRef ? ' | مرجع: ' + payRef : ''}` : 'عند الاستلام';
+  const notesWithPay = [notes, `[الدفع: ${payNote}]`].filter(Boolean).join(' | ');
+  const row = {customer_name:name, phone, address, notes:notesWithPay, items, total, status:'new', gift_wrap:gift, gift_wrap_cost:wrap, gift_message:giftMsg||null, order_code:code};
   let saved = true;
   try{
     let {error} = await withTimeout(supa.from('orders').insert(row), 15000, 'انتهت مهلة الاتصال');
     if(error){
-      /* احتياطي: لو أعمدة الهدايا لسه متضافتش في قاعدة البيانات، نحفظ بياناتها داخل الملاحظات */
-      const {gift_wrap, gift_wrap_cost, gift_message, order_code, payment_method, payment_ref, ...legacy} = row;
-      legacy.notes = [notes, `[كود: ${code}]`, gift ? `[تغليف هدية${giftMsg ? ': ' + giftMsg : ''}]` : '', `[الدفع: ${payMethod==='vodafone_cash' ? 'فودافون كاش | مرجع: ' + payRef : 'عند الاستلام'}]`].filter(Boolean).join(' | ');
+      /* احتياطي: لو أي عمود زيادة لسه مش موجود، نحفظ بياناته داخل الملاحظات */
+      const {gift_wrap, gift_wrap_cost, gift_message, order_code, ...legacy} = row;
+      legacy.notes = [notesWithPay, `[كود: ${code}]`, gift ? `[تغليف هدية${giftMsg ? ': ' + giftMsg : ''}]` : ''].filter(Boolean).join(' | ');
       ({error} = await withTimeout(supa.from('orders').insert(legacy), 15000, 'انتهت مهلة الاتصال'));
     }
     if(error) throw error;

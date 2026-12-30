@@ -39,6 +39,19 @@ export function cleanNotes(o: any) {
     .join(" | ");
 }
 
+// طريقة الدفع: العمود لو موجود، وإلا من علامة [الدفع: ...] في الملاحظات
+export function payLabel(o: any) {
+  if (o?.payment_method) return o.payment_method === "vodafone_cash" ? "فودافون كاش" : "عند الاستلام";
+  const m = /\[الدفع: ([^\]]+)\]/.exec(String(o?.notes || ""));
+  return m && /فودافون/.test(m[1]) ? "فودافون كاش" : "عند الاستلام";
+}
+
+export function payRefOf(o: any) {
+  if (o?.payment_ref) return String(o.payment_ref);
+  const m = /مرجع:\s*([^\]|]+)/.exec(String(o?.notes || ""));
+  return m ? m[1].trim() : "";
+}
+
 export function waPhone(p: string) {
   let d = String(p || "").replace(/[^0-9]/g, "");
   if (d.startsWith("00")) d = d.slice(2);
@@ -78,8 +91,8 @@ export function orderText(o: any) {
   lines.push("");
   lines.push(`الإجمالي: ${money(o?.total)}`);
   lines.push("");
-  const pay = o?.payment_method === "vodafone_cash" ? "فودافون كاش" : "عند الاستلام";
-  lines.push(`الدفع: ${pay}${o?.payment_ref ? ` · مرجع: ${o.payment_ref}` : ""}`);
+  const ref = payRefOf(o);
+  lines.push(`الدفع: ${payLabel(o)}${ref ? ` · مرجع: ${ref}` : ""}`);
   lines.push(`الشحن: ${SHIP_NOTE}`);
   lines.push("");
   lines.push(`${o?.customer_name || ""} · ${o?.phone || ""}`);
@@ -91,26 +104,38 @@ export function orderText(o: any) {
   return lines.join("\n");
 }
 
-// الرسالة اللي صاحب المحل يبعتها للعميل (نفس قالب لوحة التحكم)
-export function customerText(o: any) {
+// الرسالة اللي صاحب المحل يبعتها للعميل — قالب لكل حالة
+function orderBlockText(o: any) {
   const items = itemsOf(o);
-  const rows = items.map((i) => `   - ${i.name || "منتج"}${i.color ? ` (${i.color})` : ""} × ${i.qty || 1}`).join("\n");
-  const pay = o?.payment_method === "vodafone_cash" ? "فودافون كاش" : "عند الاستلام";
+  const rows = items.map((i) => `   - ${i.name || "منتج"}${i.color ? ` (${i.color})` : ""} × ${num(i.qty || 1)}`).join("\n");
+  const ref = payRefOf(o);
   return [
-    `أهلاً ${o?.customer_name || ""} 👋`,
-    `تم استلام طلبك من ${STORE}`,
-    "",
     `• رقم الطلب: #${orderCode(o)}`,
     rows ? `• المنتجات:\n${rows}` : "",
     `• الإجمالي: ${money(o?.total)}`,
-    `• الدفع: ${pay}`,
+    `• الدفع: ${payLabel(o)}${ref ? ` (مرجع: ${ref})` : ""}`,
     o?.address ? `• العنوان: ${o.address}` : "",
-    "",
-    "يرجى مراجعة البيانات والرد بالرقم:",
-    "1️⃣ تأكيد الطلب",
-    "2️⃣ طلب مساعدة",
-    "3️⃣ إضافة للطلب",
-  ].filter((x) => x !== "").join("\n");
+  ].filter(Boolean).join("\n");
+}
+
+export function customerText(o: any, status?: string) {
+  const st = status || o?.status || "new";
+  const head = `أهلاً ${o?.customer_name || ""} 👋`;
+  const voda = payLabel(o) === "فودافون كاش";
+  const block = orderBlockText(o);
+  if (st === "shipped") {
+    return `${head}\nتم شحن طلبك من ${STORE} 🚚\n\n${block}\n\n${voda ? "" : "برجاء تجهيز المبلغ عند الاستلام. "}شكرًا لثقتك 💛`;
+  }
+  if (st === "delivered") {
+    return `${head}\nتم تسليم طلبك من ${STORE} 📦\n\n${block}\n\nنتمنى إن الطلب عجبك 💛 ولو عندك أي ملاحظة ابعتهالنا.`;
+  }
+  if (st === "cancelled") {
+    return `${head}\nتم إلغاء طلبك من ${STORE} بناءً على طلبك.\n\n${block}\n\nيسعدنا خدمتك في أي وقت 💛`;
+  }
+  const tail = voda
+    ? "هنراجع تحويل فودافون كاش ونأكدلك الطلب. لو لسه مابعتتش صورة التحويل ابعتها هنا 💛"
+    : "يرجى مراجعة البيانات والرد بالرقم:\n1️⃣ تأكيد الطلب\n2️⃣ طلب مساعدة\n3️⃣ إضافة للطلب";
+  return `${head}\nتم استلام طلبك من ${STORE}\n\n${block}\n\n${tail}`;
 }
 
 export function keyboard(o: any) {
@@ -118,7 +143,7 @@ export function keyboard(o: any) {
   const wa = waPhone(o.phone);
   const rows: any[] = [];
   if (wa) {
-    rows.push([{ text: "💬 ابعته للعميل", url: `https://wa.me/${wa}?text=${encodeURIComponent(customerText(o))}` }]);
+    rows.push([{ text: "💬 ابعته للعميل", url: `https://wa.me/${wa}?text=${encodeURIComponent(customerText(o, o.status))}` }]);
   }
   rows.push([
     { text: "🚚 تم الشحن", callback_data: `st:ship:${id}` },

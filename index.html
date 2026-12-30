@@ -2370,44 +2370,35 @@ function flyToCart(srcEl, imgUrl, done){
     const img = document.createElement('img');
     img.src = imgUrl; img.alt = ''; img.className = 'fly-img';
     img.style.width = size + 'px'; img.style.height = size + 'px';
+    img.style.transform = `translate(${cs.x - size/2}px, ${cs.y - size/2}px) scale(1)`;
     document.body.appendChild(img);
-    const startT = `translate(${cs.x - size/2}px, ${cs.y - size/2}px)`;
-    const endT = `translate(${ce.x - size/2}px, ${ce.y - size/2}px)`;
-
-    /* أجهزة قديمة من غير Web Animations: حركة بسيطة بـ transition */
-    if(!Element.prototype.animate){
-      img.style.transform = startT + ' scale(1)';
-      requestAnimationFrame(()=>{
-        img.style.transition = 'transform .6s cubic-bezier(.45,.05,.4,1), opacity .6s';
-        img.style.transform = endT + ' scale(.25)';
-        img.style.opacity = '.45';
-      });
-      setTimeout(()=>{ img.remove(); finish(target); }, 700);
-      return;
-    }
-    /* الجهاز مقلّل الحركة: طيران قصير ومستقيم — بيقلّل الحركة بس مش بيشيلها */
-    if(reduce){
-      const anim = img.animate([
-        {transform: startT + ' scale(1)', opacity: 1},
-        {transform: endT + ' scale(.55)', opacity: .85}
-      ], {duration: 420, easing: 'ease-out', fill: 'forwards'});
-      const pend = ()=>{ img.remove(); finish(target); };
-      anim.onfinish = pend; anim.oncancel = pend;
-      setTimeout(pend, 900);
-      return;
-    }
-    /* مسار منحني (Bezier تربيعي) مع تصغير تدريجي */
-    const N = 20, frames = [];
-    for(let i=0;i<=N;i++){
-      const k = i/N, a = (1-k)*(1-k), b = 2*(1-k)*k, c = k*k;
-      const x = a*cs.x + b*cc.x + c*ce.x, y = a*cs.y + b*cc.y + c*ce.y;
-      frames.push({transform:`translate(${x - size/2}px, ${y - size/2}px) scale(${1 - 0.8*k})`, opacity: k > 0.92 ? 0.55 : 1, offset:k});
-    }
-    const anim = img.animate(frames, {duration: 720, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'forwards'});
-    const end = ()=>{ img.remove(); finish(target); };
-    anim.onfinish = end;
-    anim.oncancel = end;
-    setTimeout(end, 1400);
+    /* الحركة بـ requestAnimationFrame — شغالة على كل المتصفحات (سفاري القديم كمان) من غير ما تعتمد على Web Animations */
+    const dur = reduce ? 420 : 720;
+    const nowMs = ()=> (window.performance && performance.now) ? performance.now() : Date.now();
+    const t0 = nowMs();
+    let raf = null, timer = null;
+    const cleanup = ()=>{
+      if(finished) return;
+      if(raf) cancelAnimationFrame(raf);
+      if(timer) clearTimeout(timer);
+      try{ img.remove(); }catch(_){}
+      finish(target);
+    };
+    const step = ()=>{
+      if(finished) return;
+      let k = (nowMs() - t0) / dur;
+      if(k > 1) k = 1;
+      const t = reduce ? k : (1 - Math.pow(1 - k, 2.2));
+      const a = (1-t)*(1-t), b = 2*(1-t)*t, c = t*t;
+      const x = a*cs.x + b*cc.x + c*ce.x;
+      const y = a*cs.y + b*cc.y + c*ce.y;
+      const sc = reduce ? (1 - 0.45*t) : (1 - 0.8*t);
+      img.style.transform = `translate(${x - size/2}px, ${y - size/2}px) scale(${sc})`;
+      img.style.opacity = (!reduce && t > 0.92) ? '0.55' : '1';
+      if(k < 1){ raf = requestAnimationFrame(step); } else { cleanup(); }
+    };
+    timer = setTimeout(cleanup, dur + 900);
+    raf = requestAnimationFrame(step);
   }catch(err){ finish(null); }
 }
 /* إضافة للسلة مع أنيميشن؛ العدّاد بيتحدّث لما الصورة توصل */

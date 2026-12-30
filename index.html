@@ -2354,13 +2354,14 @@ function flyToCart(srcEl, imgUrl, done){
   const finish = (target)=>{ if(finished) return; finished = true; done && done(); bumpCart(target); };
   try{
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    /* لو الشريط السفلي مخفي لأنه بيختفي مع النزول، نرجّعه فورًا (من غير أنيميشن) عشان الحركة تنتهي على أيقونة السلة الظاهرة */
+    /* لو الشريط السفلي مخفي (بيختفي مع النزول) نرجّعه فورًا، عشان الحركة تنتهي على أيقونة السلة اللي تحت */
     try{
-      const html = document.documentElement;
-      if(html.classList.contains('scroll-dn')){
-        const nav = document.getElementById('bottomNav');
-        if(nav){ const prev = nav.style.transition; nav.style.transition = 'none'; html.classList.remove('scroll-dn'); void nav.offsetWidth; setTimeout(()=>{ nav.style.transition = prev || ''; }, 40); }
-        else html.classList.remove('scroll-dn');
+      const nav = document.getElementById('bottomNav');
+      const bnIcon = document.querySelector('#bnCartBtn .bn-icon');
+      if(nav && bnIcon && !visibleEl(bnIcon)){
+        nav.style.transition = 'none';
+        nav.style.transform = 'none';
+        void nav.offsetWidth;
       }
     }catch(_){}
     const target = pickCartTarget();

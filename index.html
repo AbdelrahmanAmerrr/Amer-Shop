@@ -382,6 +382,7 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .pd-trust-item{display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-size:12.5px; font-weight:800; line-height:1;}
 .pd-trust-item svg{width:14px; height:14px; flex:0 0 auto; color:var(--gold);}
 @media (max-width:400px){ .pd-trust{gap:6px;} .pd-trust-item{padding:6px 10px; font-size:12px;} }
+.home-pd-trust{justify-content:center; margin:12px auto 0;}
 /* ---------- عروض الكمية (وفّر أكتر) ---------- */
 .bundle-block{margin:0 0 18px; padding:13px 13px 11px; border:1.5px solid var(--line); border-radius:14px; background:#fff;}
 .bundle-head{display:flex; align-items:center; gap:7px; font-weight:900; font-size:14.5px; color:var(--ink); margin-bottom:10px;}
@@ -5783,6 +5784,11 @@ async function renderHome(){
       <div class="dc-trust-i">${DC_ICO.wallet}<span>فودافون كاش</span></div>
       <a class="dc-trust-i" href="https://wa.me/${dcWaDigits()}" target="_blank" rel="noopener">${DC_ICO.wa}<span>اطلب على واتساب</span></a>
     </div></section>
+    <section class="wrap pd-trust home-pd-trust">
+      <span class="pd-trust-item">${TRUST_ICON_CHECK}أوريجينال</span>
+      <span class="pd-trust-item">${TRUST_ICON_BOX}ماستر بوكس</span>
+      <span class="pd-trust-item">${TRUST_ICON_SPARK}ثبات عالي</span>
+    </section>
     ${ACTIVE_BANNER ? `<section class="wrap" style="margin-top:16px;">
       <a class="promo-banner" href="${esc(ACTIVE_BANNER.link || '#/products')}">
         ${ACTIVE_BANNER.image_url ? `<img src="${esc(ACTIVE_BANNER.image_url)}" alt="">` : ''}

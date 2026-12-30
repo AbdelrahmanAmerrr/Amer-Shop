@@ -8,126 +8,19 @@
 // التوكن مش في كود الواجهة: TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID
 // متخزنين في أسرار الدالة (Supabase secrets).
 
+import { ACTION_STATUS, keyboard, orderText, STATUS_LABEL } from "./format.ts";
+
 const TG_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
 const TG_CHAT = Deno.env.get("TELEGRAM_CHAT_ID") || "";
 const HOOK_SECRET = Deno.env.get("TG_HOOK_SECRET") || "";
 const SUPA_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
-const SHIP_NOTE = "من يومين لسبع أيام حسب المحافظة";
-const STORE = "عامر برستيج";
-
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-const nf = new Intl.NumberFormat("ar-EG");
-const num = (n: unknown) => nf.format(Number(n) || 0);
-const money = (n: unknown) => `${num(n)} ج.م`;
-
-const STATUS_LABEL: Record<string, string> = {
-  new: "جديد",
-  confirmed: "مؤكد",
-  shipped: "تم الشحن",
-  delivered: "تم التسليم",
-  cancelled: "ملغي",
-};
-const ACTION_STATUS: Record<string, string> = {
-  ship: "shipped",
-  deliver: "delivered",
-  cancel: "cancelled",
-  confirm: "confirmed",
-};
-
-function waPhone(p: string) {
-  let d = String(p || "").replace(/[^0-9]/g, "");
-  if (d.startsWith("00")) d = d.slice(2);
-  if (d.startsWith("0")) d = "20" + d.slice(1);
-  else if (d.length === 10 && d.startsWith("1")) d = "20" + d;
-  return d;
-}
-
-type Item = { name?: string; color?: string | null; qty?: number; price?: number; line_total?: number | null };
-
-function itemsOf(o: any): Item[] {
-  const raw = Array.isArray(o?.items) ? o.items : [];
-  if (raw.length) return raw;
-  if (o?.product_name) return [{ name: o.product_name, qty: o.quantity || 1, price: o.total, line_total: o.total }];
-  return [];
-}
-
-// نفس القالب المختصر اللي بيتقرأ في نظرة: إجمالي كل سطر، وخصم عرض الكمية لو موجود، وبعده الإجمالي
-function orderText(o: any) {
-  const items = itemsOf(o);
-  const rows = items.map((i) => {
-    const qty = Number(i.qty) || 1;
-    const unit = Number(i.price) || 0;
-    return { name: i.name || "منتج", color: i.color || "", qty, list: unit * qty, alloc: i.line_total == null ? unit * qty : Number(i.line_total) };
-  });
-  const listTotal = rows.reduce((s, r) => s + r.list, 0);
-  const realTotal = rows.reduce((s, r) => s + r.alloc, 0);
-  const save = Math.max(0, listTotal - realTotal);
-  const wrap = Number(o?.gift_wrap_cost) || 0;
-
-  const lines: string[] = [];
-  lines.push(`🛍️ طلب جديد #${o.order_code || ""}`);
-  lines.push("");
-  for (const r of rows) lines.push(`• ${r.name}${r.color ? ` (${r.color})` : ""} × ${num(r.qty)} = ${num(r.list)}`);
-  if (save > 0) lines.push(`خصم عرض الكمية: ${money(save)}`);
-  if (o?.gift_wrap) lines.push(`🎁 تغليف هدية: ${wrap ? money(wrap) : "مجاني"}${o.gift_message ? ` — «${o.gift_message}»` : ""}`);
-  lines.push("");
-  lines.push(`الإجمالي: ${money(o?.total)}`);
-  lines.push("");
-  const pay = o?.payment_method === "vodafone_cash" ? "فودافون كاش" : "عند الاستلام";
-  lines.push(`الدفع: ${pay}${o?.payment_ref ? ` · مرجع: ${o.payment_ref}` : ""}`);
-  lines.push(`الشحن: ${SHIP_NOTE}`);
-  lines.push("");
-  lines.push(`${o?.customer_name || ""} · ${o?.phone || ""}`);
-  if (o?.address) lines.push(String(o.address));
-  if (o?.notes) lines.push(`ملاحظات: ${o.notes}`);
-  lines.push("");
-  lines.push(`الحالة: ${STATUS_LABEL[o?.status] || "جديد"}`);
-  return lines.join("\n");
-}
-
-// الرسالة اللي صاحب المحل يبعتها للعميل (نفس قالب لوحة التحكم)
-function customerText(o: any) {
-  const items = itemsOf(o);
-  const rows = items.map((i) => `   - ${i.name || "منتج"}${i.color ? ` (${i.color})` : ""} × ${i.qty || 1}`).join("\n");
-  const pay = o?.payment_method === "vodafone_cash" ? "فودافون كاش" : "عند الاستلام";
-  return [
-    `أهلاً ${o?.customer_name || ""} 👋`,
-    `تم استلام طلبك من ${STORE}`,
-    "",
-    `• رقم الطلب: #${o?.order_code || ""}`,
-    rows ? `• المنتجات:\n${rows}` : "",
-    `• الإجمالي: ${money(o?.total)}`,
-    `• الدفع: ${pay}`,
-    o?.address ? `• العنوان: ${o.address}` : "",
-    "",
-    "يرجى مراجعة البيانات والرد بالرقم:",
-    "1️⃣ تأكيد الطلب",
-    "2️⃣ طلب مساعدة",
-    "3️⃣ إضافة للطلب",
-  ].filter((x) => x !== "").join("\n");
-}
-
-function keyboard(o: any) {
-  const id = String(o.id);
-  const wa = waPhone(o.phone);
-  const rows: any[] = [];
-  if (wa) {
-    rows.push([{ text: "💬 ابعته للعميل", url: `https://wa.me/${wa}?text=${encodeURIComponent(customerText(o))}` }]);
-  }
-  rows.push([
-    { text: "🚚 تم الشحن", callback_data: `st:ship:${id}` },
-    { text: "📦 تم التسليم", callback_data: `st:deliver:${id}` },
-  ]);
-  rows.push([{ text: "❌ ألغي", callback_data: `st:cancel:${id}` }]);
-  return { inline_keyboard: rows };
-}
 
 async function db(path: string, init: RequestInit = {}) {
   return fetch(`${SUPA_URL}/rest/v1/${path}`, {
@@ -142,7 +35,11 @@ async function db(path: string, init: RequestInit = {}) {
 }
 
 async function getOrder(by: { code?: string; id?: string }) {
-  const q = by.id ? `id=eq.${encodeURIComponent(by.id)}` : `order_code=eq.${encodeURIComponent(by.code || "")}`;
+  const code = String(by.code || "").replace(/[^A-Za-z0-9]/g, "");
+  // الطلبات القديمة كودها متخزن في الملاحظات ([كود: XXXX]) مش في العمود
+  const q = by.id
+    ? `id=eq.${encodeURIComponent(by.id)}`
+    : `or=(order_code.eq.${code},notes.ilike.*${code}*)`;
   const r = await db(`orders?${q}&select=*&limit=1`);
   if (!r.ok) return null;
   const rows = await r.json().catch(() => []);

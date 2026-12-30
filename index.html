@@ -1078,7 +1078,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 .act-wa{background:#E7F8EE; color:#1f8f4e;}
 
 /* ===================== Fly to cart ===================== */
-.fly-img{position:fixed; left:0; top:0; z-index:9000; object-fit:cover; border-radius:14px; border:2px solid #fff; box-shadow:0 10px 22px rgba(0,0,0,.3); pointer-events:none; will-change:transform, opacity;}
+.fly-img{position:fixed; left:0; top:0; z-index:9000; border-radius:14px; border:2px solid #fff; box-shadow:0 10px 22px rgba(0,0,0,.3); pointer-events:none; will-change:transform, opacity; background-color:var(--cream); background-size:cover; background-position:center;}
 @keyframes cartBump{0%{transform:scale(1);} 28%{transform:scale(1.32) rotate(-10deg);} 52%{transform:scale(.9) rotate(6deg);} 76%{transform:scale(1.1) rotate(-2deg);} 100%{transform:scale(1);}}
 .cart-bump{animation:cartBump .6s cubic-bezier(.34,1.56,.64,1);}
 @keyframes badgePop{0%{transform:scale(1);} 40%{transform:scale(1.7);} 70%{transform:scale(.9);} 100%{transform:scale(1);}}
@@ -2355,10 +2355,12 @@ function flyToCart(srcEl, imgUrl, done){
   try{
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const target = pickCartTarget();
-    if(!target || !target.el || !imgUrl || !target.el.getBoundingClientRect){ finish(target); return; }
+    /* مكان الوصول: أيقونة السلة لو ظاهرة، وإلا ركن الشمال فوق (مكان السلة في الهيدر) */
+    let e = null;
+    try{ e = (target && target.el && target.el.getBoundingClientRect) ? target.el.getBoundingClientRect() : null; }catch(_){ e = null; }
+    if(!e || !e.width || !e.height) e = {left: window.innerWidth - 46, top: 12, width: 34, height: 34};
     const s = (srcEl && srcEl.getBoundingClientRect) ? srcEl.getBoundingClientRect() : null;
-    const e = target.el.getBoundingClientRect();
-    /* لو صورة المنتج برّه الشاشة (العميل نازل تحت بيعمل الطلب) الحركة تبدأ من نص الشاشة عشان تبان */
+    /* لو صورة المنتج برّه الشاشة (العميل نازل تحت) الحركة تبدأ من نص الشاشة عشان تبان */
     const onScreen = !!s && s.width > 0 && s.height > 0 && s.bottom > 0 && s.top < window.innerHeight;
     const start = onScreen
       ? {x: s.left + s.width/2, y: s.top + s.height/2, size: Math.max(46, Math.min(84, Math.min(s.width, s.height) || 64))}
@@ -2367,11 +2369,13 @@ function flyToCart(srcEl, imgUrl, done){
     const cs = {x: start.x, y: start.y};
     const ce = {x: e.left + e.width/2, y: e.top + e.height/2};
     const cc = {x: (cs.x + ce.x)/2, y: Math.min(cs.y, ce.y) - Math.max(90, Math.abs(cs.y - ce.y)*0.35)};
-    const img = document.createElement('img');
-    img.src = imgUrl; img.alt = ''; img.className = 'fly-img';
-    img.style.width = size + 'px'; img.style.height = size + 'px';
-    img.style.transform = `translate(${cs.x - size/2}px, ${cs.y - size/2}px) scale(1)`;
-    document.body.appendChild(img);
+    /* مربّع بخلفية بدل <img>: بيبان دايماً حتى لو الصورة اتأخرت أو فشلت */
+    const fly = document.createElement('div');
+    fly.className = 'fly-img';
+    fly.style.width = size + 'px'; fly.style.height = size + 'px';
+    if(imgUrl) fly.style.backgroundImage = `url("${String(imgUrl).replace(/"/g,'')}")`;
+    fly.style.transform = `translate(${cs.x - size/2}px, ${cs.y - size/2}px) scale(1)`;
+    document.body.appendChild(fly);
     /* الحركة بـ requestAnimationFrame — شغالة على كل المتصفحات (سفاري القديم كمان) من غير ما تعتمد على Web Animations */
     const dur = reduce ? 420 : 720;
     const nowMs = ()=> (window.performance && performance.now) ? performance.now() : Date.now();
@@ -2381,7 +2385,7 @@ function flyToCart(srcEl, imgUrl, done){
       if(finished) return;
       if(raf) cancelAnimationFrame(raf);
       if(timer) clearTimeout(timer);
-      try{ img.remove(); }catch(_){}
+      try{ fly.remove(); }catch(_){}
       finish(target);
     };
     const step = ()=>{
@@ -2393,8 +2397,8 @@ function flyToCart(srcEl, imgUrl, done){
       const x = a*cs.x + b*cc.x + c*ce.x;
       const y = a*cs.y + b*cc.y + c*ce.y;
       const sc = reduce ? (1 - 0.45*t) : (1 - 0.8*t);
-      img.style.transform = `translate(${x - size/2}px, ${y - size/2}px) scale(${sc})`;
-      img.style.opacity = (!reduce && t > 0.92) ? '0.55' : '1';
+      fly.style.transform = `translate(${x - size/2}px, ${y - size/2}px) scale(${sc})`;
+      fly.style.opacity = (!reduce && t > 0.92) ? '0.55' : '1';
       if(k < 1){ raf = requestAnimationFrame(step); } else { cleanup(); }
     };
     timer = setTimeout(cleanup, dur + 900);

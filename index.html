@@ -2344,7 +2344,7 @@ function flyToCart(srcEl, imgUrl, done){
   try{
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const target = pickCartTarget();
-    if(reduce || !target || !srcEl || !imgUrl || !srcEl.getBoundingClientRect || !Element.prototype.animate){ finish(target); return; }
+    if(!target || !srcEl || !imgUrl || !srcEl.getBoundingClientRect || !Element.prototype.animate){ finish(target); return; }
     const s = srcEl.getBoundingClientRect(), e = target.el.getBoundingClientRect();
     const size = Math.max(46, Math.min(84, Math.min(s.width, s.height) || 64));
     const cs = {x: s.left + s.width/2, y: s.top + s.height/2};
@@ -2354,6 +2354,17 @@ function flyToCart(srcEl, imgUrl, done){
     img.src = imgUrl; img.alt = ''; img.className = 'fly-img';
     img.style.width = size + 'px'; img.style.height = size + 'px';
     document.body.appendChild(img);
+    /* الجهاز مقلّل الحركة: نبضة قصيرة مكان الصورة بدل الطيران */
+    if(reduce){
+      const pulse = img.animate([
+        {transform:`translate(${s.left}px, ${s.top}px) scale(1)`, opacity:1},
+        {transform:`translate(${s.left}px, ${s.top}px) scale(.86)`, opacity:0}
+      ], {duration: 280, easing: 'ease-out', fill: 'forwards'});
+      const pend = ()=>{ img.remove(); finish(target); };
+      pulse.onfinish = pend; pulse.oncancel = pend;
+      setTimeout(pend, 800);
+      return;
+    }
     /* مسار منحني (Bezier تربيعي) مع تصغير تدريجي */
     const N = 20, frames = [];
     for(let i=0;i<=N;i++){

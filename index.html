@@ -1410,6 +1410,55 @@ footer .brand{color:#fff;}
 body.skip-in .card, body.skip-in .dc-cat, body.skip-in .cart-line, body.skip-in .xcard, body.skip-in .xstrip, body.skip-in .grid > *{animation:none !important; opacity:1 !important; transform:none !important;}
 @keyframes dcPop{from{opacity:0; transform:scale(.85)} to{opacity:1; transform:none}}
 </style>
+<style id="motion-layer">
+/* ============================================================
+   Motion layer — حركة وانتقالات مستوحاة من flowry (بدون أي تغيير في التصميم أو الألوان)
+   كل قواعد الحركة بس، وبتتحكم فيها كلاس mo على html
+   ============================================================ */
+:root{ --mo-ease:cubic-bezier(.22,.8,.28,1); --hdr:56px; }
+
+/* 1) ظهور الأقسام والكروت مع السكرول (تتابع خفيف) */
+html.mo .rv{ opacity:0; transform:translate3d(0,18px,0);
+  transition:opacity .5s var(--mo-ease), transform .58s var(--mo-ease);
+  transition-delay:calc(var(--rvi,0) * 70ms); }
+html.mo .rv.in{ opacity:1; transform:none; }
+
+/* 2) البار السفلي: يختفي وانت نازل ويرجع أول ما تطلع (الهيدر سايبه زي ما هو: بيتمرخ بتصميم المتجر) */
+.bottom-nav{ transition:transform .32s var(--mo-ease); }
+html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
+
+/* 3) شريط صفحة المنتجات يثبت فوق وقت التمرير */
+.prod-page .pp-head{ position:sticky; top:0; z-index:55; transition:box-shadow .22s ease; }
+.prod-page .pp-head::before{ content:""; position:absolute; inset:-6px -20px -8px; background:var(--ivory); z-index:-1; opacity:0; transition:opacity .22s ease; }
+.prod-page .pp-head.stuck::before{ opacity:1; }
+.prod-page .pp-head.stuck{ box-shadow:0 10px 18px -16px rgba(36,28,40,.55); }
+@media (min-width:861px){ .prod-page .pp-head{ top:var(--hdr,56px); } }
+
+/* 4) صور الكروت تظهر بهدوء أول ما تحمّل */
+.thumb img.mo-fade{ opacity:0; transform:scale(1.04); transition:opacity .45s ease, transform .62s var(--mo-ease); }
+.thumb img.mo-fade.mo-in{ opacity:1; transform:none; }
+
+/* 5) إحساس اللمس على الموبايل */
+@media (hover:none){
+  .card{ transition:transform .2s var(--mo-ease), box-shadow .25s ease; }
+  .card:active{ transform:scale(.986); }
+  .card:active .thumb img{ transform:scale(1.045); }
+  .dc-cat:active{ transform:scale(.975); }
+  .dc-cta,.btn-pill,.chip,.icon-round,.pp-icon,.card-add{ transition:transform .18s var(--mo-ease), background .2s ease, color .2s ease, box-shadow .2s ease; }
+  .btn-pill:active,.chip:active,.icon-round:active,.pp-icon:active,.dc-cta:active{ transform:scale(.96); }
+}
+
+/* 6) سلايدر الأقسام يتوقف على حدود الكروت + تمرير أفقي أنعم */
+.sub-rail{ scroll-snap-type:x mandatory; }
+.scroll-row,.xstrip-row,.pdo-look{ scroll-behavior:smooth; overscroll-behavior-x:contain; }
+
+/* احترام تقليل الحركة */
+@media (prefers-reduced-motion: reduce){
+  html.mo .rv{ opacity:1 !important; transform:none !important; transition:none !important; }
+  html.mo.scroll-dn .bottom-nav{ transform:none; }
+  .thumb img.mo-fade{ opacity:1 !important; transform:none !important; }
+}
+</style>
 
 <div id="app">
 
@@ -6015,6 +6064,152 @@ route();
   }catch(e){}
 })();
 
+</script>
+<script id="motion-layer-js">
+/* ============================================================
+   Motion layer (JS) — سكرول ريفيل + هيدر/بار بيتحركوا + ظهور الصور
+   مابيغيّرش أي تصميم أو وظيفة. لو أي حاجة فيه وقفت، الصفحة تفضل زي ما هي.
+   ============================================================ */
+(function(){
+  try{
+    var html = document.documentElement;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if(mq && mq.matches) return;
+    html.classList.add('mo');
+
+    var hdrEl = document.querySelector('header.site');
+    function hdrH(){ return hdrEl ? hdrEl.offsetHeight : 56; }
+    function setHdr(){ try{ html.style.setProperty('--hdr', hdrH() + 'px'); }catch(e){} }
+    setHdr();
+    window.addEventListener('resize', setHdr, {passive:true});
+    setTimeout(setHdr, 800);
+
+    /* ---------- 1) ظهور العناصر مع السكرول ---------- */
+    var SEL = '#view .card, #view .dc-cat, #view .dc-sec, #view .dc-trust, #view .promo-banner, ' +
+              '#view .pp-meta, #view .cart-line, #view .xcard, #view .pd-offers, #view .dc-help, #view .sub-wrap';
+    var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
+      for(var i=0;i<entries.length;i++){
+        var en = entries[i];
+        if(!en.isIntersecting) continue;
+        io.unobserve(en.target);
+        reveal(en.target);
+      }
+    }, {rootMargin:'0px 0px -6% 0px'}) : null;
+    if(!io) return;
+
+    function reveal(el){
+      el.classList.add('in');
+      var d = 0;
+      try{ d = parseFloat(getComputedStyle(el).transitionDelay) || 0; }catch(e){}
+      setTimeout(function(){
+        el.classList.remove('rv','in');
+        el.style.removeProperty('--rvi');
+      }, 660 + d*1000);
+    }
+
+    function idxOf(el){
+      var n = 0, p = el.parentElement;
+      if(!p) return 0;
+      var want = (el.classList.contains('card') ? 'card' : String(el.className||'').split(' ')[0]);
+      var kids = p.children;
+      for(var i=0;i<kids.length;i++){
+        if(kids[i] === el) break;
+        if(kids[i].classList && kids[i].classList.contains(want)) n++;
+      }
+      return Math.min(n, 6);
+    }
+
+    function mark(){
+      var vh = window.innerHeight || 800;
+      var els = document.querySelectorAll(SEL);
+      for(var i=0;i<els.length;i++){
+        var el = els[i];
+        if(el.dataset.moRv) continue;
+        el.dataset.moRv = '1';
+        var r = el.getBoundingClientRect();
+        if(r.top < vh*0.92) continue;          /* اللي في الشاشة خلاص داخل بأنيميشن الصفحة */
+        el.style.setProperty('--rvi', String(idxOf(el)));
+        if(el.classList.contains('card')) el.style.animation = 'none';
+        el.classList.add('rv');
+        io.observe(el);
+      }
+    }
+
+    function sweep(){
+      var vh = window.innerHeight || 800;
+      var hid = document.querySelectorAll('.rv:not(.in)');
+      for(var i=0;i<hid.length;i++){
+        var r = hid[i].getBoundingClientRect();
+        if(r.top < vh*1.45) reveal(hid[i]);
+      }
+    }
+
+    /* ---------- 2) الهيدر والبار السفلي + شريط المنتجات الثابت ---------- */
+    var lastY = window.pageYOffset || 0, acc = 0, raf = 0, lastSweep = 0;
+    function onScroll(){
+      if(raf) return;
+      raf = requestAnimationFrame(function(){
+        raf = 0;
+        var y = window.pageYOffset || 0;
+        var dy = y - lastY;
+        acc = ((dy > 0) === (acc > 0)) ? (acc + dy) : dy;
+        if(acc > 40) acc = 40;
+        if(acc < -40) acc = -40;
+        var h = hdrH();
+        if(y < h*1.4){ html.classList.remove('scroll-dn'); }
+        else if(acc > 12){ html.classList.add('scroll-dn'); }
+        else if(acc < -10){ html.classList.remove('scroll-dn'); }
+        lastY = y;
+
+        var pp = document.querySelector('.prod-page .pp-head');
+        if(pp){
+          var top = (window.innerWidth > 860) ? h : 0;   /* الهيدر sticky على الديسكتوب بس */
+          var stuck = pp.getBoundingClientRect().top <= top + 1.5;
+          if(stuck !== pp.classList.contains('stuck')) pp.classList.toggle('stuck', stuck);
+        }
+        var now = Date.now();
+        if(now - lastSweep > 180){ lastSweep = now; sweep(); }
+      });
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+
+    /* ---------- 3) صور الكروت تظهر بهدوء ---------- */
+    function fadeImgs(){
+      var imgs = document.querySelectorAll('.thumb img:not([data-moImg])');
+      for(var i=0;i<imgs.length;i++){
+        (function(im){
+          im.dataset.moImg = '1';
+          if(im.complete && im.naturalWidth) return;
+          im.classList.add('mo-fade');
+          function done(){
+            im.classList.add('mo-in');
+            setTimeout(function(){ im.classList.remove('mo-fade','mo-in'); }, 720);
+          }
+          im.addEventListener('load', done, {once:true});
+          im.addEventListener('error', done, {once:true});
+          setTimeout(function(){ if(!im.classList.contains('mo-in')) im.classList.add('mo-in'); }, 2600);
+        })(imgs[i]);
+      }
+    }
+
+    /* ---------- تشغيل ---------- */
+    var t = null;
+    function tick(){
+      if(t) return;
+      t = setTimeout(function(){
+        t = null;
+        try{ mark(); }catch(e){}
+        try{ fadeImgs(); }catch(e){}
+      }, 80);
+    }
+    try{
+      new MutationObserver(tick).observe(document.getElementById('app') || document.body, {childList:true, subtree:true});
+    }catch(e){}
+    tick();
+    setTimeout(tick, 700);
+    setTimeout(tick, 2200);
+  }catch(e){}
+})();
 </script>
 </body>
 </html>

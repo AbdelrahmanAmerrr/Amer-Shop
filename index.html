@@ -1078,7 +1078,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 .act-wa{background:#E7F8EE; color:#1f8f4e;}
 
 /* ===================== Fly to cart ===================== */
-.fly-img{position:fixed; left:0; top:0; z-index:9000; border-radius:14px; border:2px solid #fff; box-shadow:0 10px 22px rgba(0,0,0,.3); pointer-events:none; will-change:transform, opacity; background-color:var(--cream); background-size:cover; background-position:center;}
+.fly-img{position:fixed; left:0; top:0; z-index:9000; object-fit:cover; border-radius:14px; border:2px solid #fff; box-shadow:0 10px 22px rgba(0,0,0,.3); pointer-events:none; will-change:transform, opacity;}
 @keyframes cartBump{0%{transform:scale(1);} 28%{transform:scale(1.32) rotate(-10deg);} 52%{transform:scale(.9) rotate(6deg);} 76%{transform:scale(1.1) rotate(-2deg);} 100%{transform:scale(1);}}
 .cart-bump{animation:cartBump .6s cubic-bezier(.34,1.56,.64,1);}
 @keyframes badgePop{0%{transform:scale(1);} 40%{transform:scale(1.7);} 70%{transform:scale(.9);} 100%{transform:scale(1);}}
@@ -2354,55 +2354,52 @@ function flyToCart(srcEl, imgUrl, done){
   const finish = (target)=>{ if(finished) return; finished = true; done && done(); bumpCart(target); };
   try{
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* لو الشريط السفلي مخفي لأنه بيختفي مع النزول، نرجّعه فورًا (من غير أنيميشن) عشان الحركة تنتهي على أيقونة السلة الظاهرة */
+    try{
+      const html = document.documentElement;
+      if(html.classList.contains('scroll-dn')){
+        const nav = document.getElementById('bottomNav');
+        if(nav){ const prev = nav.style.transition; nav.style.transition = 'none'; html.classList.remove('scroll-dn'); void nav.offsetWidth; setTimeout(()=>{ nav.style.transition = prev || ''; }, 40); }
+        else html.classList.remove('scroll-dn');
+      }
+    }catch(_){}
     const target = pickCartTarget();
-    /* مكان الوصول: أيقونة السلة لو ظاهرة، وإلا ركن الشمال فوق (مكان السلة في الهيدر) */
-    let e = null;
-    try{ e = (target && target.el && target.el.getBoundingClientRect) ? target.el.getBoundingClientRect() : null; }catch(_){ e = null; }
-    if(!e || !e.width || !e.height) e = {left: window.innerWidth - 46, top: 12, width: 34, height: 34};
-    const s = (srcEl && srcEl.getBoundingClientRect) ? srcEl.getBoundingClientRect() : null;
-    /* لو صورة المنتج برّه الشاشة (العميل نازل تحت) الحركة تبدأ من نص الشاشة عشان تبان */
-    const onScreen = !!s && s.width > 0 && s.height > 0 && s.bottom > 0 && s.top < window.innerHeight;
-    const start = onScreen
-      ? {x: s.left + s.width/2, y: s.top + s.height/2, size: Math.max(46, Math.min(84, Math.min(s.width, s.height) || 64))}
-      : {x: window.innerWidth/2, y: Math.round(window.innerHeight*0.45), size: 72};
-    const size = start.size;
-    const cs = {x: start.x, y: start.y};
+    if(!srcEl || !srcEl.getBoundingClientRect){ finish(target); return; }
+    let s = srcEl.getBoundingClientRect();
+    /* لو صورة المنتج اللي اتداس عليه برّه الشاشة، نبدأ من الجزء الظاهر من الكارت */
+    const vh = window.innerHeight;
+    if(!(s.bottom > 70 && s.top < vh - 120)){
+      const host = (srcEl.closest && srcEl.closest('.card')) || srcEl;
+      const h = host.getBoundingClientRect();
+      const top = Math.max(h.top, 80), bottom = Math.min(h.bottom, vh - 130);
+      if(bottom - top > 30){ s = {left: h.left, width: h.width, top: top, bottom: bottom, height: bottom - top}; }
+      else { s = {left: window.innerWidth/2 - 40, width: 80, top: Math.round(vh*0.5) - 40, bottom: Math.round(vh*0.5) + 40, height: 80}; }
+    }
+    /* لو أيقونة السلة مش ظاهرة في اللحظة دي، الحركة بتكمل لمكانها في الهيدر بدل ما تتشال */
+    const e = (target && target.el && target.el.getBoundingClientRect)
+      ? target.el.getBoundingClientRect()
+      : {left: window.innerWidth - 46, top: 12, width: 34, height: 34};
+    const size = Math.max(46, Math.min(84, Math.min(s.width, s.height) || 64));
+    const cs = {x: s.left + s.width/2, y: s.top + s.height/2};
     const ce = {x: e.left + e.width/2, y: e.top + e.height/2};
     const cc = {x: (cs.x + ce.x)/2, y: Math.min(cs.y, ce.y) - Math.max(90, Math.abs(cs.y - ce.y)*0.35)};
-    /* مربّع بخلفية بدل <img>: بيبان دايماً حتى لو الصورة اتأخرت أو فشلت */
-    const fly = document.createElement('div');
-    fly.className = 'fly-img';
-    fly.style.width = size + 'px'; fly.style.height = size + 'px';
-    if(imgUrl) fly.style.backgroundImage = `url("${String(imgUrl).replace(/"/g,'')}")`;
-    fly.style.transform = `translate(${cs.x - size/2}px, ${cs.y - size/2}px) scale(1)`;
-    document.body.appendChild(fly);
-    /* الحركة بـ requestAnimationFrame — شغالة على كل المتصفحات (سفاري القديم كمان) من غير ما تعتمد على Web Animations */
-    const dur = reduce ? 420 : 720;
-    const nowMs = ()=> (window.performance && performance.now) ? performance.now() : Date.now();
-    const t0 = nowMs();
-    let raf = null, timer = null;
-    const cleanup = ()=>{
-      if(finished) return;
-      if(raf) cancelAnimationFrame(raf);
-      if(timer) clearTimeout(timer);
-      try{ fly.remove(); }catch(_){}
-      finish(target);
-    };
-    const step = ()=>{
-      if(finished) return;
-      let k = (nowMs() - t0) / dur;
-      if(k > 1) k = 1;
-      const t = reduce ? k : (1 - Math.pow(1 - k, 2.2));
-      const a = (1-t)*(1-t), b = 2*(1-t)*t, c = t*t;
-      const x = a*cs.x + b*cc.x + c*ce.x;
-      const y = a*cs.y + b*cc.y + c*ce.y;
-      const sc = reduce ? (1 - 0.45*t) : (1 - 0.8*t);
-      fly.style.transform = `translate(${x - size/2}px, ${y - size/2}px) scale(${sc})`;
-      fly.style.opacity = (!reduce && t > 0.92) ? '0.55' : '1';
-      if(k < 1){ raf = requestAnimationFrame(step); } else { cleanup(); }
-    };
-    timer = setTimeout(cleanup, dur + 900);
-    raf = requestAnimationFrame(step);
+    const img = document.createElement('img');
+    img.src = imgUrl; img.alt = ''; img.className = 'fly-img';
+    img.style.width = size + 'px'; img.style.height = size + 'px';
+    document.body.appendChild(img);
+    /* نفس المسار المنحني (Bezier تربيعي) — مع «تقليل الحركة» نفس الشكل بوقت أقصر وتصغير أقل */
+    const N = 20, frames = [];
+    const shrink = reduce ? 0.45 : 0.8;
+    for(let i=0;i<=N;i++){
+      const k = i/N, a = (1-k)*(1-k), b = 2*(1-k)*k, c = k*k;
+      const x = a*cs.x + b*cc.x + c*ce.x, y = a*cs.y + b*cc.y + c*ce.y;
+      frames.push({transform:`translate(${x - size/2}px, ${y - size/2}px) scale(${1 - shrink*k})`, opacity: (!reduce && k > 0.92) ? 0.55 : 1, offset:k});
+    }
+    const anim = img.animate(frames, {duration: reduce ? 420 : 720, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'forwards'});
+    const end = ()=>{ img.remove(); finish(target); };
+    anim.onfinish = end;
+    anim.oncancel = end;
+    setTimeout(end, (reduce ? 420 : 720) + 700);
   }catch(err){ finish(null); }
 }
 /* إضافة للسلة مع أنيميشن؛ العدّاد بيتحدّث لما الصورة توصل */
@@ -3622,7 +3619,7 @@ document.addEventListener('click', e=>{
     if(!colorName){ toast('اختار اللون من الدوائر الأول'); return; }
   }
   const cardEl = q.closest('.card');
-  addToCartAnimated(p, 1, colorName, cardEl ? cardEl.querySelector('.thumb img') : null, openCartDrawerIfNotCart);
+  addToCartAnimated(p, 1, colorName, cardEl ? (cardEl.querySelector('.thumb img') || cardEl) : null, openCartDrawerIfNotCart);
   q.classList.add('added'); setTimeout(()=> q.classList.remove('added'), 700);
 });
 

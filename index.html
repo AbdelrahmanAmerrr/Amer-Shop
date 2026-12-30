@@ -918,6 +918,8 @@ table th{background:var(--ivory-2); font-weight:700;}
   border:1px solid var(--line); background:var(--surface); font-size:13px; color:var(--ink-soft);}
 .od-ref b{font-family:var(--font-display); font-size:14.5px; letter-spacing:1.5px; color:var(--gold-ink); direction:ltr; unicode-bidi:isolate;}
 .od-actions{margin-top:28px; display:flex; flex-direction:column; align-items:center; gap:16px;}
+.od-warn{margin-top:16px; padding:11px 14px; border-radius:6px; background:#fdf1e0; border:1px solid #f0d9b3;
+  color:#8a5a12; font-family:var(--font-body); font-weight:700; font-size:13px; line-height:1.7; max-width:340px;}
 .od-home{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:210px;
   padding:13px 26px; border-radius:6px; background:var(--navy); color:var(--cream);
   font-family:var(--font-body); font-weight:800; font-size:14.5px;}
@@ -1619,8 +1621,8 @@ html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
       <div class="co-summary" id="coSummary"></div>
     </div>
     <div class="co-foot">
-      <button class="btn-pill btn-whatsapp" id="coSubmit">أرسل الطلب على واتساب</button>
-      <p>هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
+      <button class="btn-pill btn-whatsapp" id="coSubmit">أكد الطلب</button>
+      <p>الطلب بيتسجل عندنا على طول، وهنكلمك على واتساب لتأكيد التوصيل.</p>
       <p style="font-weight:800; color:var(--ink);" id="coShipNote">الشحن من يومين لسبع أيام حسب المحافظة</p>      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
       <p>بإرسالك الطلب أنت موافق على <a href="#/returns" style="color:inherit; text-decoration:underline;">سياسة الاستبدال والاسترجاع</a>.</p>
     </div>
@@ -2573,6 +2575,21 @@ function buildOrderMessage(o){
   return msg;
 }
 
+/* إشعار صاحب المحل على تيليجرام — بيتبعت من السيرفر (Supabase Function) عشان التوكن مايبقاش في الواجهة */
+async function notifyNewOrder(code){
+  if(!code) return false;
+  try{
+    const r = await withTimeout(fetch(`${SUPABASE_URL}/functions/v1/orders-bot`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`},
+      body: JSON.stringify({action:'notify', code})
+    }), 6000, 'انتهت مهلة الاتصال');
+    if(!r.ok) return false;
+    const j = await r.json().catch(()=>({}));
+    return !!j.ok;
+  }catch(e){ return false; }
+}
+
 /* حماية الطلبات: فخ للبوتات + حد أقصى من نفس الجهاز */
 const ORDER_GUARD = {max:3, windowMs:10*60*1000};
 function orderGuardTimes(){
@@ -2637,11 +2654,18 @@ document.getElementById('coSubmit').onclick = async ()=>{
   document.getElementById('coGov').value = '';
   const cod = document.querySelector('input[name="coPay"][value="cod"]'); if(cod) cod.checked = true;
   syncPayUI();
-  btn.disabled = false; btn.textContent = 'أرسل الطلب على واتساب';
-  /* شاشة التأكيد بتترسم في نفس الصفحة، وواتساب بيتفتح من غير ما نسيبها —
-     فلما العميل يرجع من واتساب يلاقي التأكيد قدامه من غير تحديث */
+  btn.disabled = false; btn.textContent = 'أكد الطلب';
+  const waLink = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+  /* الإشعار بيوصل صاحب المحل على تيليجرام من السيرفر — العميل مش لازم يفتح واتساب */
+  const notified = saved ? await notifyNewOrder(code) : false;
+  try{
+    sessionStorage.setItem('as_order_wa', waLink);
+    sessionStorage.setItem('as_order_notified', notified ? '1' : '0');
+  }catch(e){}
+  /* شاشة التأكيد بتترسم في نفس الصفحة عشان العميل يلاقيها من غير تحديث */
   location.hash = saved ? `#/order?code=${code}` : '#/order';
-  odOpenWhatsApp(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`);
+  /* خطة احتياطية: لو الطلب ماتسجلش أو الإشعار ماحصلش، نفتح واتساب زي الأول */
+  if(!saved || !notified) odOpenWhatsApp(waLink);
 };
 updateCartBadge();
 
@@ -3135,6 +3159,8 @@ async function route(){
 /* شاشة تأكيد الطلب: بتظهر بعد ما الطلب يتسجل ويتبعت على واتساب */
 function renderOrderDone(params){
   const code = String((params && params.get('code')) || '').replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase();
+  let waLink = '', notified = true;
+  try{ waLink = sessionStorage.getItem('as_order_wa') || ''; notified = sessionStorage.getItem('as_order_notified') !== '0'; }catch(e){}
   viewEl.innerHTML = `
     <section class="wrap">
       <div class="od-wrap">
@@ -3143,7 +3169,9 @@ function renderOrderDone(params){
           <h1 class="od-h">شكراً لطلبك</h1>
           <p class="od-p">وصلنا طلبك، وهنكلمك على واتساب لتأكيد التوصيل.</p>
           ${code ? `<div class="od-ref">رقم الطلب <b>#${esc(code)}</b></div>` : ''}
+          ${notified ? '' : `<div class="od-warn">الطلب اتسجل، بس الإشعار ماحصلش. ابعته على واتساب عشان نتأكد إنه وصلنا.</div>`}
           <div class="od-actions">
+            ${waLink ? `<a class="od-wa" href="${esc(waLink)}" target="_blank" rel="noopener">${notified ? 'ابعته على واتساب كمان' : 'ابعته على واتساب'}</a>` : ''}
             <a class="od-home" href="#/">العودة للرئيسية</a>
             <a class="od-offers" href="#/products?offers=1">اتفرج على العروض ⟵</a>
           </div>

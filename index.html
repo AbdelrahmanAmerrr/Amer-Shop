@@ -4440,6 +4440,18 @@ document.getElementById('gfSheetOverlay').onclick = closeGfSheet;
   function end(e){
     if(!dragging || (e && e.pointerId !== pid)) return;
     dragging = false; pid = null;
+    /* مسك المؤشر بيمنع الضغطة العادية إنها توصل للعنصر اللي تحت الإصبع —
+       فلو مفيش سحب، بنوصّلها إحنا */
+    if(Math.abs(dy) < 6){
+      try{
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const hit = (el && el.closest) ? el.closest('button, .bsel-opt, [data-bv], a, label, input') : null;
+        if(hit && sheet.contains(hit)) hit.click();
+      }catch(_){}
+      clearInline();
+      dy = 0;
+      return;
+    }
     const flick = dy > 40 && (Date.now() - t0) < 220;
     if(dy > h * CLOSE_RATIO || flick) dismiss(); else springBack();
     dy = 0;
@@ -5418,11 +5430,15 @@ async function renderAdminOrders(){
     });
     document.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
       if(!await brandConfirm({title:'حذف الطلب', message:'الطلب هيتشال من السجلات نهائيًا.', icon:'!', okText:'احذف الطلب', cancelText:'إلغاء'})) return;
+      if(b.disabled) return;
+      b.disabled = true;
       try{
-        const {error} = await withTimeout(supa.from('orders').delete().eq('id', b.dataset.del), 15000, 'انتهت مهلة الاتصال');
+        /* select بعد الحذف بيرجّع الصفوف اللي اتحذفت فعلاً — لو رجعت فاضية يبقى مفيش حذف */
+        const {data, error} = await withTimeout(supa.from('orders').delete().eq('id', b.dataset.del).select('id'), 15000, 'انتهت مهلة الاتصال');
         if(error) throw error;
+        if(!Array.isArray(data) || !data.length){ toast('ماحصلش حذف — صلاحيات قاعدة البيانات بتمنع حذف الطلبات'); b.disabled = false; return; }
         toast('تم الحذف'); renderAdminOrders();
-      }catch(e){ handleAdminError(e); }
+      }catch(e){ b.disabled = false; handleAdminError(e); }
     });
     document.getElementById('ordersPagination').innerHTML = renderPaginationControls(page, totalPages);
     bindPaginationClicks('ordersPagination', p=>{ page=p; draw(); });

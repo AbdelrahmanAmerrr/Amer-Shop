@@ -2547,16 +2547,29 @@ function genOrderCode(){
   for(let i=0;i<6;i++) s += ch[Math.floor(Math.random()*ch.length)];
   return s;
 }
+/* رقم من غير كلمة الجنيه: لأسطر الحساب جوه الرسالة */
+function fmtNum(n){ return Number(n||0).toLocaleString('ar-EG'); }
+/* تفصيل سطور الطلب: سعر القطعة × الكمية = إجمالي السطر، وخصم عرض الكمية في سطر مستقل،
+   عشان مجموع الرسالة يطابق الإجمالي بالظبط */
+function orderLinesBreakdown(lines){
+  const rows = (lines||[]).map(l=>({name:l.p.name, color:l.color||'', qty:Number(l.qty)||1, unit:Number(l.p.price)||0, bundled:!!bundleTiers(l.p)}));
+  rows.forEach(r=>{ r.list = r.unit * r.qty; });
+  const listTotal = rows.reduce((s,r)=> s + r.list, 0);
+  const realTotal = cartTotalOf(lines||[]);
+  const bundlePieces = rows.reduce((s,r)=> s + (r.bundled ? r.qty : 0), 0);
+  return {rows, listTotal, realTotal, bundlePieces, save: Math.max(0, listTotal - realTotal)};
+}
 function buildOrderMessage(o){
-  let msg = `🛍️ طلب جديد من عامر برستيج\nرقم الطلب: #${o.code}\n\nالمنتجات:\n` +
-    (()=>{const al=cartAlloc(o.lines).alloc; return o.lines.map((l,i)=>`• ${l.p.name}${l.color?` (${l.color})`:''} × ${l.qty} = ${fmtPrice(al[i]!=null?al[i]:Number(l.p.price)*l.qty)}`).join('\n');})();
-  if(o.gift){
-    msg += `\n\n🎁 تغليف كهدية: نعم (${o.wrap ? fmtPrice(o.wrap) : 'مجاني'})`;
-    if(o.giftMsg) msg += `\n💌 رسالة الإهداء: ${o.giftMsg}`;
-  }
-  if(o.pay) msg += `\n\n💳 الدفع: ${o.pay}` + (o.payRef ? `\n🧾 مرجع التحويل: ${o.payRef}` : '');
-  msg += `\n\n🚚 الشحن: ${o.shipNote || shippingNote()}`;
-  msg += `\n\nالإجمالي: ${fmtPrice(o.total)}\n\n👤 الاسم: ${o.name}\n📞 الموبايل: ${o.phone}\n📍 العنوان: ${o.gov} - ${o.city} - ${o.street}` + (o.notes ? `\n📝 ملاحظات: ${o.notes}` : '') + `\n\nيرجى تأكيد استلام الطلب 🙏`;
+  const bd = orderLinesBreakdown(o.lines);
+  let msg = `🛍️ طلب جديد #${o.code}\n\n` +
+    bd.rows.map(r=>`• ${r.name}${r.color?` (${r.color})`:''} × ${fmtNum(r.qty)} = ${fmtNum(r.list)}`).join('\n');
+  if(bd.save > 0) msg += `\nخصم عرض الكمية: ${fmtPrice(bd.save)}`;
+  if(o.gift) msg += `\n🎁 تغليف هدية: ${o.wrap ? fmtPrice(o.wrap) : 'مجاني'}` + (o.giftMsg ? ` — «${o.giftMsg}»` : '');
+  msg += `\n\nالإجمالي: ${fmtPrice(o.total)}`;
+  msg += `\n\nالدفع: ${o.pay || 'عند الاستلام'}` + (o.payRef ? ` · مرجع: ${o.payRef}` : '');
+  msg += `\nالشحن: ${o.shipNote || shippingNote()}`;
+  msg += `\n\n${o.name} · ${o.phone}\n${o.gov} - ${o.city} - ${o.street}` + (o.notes ? `\nملاحظات: ${o.notes}` : '');
+  msg += `\n\nيرجى تأكيد استلام الطلب 🙏`;
   return msg;
 }
 
@@ -2615,7 +2628,7 @@ document.getElementById('coSubmit').onclick = async ()=>{
   }catch(e){ saved = false; toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
   orderGuardMark();
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
-  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'الدفع عند الاستلام'), payRef});
+  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'عند الاستلام'), payRef});
   saveCart([]); closeModal('checkoutModal');
   document.getElementById('coGift').checked = false;
   document.getElementById('coGiftMsg').value = '';

@@ -3876,11 +3876,13 @@ function bindBackBtn(){
   const b = document.getElementById('pdBackBtn');
   if(b) b.onclick = ()=> history.back();
 }
+const TRUST_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const TRUST_ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 const TRUST_ICON_SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M4.2 12H7M17 12h2.8M6.3 6.3l2 2M15.7 15.7l2 2M17.7 6.3l-2 2M8.3 15.7l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg>';
 function trustChips(p){
   if(!p || p.category !== 'perfume') return '';
   return `<div class="pd-trust">
+    ${isOriginal(p) ? `<span class="pd-trust-item">${TRUST_ICON_CHECK}أوريجينال</span>` : ''}
     <span class="pd-trust-item">${TRUST_ICON_BOX}ماستر بوكس</span>
     <span class="pd-trust-item">${TRUST_ICON_SPARK}ثبات عالي</span>
   </div>`;
@@ -5890,6 +5892,7 @@ async function renderHome(){
       <a class="dc-trust-i" href="https://wa.me/${dcWaDigits()}" target="_blank" rel="noopener">${DC_ICO.wa}<span>اطلب على واتساب</span></a>
     </div></section>
     <section class="wrap pd-trust home-pd-trust">
+      <span class="pd-trust-item">${TRUST_ICON_CHECK}أوريجينال</span>
       <span class="pd-trust-item">${TRUST_ICON_BOX}ماستر بوكس</span>
       <span class="pd-trust-item">${TRUST_ICON_SPARK}ثبات عالي</span>
     </section>

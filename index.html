@@ -383,6 +383,7 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .pd-trust-item svg{width:14px; height:14px; flex:0 0 auto; color:var(--gold);}
 @media (max-width:400px){ .pd-trust{gap:6px;} .pd-trust-item{padding:6px 10px; font-size:12px;} }
 .home-pd-trust{justify-content:center; margin:12px auto 0;}
+.pd-ship{font-size:12.5px; font-weight:700; color:var(--ink-soft); margin:2px 0 12px;}
 /* ---------- عروض الكمية (وفّر أكتر) ---------- */
 .bundle-block{margin:0 0 18px; padding:13px 13px 11px; border:1.5px solid var(--line); border-radius:14px; background:#fff;}
 .bundle-head{display:flex; align-items:center; gap:7px; font-weight:900; font-size:14.5px; color:var(--ink); margin-bottom:10px;}
@@ -1620,7 +1621,7 @@ html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
     <div class="co-foot">
       <button class="btn-pill btn-whatsapp" id="coSubmit">أرسل الطلب على واتساب</button>
       <p>هيتسجل الطلب عندنا وتكمل التأكيد معانا على واتساب.</p>
-      <p style="font-weight:800; color:var(--ink);" id="coShipNote">الشحن بيتحدد على واتساب حسب العنوان وشركة الشحن</p>      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
+      <p style="font-weight:800; color:var(--ink);" id="coShipNote">الشحن من يومين لسبع أيام حسب المحافظة</p>      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
       <p>بإرسالك الطلب أنت موافق على <a href="#/returns" style="color:inherit; text-decoration:underline;">سياسة الاستبدال والاسترجاع</a>.</p>
     </div>
   </div>
@@ -2490,7 +2491,7 @@ document.getElementById('drawerClose').onclick = closeCart;
 document.getElementById('drawerOverlay').onclick = closeCart;
 function giftWrapPrice(){ return Math.max(0, Number(SETTINGS.gift_wrap_price)||0); }
 /* الشحن: قيمة واحدة قابلة للتغيير — لما يحدد أسعار الشحن نستبدل النص ده أو نضيف shipping_note في الإعدادات */
-const SHIPPING_NOTE_DEFAULT = 'بيتحدد على واتساب حسب العنوان وشركة الشحن';
+const SHIPPING_NOTE_DEFAULT = 'من يومين لسبع أيام حسب المحافظة';
 function shippingNote(){ return String((SETTINGS && SETTINGS.shipping_note) || '').trim() || SHIPPING_NOTE_DEFAULT; }
 function checkoutTotals(){
   const lines = cartLines();
@@ -3146,9 +3147,10 @@ function renderReturns(){
         <h1 style="font-family:var(--font-display); font-size:26px; line-height:1.6; margin:14px 0 6px;">سياسة الاستبدال والاسترجاع</h1>
         <p style="color:var(--ink-soft); font-size:13px; margin-bottom:18px;">آخر تحديث: ديسمبر ٢٠٢٦</p>
         <div style="font-size:15px; line-height:1.95; color:var(--ink);">
-          <p style="margin-bottom:12px;">عندك <b>١٤ يوم</b> من يوم استلام الطلب تستبدل أو ترجّع المنتج.</p>
-          <p style="margin-bottom:12px;">المنتج لازم يكون بحالته الأصلية: مقفول، ماستعملش، وبكامل التغليف والملحقات.</p>
+          <p style="margin-bottom:12px;">عندك <b>٤٨ ساعة</b> من وقت استلام الطلب تستبدل أو ترجّع المنتج.</p>
+          <p style="margin-bottom:12px;">المنتج لازم يكون بحالته الأصلية: <b>مقفول بالغلاف الأصلي</b>، ماستعملش، وبكامل التغليف والملحقات.</p>
           <p style="margin-bottom:12px;"><b>استثناءات:</b> العطور المفتوحة، ومستحضرات العناية ومستلزمات النظافة، ما بترجعش لأسباب صحية — إلا لو فيها عيب من عندنا أو وصلت غلط.</p>
+          <p style="margin-bottom:12px;"><b>مدة الشحن:</b> الطلب بياخد من يومين لسبع أيام حسب المحافظة.</p>
           <p style="margin-bottom:12px;"><b>شحن الإرجاع:</b> لو المنتج فيه عيب أو وصل غلط، الشحن على حسابنا. لو التغيير بسبب تغيير رأي، شحن الإرجاع على العميل.</p>
           <p style="margin-bottom:12px;"><b>إزاي تطلب استبدال أو استرجاع؟</b> كلّمنا على واتساب <a href="https://wa.me/201099097240" target="_blank" rel="noopener" dir="ltr" style="color:inherit;">0109 909 7240</a> برقم الطلب واسم المنتج وصورة له، وهنرد عليك في نفس اليوم لتحديد طريقة الإرجاع أو الاستبدال.</p>
           <p style="margin-bottom:12px;"><b>المبلغ:</b> بيرجع بنفس طريقة الدفع بعد استلام المنتج ومراجعته، خلال ٣ أيام عمل.</p>
@@ -3894,6 +3896,7 @@ async function renderProductDetail(id){
             <button class="btn-pill btn-gold" id="addCartBtn">أضف للسلة</button>
           </div>` : `<div class="pd-qty">${p.status==='out' ? 'غير متوفر حاليًا' : 'السعر لسه مش متحدد، كلّمنا على واتساب'}</div>${p.status==='out' && waNum ? `<button type="button" class="btn-pill btn-whatsapp" id="oosAskBtn" style="width:100%; justify-content:center;">اسأل عنه على واتساب</button>` : ''}`)}
         ${offerBlockHTML(p)}
+        <p class="pd-ship">الشحن من يومين لسبع أيام · استرجاع أو استبدال خلال ٤٨ ساعة بالعلبة المقفولة</p>
         ${(p.status!=='out' && Number(p.quantity)>0 && Number(p.quantity)<=5) ? `<div class="pd-low">باقي ${Number(p.quantity).toLocaleString('ar-EG')} قطع فقط</div>` : ''}
         ${productOffersPanel(p, PRODUCTS)}
         ${p.description ? `<p class="pd-desc">${esc(stripEmoji(p.description))}</p>` : ''}

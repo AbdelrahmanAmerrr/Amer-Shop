@@ -377,6 +377,11 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .deal-tag{padding:4px 12px; border-radius:20px; background:linear-gradient(135deg,#F0365F,#B01E48); color:#fff; font-weight:800; font-size:13px; position:relative; overflow:hidden; animation:dealPulse 2s ease-in-out infinite;}
 .deal-tag::after{content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%); transform:translateX(-130%); animation:dealShine 2.8s ease-in-out infinite;}
 .deal-save{display:flex; align-items:center; gap:8px; margin:-6px 0 16px; padding:10px 14px; border-radius:12px; background:linear-gradient(120deg,#C7234B,#8E1B3B); color:#fff; font-weight:800; font-size:14px;}
+/* ---------- شيبس الأصالة والثبات (صفحة المنتج) ---------- */
+.pd-trust{display:flex; flex-wrap:wrap; gap:7px; margin:0 0 16px;}
+.pd-trust-item{display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-size:12.5px; font-weight:800; line-height:1;}
+.pd-trust-item svg{width:14px; height:14px; flex:0 0 auto; color:var(--gold);}
+@media (max-width:400px){ .pd-trust{gap:6px;} .pd-trust-item{padding:6px 10px; font-size:12px;} }
 /* ---------- عروض الكمية (وفّر أكتر) ---------- */
 .bundle-block{margin:0 0 18px; padding:13px 13px 11px; border:1.5px solid var(--line); border-radius:14px; background:#fff;}
 .bundle-head{display:flex; align-items:center; gap:7px; font-weight:900; font-size:14.5px; color:var(--ink); margin-bottom:10px;}
@@ -3784,6 +3789,17 @@ function bindBackBtn(){
   const b = document.getElementById('pdBackBtn');
   if(b) b.onclick = ()=> history.back();
 }
+const TRUST_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const TRUST_ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
+const TRUST_ICON_SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M4.2 12H7M17 12h2.8M6.3 6.3l2 2M15.7 15.7l2 2M17.7 6.3l-2 2M8.3 15.7l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg>';
+function trustChips(p){
+  if(!p || p.category !== 'perfume') return '';
+  return `<div class="pd-trust">
+    <span class="pd-trust-item">${TRUST_ICON_CHECK}أوريجينال</span>
+    <span class="pd-trust-item">${TRUST_ICON_BOX}ماستر بوكس</span>
+    <span class="pd-trust-item">${TRUST_ICON_SPARK}ثبات عالي</span>
+  </div>`;
+}
 async function renderProductDetail(id){
   viewEl.innerHTML = `<div class="wrap">
     <button class="pd-back-btn" id="pdBackBtn">→ رجوع</button>
@@ -3850,6 +3866,7 @@ async function renderProductDetail(id){
           ${hasDiscount ? `<span class="price-old" style="font-size:16px" id="pdOld">بدل ${fmtPrice(p.old_price)}</span><span class="deal-tag" id="pdDeal">خصم ${discPct(p.price, p.old_price)}%</span>`:''}
         </div>
         ${hasDiscount ? `<div class="deal-save" id="pdSave"><span>وفّرت ${fmtPrice(Number(p.old_price)-Number(p.price))} على القطعة دي</span></div>` : ''}
+        ${trustChips(p)}
         ${(p.colors && p.colors.length && !bundleTiers(p)) ? `<div class="color-panel"><div class="pd-label">اللون: <span id="colorNameLabel">${esc(p.colors[0].name)}</span></div><div class="color-row" id="colorRow">${p.colors.map((c,i)=>`<button type="button" class="color-swatch ${i===0?'active':''}" data-color-i="${i}" style="background:${esc(colorBg(c))}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div></div>` : ''}
         
         ${(bundleTiers(p) && p.status!=='out') ? '' : ((p.status!=='out' && Number(p.price)>0) ? `<div class="buy-row">

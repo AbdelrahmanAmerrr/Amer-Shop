@@ -989,6 +989,14 @@ table th{background:var(--ivory-2); font-weight:700;}
 .sw-dot.active{box-shadow:0 0 0 2px var(--gold); transform:scale(1.15);}
 .sw-more{font-size:11px; font-weight:800; color:var(--ink-soft);}
 .sw-name{font-size:11px; font-weight:700; color:var(--ink-soft);}
+/* أندرويد: التحديد يبقى على مربع اللون بس مش الكارت كله */
+.card, .card *{-webkit-tap-highlight-color:transparent;}
+.sw-dot{outline:none;}
+.sw-dot:focus{outline:none;}
+.sw-dot:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+.sw-dot:active{transform:scale(.9);}
+.card a:focus:not(:focus-visible){outline:none;}
+.card:active:has(.sw-dot:active){transform:none;}
 .field .two-tone-toggle{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; font-weight:600; cursor:pointer;}
 .field .two-tone-toggle input{width:auto; padding:0;}
 
@@ -3957,8 +3965,12 @@ async function renderProductDetail(id){
     if(!bundleOn) return;
     const counts = {};
     for(let i=0;i<qty;i++){ const key = pieceColors[i] || ''; counts[key] = (counts[key]||0)+1; }
+    /* نفس حركة «المنتج بيطير للسلة» زي الإضافة العادية */
+    const src = currentGalleryImg();
+    const imgUrl = (src && (src.currentSrc || src.src)) || ((p.images && p.images[0]) || '');
+    holdBadge++;
     Object.keys(counts).forEach(k=> addToCart(p, counts[k], k || null));
-    updateCartBadge(); renderCart(); openCartDrawerIfNotCart();
+    flyToCart(src, imgUrl, ()=>{ holdBadge = Math.max(0, holdBadge-1); updateCartBadge(); renderCart(); openCartDrawerIfNotCart(); });
   }
   if(bundleOn){
     const box = document.getElementById('offerBlock');

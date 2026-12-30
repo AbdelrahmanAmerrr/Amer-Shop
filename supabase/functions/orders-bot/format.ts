@@ -138,12 +138,19 @@ export function customerText(o: any, status?: string) {
   return `${head}\nتم استلام طلبك من ${STORE}\n\n${block}\n\n${tail}`;
 }
 
+// لينك واتساب العميل بالقالب المناسب لحالته
+export function waLink(o: any, status?: string) {
+  const wa = waPhone(o?.phone);
+  if (!wa) return "";
+  return `https://wa.me/${wa}?text=${encodeURIComponent(customerText(o, status || o?.status))}`;
+}
+
 export function keyboard(o: any) {
   const id = String(o.id);
   const wa = waPhone(o.phone);
   const rows: any[] = [];
   if (wa) {
-    rows.push([{ text: "💬 ابعته للعميل", url: `https://wa.me/${wa}?text=${encodeURIComponent(customerText(o, o.status))}` }]);
+    rows.push([{ text: "💬 ابعته للعميل", url: waLink(o, o.status) }]);
   }
   rows.push([
     { text: "🚚 تم الشحن", callback_data: `st:ship:${id}` },

@@ -8,7 +8,7 @@
 // التوكن مش في كود الواجهة: TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID
 // متخزنين في أسرار الدالة (Supabase secrets).
 
-import { ACTION_STATUS, keyboard, orderText, STATUS_LABEL } from "./format.ts";
+import { ACTION_STATUS, keyboard, orderCode, orderText, STATUS_LABEL, waLink } from "./format.ts";
 
 const TG_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
 const TG_CHAT = Deno.env.get("TELEGRAM_CHAT_ID") || "";
@@ -99,6 +99,19 @@ async function handleCallback(cq: any) {
   }
   const updated = (await r.json().catch(() => []))[0] || { ...order, status };
   await tg("answerCallbackQuery", { callback_query_id: cqId, text: `تم: ${STATUS_LABEL[status]}` });
+  // رسالة جديدة فيها زرار واتساب العميل جاهز على الحالة الجديدة — من غير ما يرجع للرسالة الأصلية
+  const link = waLink(updated, status);
+  const chatId = cq?.message?.chat?.id || TG_CHAT;
+  let waSent = false;
+  if (link) {
+    const sent = await tg("sendMessage", {
+      chat_id: chatId,
+      text: `✅ تم: ${STATUS_LABEL[status]} — طلب #${orderCode(updated)}\nابعت للعميل من الزرار:`,
+      reply_markup: { inline_keyboard: [[{ text: `💬 واتساب العميل — ${STATUS_LABEL[status]}`, url: link }]] },
+      disable_web_page_preview: true,
+    });
+    waSent = sent.ok;
+  }
   if (cq?.message?.message_id) {
     await tg("editMessageText", {
       chat_id: cq.message.chat?.id || TG_CHAT,
@@ -108,7 +121,7 @@ async function handleCallback(cq: any) {
       disable_web_page_preview: true,
     });
   }
-  return { ok: true, status };
+  return { ok: true, status, wa_sent: waSent };
 }
 
 Deno.serve(async (req) => {

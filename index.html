@@ -530,18 +530,24 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 
 /* ===================== Admin ===================== */
 .admin-shell{display:grid; grid-template-columns:220px 1fr; min-height:100vh;}
-@media (max-width:860px){.admin-shell{grid-template-columns:1fr; }}
+@media (max-width:860px){.admin-shell{grid-template-columns:minmax(0,1fr); }}
 .admin-side{background:var(--ink); color:#fff; padding:22px 16px; display:flex; flex-direction:column; gap:6px;}
 .admin-side .brand{color:#fff; margin-bottom:20px;}
 .admin-side button{text-align:right; padding:11px 14px; border-radius:9px; font-size:14.5px; font-weight:600; color:#d8d1de; transition:background .2s, color .2s;}
 .admin-side button:hover, .admin-side button.active{background:rgba(255,255,255,.12); color:#fff;}
+.tb-mini{display:none;}
 @media (max-width:860px){
-  .admin-side{flex-direction:row; overflow-x:auto; padding:10px; gap:4px; align-items:center; -webkit-overflow-scrolling:touch;}
+  .admin-side{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:8px; align-items:stretch; overflow:visible; min-width:0;}
   .admin-side .brand{display:none;}
-  .admin-side button{white-space:nowrap; padding:9px 14px; font-size:13.5px; flex:none;}
-  .admin-side #adLogoutBtn{margin-top:0 !important;}
+  .admin-side button{white-space:nowrap; padding:8px 4px; font-size:11.5px; font-weight:700; flex:none; min-width:0; display:flex; align-items:center; justify-content:center; gap:4px; border-radius:9px; text-align:center;}
+  .admin-side .tb-ico{font-size:12.5px; line-height:1;}
+  .admin-side .tb-full{display:none;}
+  .admin-side .tb-mini{display:inline;}
+  .admin-side #adLogoutBtn{margin-top:0 !important; grid-column:1 / -1; justify-content:center; font-size:12px;}
 }
-.admin-main{padding:26px 22px; background:var(--ivory);}
+@media (min-width:861px){ .admin-side .tb-mini{display:none;} }
+.admin-main{padding:26px 22px; background:var(--ivory); min-width:0;}
+@media (max-width:860px){ .admin-main{padding:18px 16px 26px;} .admin-topbar{margin-bottom:18px;} .admin-topbar h2{font-size:20px !important;} }
 .admin-topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;}
 .stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:28px;}
 .stat-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
@@ -810,13 +816,48 @@ table th{background:var(--ivory-2); font-weight:700;}
 .arow.ap-focus{border-color:var(--gold); box-shadow:0 0 0 2px var(--gold-soft);}
 .arow-img{width:52px; height:52px; border-radius:9px; object-fit:cover; background:var(--ivory-2); flex:none;}
 .arow-main{flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px;}
-.arow-main b{flex:0 0 100%; font-size:13.5px; font-weight:800; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.arow-main b{flex:0 0 100%; font-size:13.5px; font-weight:800; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
 .arow-main small{flex:0 0 100%; color:var(--ink-soft); font-size:12px;}
 .arow-st{font-size:11px; font-weight:800; padding:1px 8px; border-radius:10px; background:#E7F6EC; color:#1f7a42;}
 .arow-st.out{background:#FCE4E4; color:#C0392B;}
 .arow-st.res,.arow-st.star{background:#FFF2D6; color:#8a6516;}
-.arow-actions{display:flex; flex-direction:column; gap:5px; flex:none;}
-.arow-actions button{padding:5px 12px; border-radius:7px; font-size:12px; font-weight:700;}
+.arow-actions{display:flex; flex-direction:row; gap:6px; flex:none;}
+.arow-actions button{width:32px; height:32px; padding:0; border-radius:9px; display:inline-flex; align-items:center; justify-content:center;}
+.arow-actions button svg{width:15px; height:15px;}
+
+/* ===================== Admin products: filter bar + sheet ===================== */
+.ap-bar{display:flex; flex-direction:column; gap:8px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:10px; margin-bottom:10px;}
+.ap-bar input[type=text]{width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:10px; font-size:14px; background:#fff; color:var(--ink);}
+.ap-bar input[type=text]::placeholder{color:#b3a79a;}
+.ap-row2{display:flex; gap:8px; align-items:stretch;}
+.ap-row2 select{flex:1; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; background:#fff; color:var(--ink);}
+.ap-fbtn{flex:none; display:inline-flex; align-items:center; gap:7px; padding:11px 15px; border-radius:10px; border:1.5px solid var(--line); background:#fff; font-size:14px; font-weight:800; color:var(--ink); transition:border-color .2s, background .2s, color .2s;}
+.ap-fbtn.on{border-color:var(--gold); color:#8a6516; background:#FFF9EC;}
+.ap-fbtn .ap-n{min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--gold); color:#fff; font-size:11.5px; font-weight:900; display:inline-flex; align-items:center; justify-content:center;}
+.ap-chips{display:flex; gap:6px; flex-wrap:wrap; padding-top:2px;}
+.ap-chip{display:inline-flex; align-items:center; gap:5px; padding:4px 6px 4px 11px; border-radius:20px; background:#FFF2D6; color:#8a6516; border:1px solid var(--gold-soft); font-size:12px; font-weight:800;}
+.ap-chip i{font-style:normal; width:16px; height:16px; border-radius:50%; background:rgba(138,101,22,.14); font-size:10px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; line-height:1;}
+.ap-count{font-size:12.5px; color:var(--ink-soft); margin:0 2px 10px;}
+.ap-sheet{max-height:calc(100vh - 46px); padding:10px 16px calc(14px + env(safe-area-inset-bottom));}
+.ap-sheet-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+.ap-sheet-head h3{margin:0; font-size:18px; font-weight:800;}
+.ap-sheet-x{width:30px; height:30px; border-radius:50%; background:#fff; border:1px solid var(--line); color:var(--ink-soft); font-size:13px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;}
+.ap-sec{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; color:#8a6516; margin:10px 2px 7px; letter-spacing:.3px;}
+.ap-sec::after{content:''; flex:1; height:1px; background:var(--line);}
+.ap-opt{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; margin-bottom:6px; background:#fff; border:1.5px solid var(--line); border-radius:12px; text-align:start; font-size:14.5px; color:var(--ink);}
+.ap-opt.sel{border-color:var(--gold); background:#FFF9EC;}
+.ap-opt b{font-weight:800;}
+.ap-opt i{font-style:normal; margin-inline-start:auto; font-size:12px; font-weight:800; color:var(--ink-soft); background:var(--ivory-2); padding:2px 9px; border-radius:10px;}
+.ap-opt.sel i{background:var(--gold-soft); color:#6b4d10;}
+.ap-cb{width:19px; height:19px; flex:none; border-radius:6px; border:1.5px solid #cfc4b0; background:#fff;}
+.ap-cb.on{background:var(--gold); border-color:var(--gold); position:relative;}
+.ap-cb.on::after{content:'\2713'; position:absolute; inset:0; color:#fff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;}
+.ap-cb.radio{border-radius:50%;}
+.ap-cb.radio.on{border-color:var(--gold); background:#fff; box-shadow:inset 0 0 0 4.5px var(--gold);}
+.ap-cb.radio.on::after{content:'';}
+.ap-sheet-foot{display:flex; gap:8px; padding-top:10px;}
+.ap-sheet-foot .btn-pill{flex:1; justify-content:center; font-size:14px; padding:12px 14px;}
+.ap-sheet-foot .btn-outline{border-color:var(--line); color:var(--ink-soft);}
 
 /* ===================== Subcategory circles ===================== */
 .sub-wrap{position:relative; margin:0 -20px 16px;}
@@ -1722,14 +1763,14 @@ html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
   <div class="admin-shell hidden" id="adminPanel">
     <aside class="admin-side">
       <div class="brand"><span class="dot"></span> عامر برستيج</div>
-      <button data-tab="dashboard" class="tab-btn active">📊 لوحة البيانات</button>
-      <button data-tab="products" class="tab-btn">🧸 المنتجات</button>
-      <button data-tab="categories" class="tab-btn">🗂️ الأقسام</button>
-      <button data-tab="orders" class="tab-btn">📦 الطلبات <span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
-      <button data-tab="banners" class="tab-btn">🏷️ العروض والبانرات</button>
-      <button data-tab="campaigns" class="tab-btn">🔥 العروض والخصومات</button>
-      <button data-tab="gifts" class="tab-btn">🎁 مساعد الهدايا</button>
-      <button data-tab="settings" class="tab-btn">⚙️ الإعدادات</button>
+      <button data-tab="dashboard" class="tab-btn active"><span class="tb-ico">📊</span><span class="tb-full">لوحة البيانات</span><span class="tb-mini">البيانات</span></button>
+      <button data-tab="products" class="tab-btn"><span class="tb-ico">🧸</span><span class="tb-full">المنتجات</span><span class="tb-mini">المنتجات</span></button>
+      <button data-tab="categories" class="tab-btn"><span class="tb-ico">🗂️</span><span class="tb-full">الأقسام</span><span class="tb-mini">الأقسام</span></button>
+      <button data-tab="orders" class="tab-btn"><span class="tb-ico">📦</span><span class="tb-full">الطلبات</span><span class="tb-mini">الطلبات</span><span class="tab-badge hidden" id="newOrdersBadge">0</span></button>
+      <button data-tab="banners" class="tab-btn"><span class="tb-ico">🏷️</span><span class="tb-full">العروض والبانرات</span><span class="tb-mini">البانرات</span></button>
+      <button data-tab="campaigns" class="tab-btn"><span class="tb-ico">🔥</span><span class="tb-full">العروض والخصومات</span><span class="tb-mini">الخصومات</span></button>
+      <button data-tab="gifts" class="tab-btn"><span class="tb-ico">🎁</span><span class="tb-full">مساعد الهدايا</span><span class="tb-mini">الهدايا</span></button>
+      <button data-tab="settings" class="tab-btn"><span class="tb-ico">⚙️</span><span class="tb-full">الإعدادات</span><span class="tb-mini">الإعدادات</span></button>
       <button id="adLogoutBtn" style="margin-top:auto; color:#f3a5a5;">⎋ تسجيل الخروج</button>
     </aside>
     <div class="admin-main">
@@ -4936,6 +4977,15 @@ async function renderDashboard(){
 
 /* ===== فلترة منتجات الأدمن: الحالة محفوظة بين الرندرات ===== */
 const AP_STATE = {page:1, cat:'', q:'', brand:'', flags:{}, scroll:'', focus:''};
+/* الفلاتر السريعة: كل واحد بيعدّ المنتجات اللي تنطبق عليه */
+const AP_FLAG_DEFS = [
+  {key:'offer',    label:'عليه عرض',     test:p=> isDiscountActive(p)},
+  {key:'original', label:'ORIGINAL',     test:p=> isOriginal(p)},
+  {key:'featured', label:'مميز',         test:p=> !!p.featured},
+  {key:'out',      label:'نفد',          test:p=> p.status === 'out'},
+  {key:'noimg',    label:'بدون صورة',    test:p=> !(p.images && p.images[0])},
+  {key:'noprice',  label:'سعر مش متحدد', test:p=> !(Number(p.price) > 0)}
+];
 /* الماركة: أول كلمة لاتينية في اسم المنتج (أغلب أسماء العطور بتبدأ بيها) */
 function apBrandOf(p){
   const m = String((p && p.name) || '').trim().match(/^([A-Za-z][A-Za-z'&.\-]{1,20})/);
@@ -4955,6 +5005,75 @@ function apHasFilters(){
   const f = AP_STATE.flags || {};
   return !!(AP_STATE.cat || AP_STATE.q || AP_STATE.brand || Object.keys(f).some(k=>f[k]));
 }
+/* شريط الفلتر: زرار واحد + شيت من تحت + شيبس للفلاتر الشغالة بس */
+function apActiveList(){
+  const f = AP_STATE.flags || {};
+  const out = [];
+  AP_FLAG_DEFS.forEach(fl=>{ if(f[fl.key]) out.push({kind:'flag', key:fl.key, label:fl.label}); });
+  if(AP_STATE.cat){ const c = (typeof CATEGORIES!=='undefined' ? CATEGORIES : []).find(x=>x.key===AP_STATE.cat); out.push({kind:'cat', key:AP_STATE.cat, label: c ? catLabel(c) : AP_STATE.cat}); }
+  if(AP_STATE.brand) out.push({kind:'brand', key:AP_STATE.brand, label: AP_STATE.brand});
+  return out;
+}
+function apSyncUI(list){
+  const acts = apActiveList();
+  const chips = document.getElementById('prodActiveChips');
+  if(chips){
+    chips.innerHTML = acts.map(a=>`<button type="button" class="ap-chip" data-aprm="${a.kind}:${esc(a.key)}">${esc(a.label)} <i>✕</i></button>`).join('');
+    chips.classList.toggle('hidden', !acts.length);
+    chips.querySelectorAll('[data-aprm]').forEach(b=>{
+      b.onclick = ()=>{
+        const cut = b.dataset.aprm.indexOf(':');
+        const kind = b.dataset.aprm.slice(0, cut), key = b.dataset.aprm.slice(cut+1);
+        if(kind === 'flag'){ AP_STATE.flags[key] = false; }
+        else if(kind === 'cat'){ AP_STATE.cat = ''; }
+        else if(kind === 'brand'){ AP_STATE.brand = ''; const bs = document.getElementById('prodBrandSel'); if(bs) bs.value = ''; }
+        AP_STATE.page = 1; draw();
+      };
+    });
+  }
+  const num = acts.length;
+  const cnt = document.getElementById('prodFilterCount');
+  if(cnt){ cnt.textContent = num ? num.toLocaleString('ar-EG') : ''; cnt.classList.toggle('hidden', !num); }
+  const btn = document.getElementById('prodFilterBtn');
+  if(btn) btn.classList.toggle('on', !!num);
+  const apply = document.getElementById('apSheetApply');
+  if(apply && list) apply.textContent = `عرض ${list.length.toLocaleString('ar-EG')} منتج`;
+}
+function apSheetHTML(){
+  const f = AP_STATE.flags || {};
+  const flagRows = AP_FLAG_DEFS.map(fl=>{
+    const on = !!f[fl.key];
+    return `<button type="button" class="ap-opt${on?' sel':''}" data-apflag="${fl.key}"><span class="ap-cb${on?' on':''}"></span><b>${esc(fl.label)}</b><i>${PRODUCTS.filter(fl.test).length.toLocaleString('ar-EG')}</i></button>`;
+  }).join('');
+  const catRow = (key, label, count)=>{
+    const on = (AP_STATE.cat || '') === key;
+    return `<button type="button" class="ap-opt${on?' sel':''}" data-apcat="${esc(key)}"><span class="ap-cb radio${on?' on':''}"></span><b>${esc(label)}</b><i>${count.toLocaleString('ar-EG')}</i></button>`;
+  };
+  const cats = catRow('', 'الكل', PRODUCTS.length) + CATEGORIES.map(c=> catRow(c.key, catLabel(c), PRODUCTS.filter(p=>inCat(p,c.key)).length)).join('');
+  return `<div class="ap-sec">خصائص المنتج</div>${flagRows}<div class="ap-sec">الأقسام</div>${cats}`;
+}
+function apBindSheet(){
+  document.querySelectorAll('[data-apflag]').forEach(b=>{
+    b.onclick = ()=>{
+      AP_STATE.flags = AP_STATE.flags || {};
+      AP_STATE.flags[b.dataset.apflag] = !AP_STATE.flags[b.dataset.apflag];
+      AP_STATE.page = 1; draw();
+    };
+  });
+  document.querySelectorAll('[data-apcat]').forEach(b=>{
+    b.onclick = ()=>{ AP_STATE.cat = b.dataset.apcat; AP_STATE.page = 1; draw(); };
+  });
+}
+function apOpenSheet(){
+  const o = document.getElementById('apSheetOverlay'), sh = document.getElementById('apSheet');
+  if(o) o.classList.add('open');
+  if(sh) sh.classList.add('open');
+}
+function apCloseSheet(){
+  const o = document.getElementById('apSheetOverlay'), sh = document.getElementById('apSheet');
+  if(o) o.classList.remove('open');
+  if(sh) sh.classList.remove('open');
+}
 async function renderAdminProducts(){
   try{
     await Promise.all([loadProducts(), loadCategories(), loadSubcategories()]);
@@ -4965,14 +5084,7 @@ async function renderAdminProducts(){
   }
   const PAGE_SIZE = 15;
   /* الفلاتر السريعة: كل واحد بيعدّ المنتجات اللي تنطبق عليه */
-  const AP_FLAGS = [
-    {key:'offer',    label:'عليه عرض',     test:p=> isDiscountActive(p)},
-    {key:'original', label:'ORIGINAL',     test:p=> isOriginal(p)},
-    {key:'featured', label:'مميز',         test:p=> !!p.featured},
-    {key:'out',      label:'نفد',          test:p=> p.status === 'out'},
-    {key:'noimg',    label:'بدون صورة',    test:p=> !(p.images && p.images[0])},
-    {key:'noprice',  label:'سعر مش متحدد', test:p=> !(Number(p.price) > 0)}
-  ];
+  const AP_FLAGS = AP_FLAG_DEFS;
   function matchFlags(p){
     const f = AP_STATE.flags || {};
     for(const fl of AP_FLAGS){ if(f[fl.key] && !fl.test(p)) return false; }
@@ -5014,8 +5126,8 @@ async function renderAdminProducts(){
           <span class="arow-st ${st[1]}">${st[0]}</span>${p.featured ? '<span class="arow-st star">★ مميز</span>' : ''}
         </div>
         <div class="arow-actions">
-          <button class="act-edit" data-edit="${p.id}">تعديل</button>
-          <button class="act-del" data-del="${p.id}">حذف</button>
+          <button class="act-edit" data-edit="${p.id}" title="تعديل" aria-label="تعديل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+          <button class="act-del" data-del="${p.id}" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>
         </div>
       </div>`;
     }).join('') || `<div class="state-msg" style="padding:30px 10px;">${apHasFilters() ? 'مفيش منتج مطابق للفلاتر دي' : 'لا توجد منتجات'}</div>`;
@@ -5024,10 +5136,9 @@ async function renderAdminProducts(){
     bindPaginationClicks('prodPagination', p=>{ AP_STATE.page = p; draw(); });
     const countEl = document.getElementById('prodCount');
     if(countEl) countEl.textContent = `بيظهر ${list.length.toLocaleString('ar-EG')} من ${PRODUCTS.length.toLocaleString('ar-EG')} منتج`;
-    document.querySelectorAll('.prod-cat-tab').forEach(t=> t.classList.toggle('active', t.dataset.cat === AP_STATE.cat));
-    document.querySelectorAll('.prod-flag').forEach(b=> b.classList.toggle('active', !!(AP_STATE.flags||{})[b.dataset.flag]));
-    const clr = document.getElementById('prodClearBtn');
-    if(clr) clr.classList.toggle('hidden', !apHasFilters());
+    apSyncUI(list);
+    const sheetBody = document.getElementById('apSheetBody');
+    if(sheetBody){ sheetBody.innerHTML = apSheetHTML(); apBindSheet(); }
     /* بعد الحفظ: نرجّع النظر لأول صف في القايمة */
     if(AP_STATE.scroll === 'top'){
       AP_STATE.scroll = '';
@@ -5060,42 +5171,48 @@ async function renderAdminProducts(){
   }
   document.getElementById('adminContent').innerHTML = `
     <button class="btn-pill btn-gold" id="addProdBtn" style="margin-bottom:16px;">+ إضافة منتج</button>
-    <div class="toolbar" style="margin-bottom:10px;">
+    <div class="ap-bar">
       <input type="text" id="prodSearchInput" placeholder="ابحث بالاسم أو الكلمة المفتاحية أو القسم..." value="${esc(AP_STATE.q || '')}">
-      <select id="prodBrandSel" aria-label="الماركة">
-        <option value="">كل الماركات</option>
-        ${(()=>{
-          const counts = {};
-          PRODUCTS.forEach(p=>{ const b = apBrandOf(p); if(b) counts[b] = (counts[b]||0)+1; });
-          return Object.keys(counts).sort((a,b)=> a.localeCompare(b)).map(b=>
-            `<option value="${esc(b)}" ${AP_STATE.brand===b?'selected':''}>${esc(b)} (${counts[b].toLocaleString('ar-EG')})</option>`).join('');
-        })()}
-      </select>
-      <button type="button" class="btn-pill btn-outline hidden" id="prodClearBtn">مسح الفلاتر</button>
+      <div class="ap-row2">
+        <select id="prodBrandSel" aria-label="الماركة">
+          <option value="">كل الماركات</option>
+          ${(()=>{
+            const counts = {};
+            PRODUCTS.forEach(p=>{ const b = apBrandOf(p); if(b) counts[b] = (counts[b]||0)+1; });
+            return Object.keys(counts).sort((a,b)=> a.localeCompare(b)).map(b=>
+              `<option value="${esc(b)}" ${AP_STATE.brand===b?'selected':''}>${esc(b)} (${counts[b].toLocaleString('ar-EG')})</option>`).join('');
+          })()}
+        </select>
+        <button type="button" class="ap-fbtn" id="prodFilterBtn">☰ فلتر<span class="ap-n hidden" id="prodFilterCount"></span></button>
+      </div>
+      <div class="ap-chips hidden" id="prodActiveChips"></div>
     </div>
-    <div class="chip-row" id="prodFlagTabs" style="margin-bottom:10px;">
-      ${AP_FLAGS.map(f=>`<button type="button" class="chip prod-flag" data-flag="${f.key}">${f.label} (${PRODUCTS.filter(f.test).length.toLocaleString('ar-EG')})</button>`).join('')}
-    </div>
-    <div class="chip-row" id="prodCatTabs">
-      <button type="button" class="chip prod-cat-tab" data-cat="">الكل (${PRODUCTS.length})</button>
-      ${CATEGORIES.map(c=>`<button type="button" class="chip prod-cat-tab" data-cat="${esc(c.key)}">${esc(catLabel(c))} (${PRODUCTS.filter(p=>inCat(p,c.key)).length})</button>`).join('')}
-    </div>
-    <div id="prodCount" style="font-size:12.5px; color:var(--ink-soft); margin:-8px 0 10px;"></div>
+    <div id="prodCount" class="ap-count"></div>
     <div id="prodListTop"></div>
     <div class="arow-list" id="prodTableBody"></div>
     <div id="prodPagination" style="margin-top:14px;"></div>
+    <div class="sheet-overlay" id="apSheetOverlay"></div>
+    <div class="sheet ap-sheet" id="apSheet">
+      <div class="sheet-grab"></div>
+      <div class="ap-sheet-head"><h3>فلتر المنتجات</h3><button type="button" class="ap-sheet-x" id="apSheetClose" aria-label="إغلاق">✕</button></div>
+      <div class="ap-sheet-body" id="apSheetBody"></div>
+      <div class="ap-sheet-foot">
+        <button type="button" class="btn-pill btn-outline" id="apSheetClear">مسح</button>
+        <button type="button" class="btn-pill btn-gold" id="apSheetApply">عرض المنتجات</button>
+      </div>
+    </div>
   `;
   document.getElementById('addProdBtn').onclick = ()=> openProductModal(null);
-  document.querySelectorAll('.prod-flag').forEach(b=>{
-    b.onclick = ()=>{
-      AP_STATE.flags = AP_STATE.flags || {};
-      AP_STATE.flags[b.dataset.flag] = !AP_STATE.flags[b.dataset.flag];
-      AP_STATE.page = 1; draw();
-    };
-  });
-  document.querySelectorAll('.prod-cat-tab').forEach(t=>{
-    t.onclick = ()=>{ AP_STATE.cat = t.dataset.cat; AP_STATE.page = 1; draw(); };
-  });
+  document.getElementById('prodFilterBtn').onclick = apOpenSheet;
+  document.getElementById('apSheetClose').onclick = apCloseSheet;
+  document.getElementById('apSheetOverlay').onclick = apCloseSheet;
+  document.getElementById('apSheetApply').onclick = apCloseSheet;
+  document.getElementById('apSheetClear').onclick = ()=>{
+    AP_STATE.cat = ''; AP_STATE.brand = ''; AP_STATE.flags = {}; AP_STATE.page = 1; AP_STATE.q = '';
+    const bs = document.getElementById('prodBrandSel'); if(bs) bs.value = '';
+    const sq = document.getElementById('prodSearchInput'); if(sq) sq.value = '';
+    draw();
+  };
   const si = document.getElementById('prodSearchInput');
   let searchDebounce;
   si.oninput = (e)=>{

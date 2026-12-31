@@ -4977,6 +4977,7 @@ async function renderDashboard(){
 
 /* ===== فلترة منتجات الأدمن: الحالة محفوظة بين الرندرات ===== */
 const AP_STATE = {page:1, cat:'', q:'', brand:'', flags:{}, scroll:'', focus:''};
+let AP_DRAW = null;
 /* الفلاتر السريعة: كل واحد بيعدّ المنتجات اللي تنطبق عليه */
 const AP_FLAG_DEFS = [
   {key:'offer',    label:'عليه عرض',     test:p=> isDiscountActive(p)},
@@ -5027,7 +5028,7 @@ function apSyncUI(list){
         if(kind === 'flag'){ AP_STATE.flags[key] = false; }
         else if(kind === 'cat'){ AP_STATE.cat = ''; }
         else if(kind === 'brand'){ AP_STATE.brand = ''; const bs = document.getElementById('prodBrandSel'); if(bs) bs.value = ''; }
-        AP_STATE.page = 1; draw();
+        AP_STATE.page = 1; if(AP_DRAW) AP_DRAW();
       };
     });
   }
@@ -5057,11 +5058,11 @@ function apBindSheet(){
     b.onclick = ()=>{
       AP_STATE.flags = AP_STATE.flags || {};
       AP_STATE.flags[b.dataset.apflag] = !AP_STATE.flags[b.dataset.apflag];
-      AP_STATE.page = 1; draw();
+      AP_STATE.page = 1; if(AP_DRAW) AP_DRAW();
     };
   });
   document.querySelectorAll('[data-apcat]').forEach(b=>{
-    b.onclick = ()=>{ AP_STATE.cat = b.dataset.apcat; AP_STATE.page = 1; draw(); };
+    b.onclick = ()=>{ AP_STATE.cat = b.dataset.apcat; AP_STATE.page = 1; if(AP_DRAW) AP_DRAW(); };
   });
 }
 function apOpenSheet(){
@@ -5222,11 +5223,7 @@ async function renderAdminProducts(){
   si.onkeydown = (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); clearTimeout(searchDebounce); AP_STATE.q = si.value.trim(); AP_STATE.page = 1; draw(); } };
   const brandSel = document.getElementById('prodBrandSel');
   if(brandSel) brandSel.onchange = ()=>{ AP_STATE.brand = brandSel.value; AP_STATE.page = 1; draw(); };
-  const clrBtn = document.getElementById('prodClearBtn');
-  if(clrBtn) clrBtn.onclick = ()=>{
-    AP_STATE.cat = ''; AP_STATE.q = ''; AP_STATE.brand = ''; AP_STATE.flags = {}; AP_STATE.page = 1;
-    si.value = ''; if(brandSel) brandSel.value = ''; draw();
-  };
+  AP_DRAW = draw;
   draw();
 }
 function renderPaginationControls(page, totalPages){

@@ -390,7 +390,22 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .pd-trust-item{display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-size:12.5px; font-weight:800; line-height:1;}
 .pd-trust-item svg{width:14px; height:14px; flex:0 0 auto; color:var(--gold);}
 @media (max-width:400px){ .pd-trust{gap:6px;} .pd-trust-item{padding:6px 10px; font-size:12px;} }
-.home-pd-trust{justify-content:center; margin:12px auto 0;}
+.home-pd-trust{justify-content:center; margin:14px auto 0; gap:7px;}
+/* شيبس الأصالة في الرئيسية: شارة كحلي بإطار ذهبي مزدوج (زي ختم ORIGINAL) */
+.home-pd-trust .pd-trust-item{
+  height:26px; padding:0 9px; gap:5px; border-radius:6px;
+  border:1px solid rgba(184,137,47,.85);
+  background:var(--navy,#17233D);
+  box-shadow:inset 0 0 0 2px var(--navy,#17233D), inset 0 0 0 3px rgba(184,137,47,.55);
+  color:var(--gold-soft,#E4C88C);
+  font-family:var(--font-display); font-size:8px; font-weight:700;
+  letter-spacing:.1em; text-transform:uppercase; line-height:1; white-space:nowrap;
+}
+.home-pd-trust .pd-trust-item svg{width:10px; height:10px; color:var(--gold-soft,#E4C88C); stroke-width:1.6;}
+@media (max-width:360px){
+  .home-pd-trust{gap:5px;}
+  .home-pd-trust .pd-trust-item{padding:0 7px; font-size:7.5px; letter-spacing:.08em;}
+}
 .pd-ship{font-size:12.5px; font-weight:700; color:var(--ink-soft); margin:2px 0 12px;}
 /* ---------- عروض الكمية (وفّر أكتر) ---------- */
 .bundle-block{margin:0 0 18px; padding:13px 13px 11px; border:1.5px solid var(--line); border-radius:14px; background:#fff;}
@@ -6042,9 +6057,9 @@ async function renderHome(){
       <a class="dc-trust-i" href="#/shipping">${DC_ICO.truck}<span>توصيل لكل المحافظات</span></a>
     </div></section>
     <section class="wrap pd-trust home-pd-trust">
-      <span class="pd-trust-item">${TRUST_ICON_CHECK}أوريجينال</span>
-      <span class="pd-trust-item">${TRUST_ICON_BOX}ماستر بوكس</span>
-      <span class="pd-trust-item">${TRUST_ICON_SPARK}ثبات عالي</span>
+      <span class="pd-trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 20.6 12 12 20.6 3.4 12Z"/></svg>Original</span>
+      <span class="pd-trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 9.6h16.8V20H3.6z"/><path d="M2.6 6.2h18.8v3.4H2.6z"/><path d="M12 6.2V20"/></svg>Master Box</span>
+      <span class="pd-trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.2V12l3.2 1.9"/></svg>Long Lasting</span>
     </section>
     ${ACTIVE_BANNER ? `<section class="wrap" style="margin-top:16px;">
       <a class="promo-banner" href="${esc(ACTIVE_BANNER.link || '#/products')}">

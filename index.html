@@ -4935,7 +4935,12 @@ async function renderDashboard(){
 }
 
 /* ===== فلترة منتجات الأدمن: الحالة محفوظة بين الرندرات ===== */
-const AP_STATE = {page:1, cat:'', q:'', flags:{}, scroll:'', focus:''};
+const AP_STATE = {page:1, cat:'', q:'', brand:'', flags:{}, scroll:'', focus:''};
+/* الماركة: أول كلمة لاتينية في اسم المنتج (أغلب أسماء العطور بتبدأ بيها) */
+function apBrandOf(p){
+  const m = String((p && p.name) || '').trim().match(/^([A-Za-z][A-Za-z'&.\-]{1,20})/);
+  return m ? m[1] : '';
+}
 /* تطبيع عربي بسيط: أ/إ/آ ← ا، ى ← ي، ة ← ه، من غير تشكيل ولا تطويل */
 function apNorm(v){
   return String(v||'').toLowerCase()
@@ -4948,7 +4953,7 @@ function apNorm(v){
 }
 function apHasFilters(){
   const f = AP_STATE.flags || {};
-  return !!(AP_STATE.cat || AP_STATE.q || Object.keys(f).some(k=>f[k]));
+  return !!(AP_STATE.cat || AP_STATE.q || AP_STATE.brand || Object.keys(f).some(k=>f[k]));
 }
 async function renderAdminProducts(){
   try{
@@ -4975,6 +4980,7 @@ async function renderAdminProducts(){
   }
   function filtered(){
     let list = AP_STATE.cat ? PRODUCTS.filter(p=>inCat(p, AP_STATE.cat)) : PRODUCTS.slice();
+    if(AP_STATE.brand) list = list.filter(p=> apBrandOf(p) === AP_STATE.brand);
     list = list.filter(matchFlags);
     const q = apNorm(AP_STATE.q);
     if(q){
@@ -5054,6 +5060,15 @@ async function renderAdminProducts(){
     <button class="btn-pill btn-gold" id="addProdBtn" style="margin-bottom:16px;">+ إضافة منتج</button>
     <div class="toolbar" style="margin-bottom:10px;">
       <input type="text" id="prodSearchInput" placeholder="ابحث بالاسم أو الكلمة المفتاحية أو القسم..." value="${esc(AP_STATE.q || '')}">
+      <select id="prodBrandSel" aria-label="الماركة">
+        <option value="">كل الماركات</option>
+        ${(()=>{
+          const counts = {};
+          PRODUCTS.forEach(p=>{ const b = apBrandOf(p); if(b) counts[b] = (counts[b]||0)+1; });
+          return Object.keys(counts).sort((a,b)=> a.localeCompare(b)).map(b=>
+            `<option value="${esc(b)}" ${AP_STATE.brand===b?'selected':''}>${esc(b)} (${counts[b].toLocaleString('ar-EG')})</option>`).join('');
+        })()}
+      </select>
       <button type="button" class="btn-pill btn-outline hidden" id="prodClearBtn">مسح الفلاتر</button>
     </div>
     <div class="chip-row" id="prodFlagTabs" style="margin-bottom:10px;">
@@ -5086,10 +5101,12 @@ async function renderAdminProducts(){
     searchDebounce = setTimeout(()=>{ AP_STATE.q = e.target.value.trim(); AP_STATE.page = 1; draw(); }, 250);
   };
   si.onkeydown = (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); clearTimeout(searchDebounce); AP_STATE.q = si.value.trim(); AP_STATE.page = 1; draw(); } };
+  const brandSel = document.getElementById('prodBrandSel');
+  if(brandSel) brandSel.onchange = ()=>{ AP_STATE.brand = brandSel.value; AP_STATE.page = 1; draw(); };
   const clrBtn = document.getElementById('prodClearBtn');
   if(clrBtn) clrBtn.onclick = ()=>{
-    AP_STATE.cat = ''; AP_STATE.q = ''; AP_STATE.flags = {}; AP_STATE.page = 1;
-    si.value = ''; draw();
+    AP_STATE.cat = ''; AP_STATE.q = ''; AP_STATE.brand = ''; AP_STATE.flags = {}; AP_STATE.page = 1;
+    si.value = ''; if(brandSel) brandSel.value = ''; draw();
   };
   draw();
 }

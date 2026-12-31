@@ -510,6 +510,8 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 .cart-qty span{min-width:22px; text-align:center; font-weight:800; font-size:13px;}
 .cart-rm{color:#C7234B; font-size:12.5px; font-weight:800;}
 .cart-total{display:flex; justify-content:space-between; font-weight:800; font-size:18px; margin-bottom:12px;}
+.cart-sub, .cart-ship{display:flex; justify-content:space-between; gap:10px; font-size:13.5px; font-weight:700; color:var(--ink-soft); margin-bottom:6px;}
+.cart-ship span:last-child{color:var(--ink); font-weight:800; text-align:end;}
 
 /* ===================== Admin ===================== */
 .admin-shell{display:grid; grid-template-columns:220px 1fr; min-height:100vh;}
@@ -1234,7 +1236,12 @@ header.site{background:var(--cream); border-bottom:1px solid var(--line); backdr
 .dc-cta{display:inline-flex; align-items:center; gap:8px; color:var(--gold-ink); font-weight:800; font-size:15px; border-bottom:1.5px solid var(--gold-ink); padding-bottom:4px;}
 
 /* ---------- شريط الثقة ---------- */
-.dc-trust{display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+.dc-trust{display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+@media (max-width:560px){
+  .dc-trust{grid-template-columns:repeat(2,1fr);}
+  .dc-trust-i:nth-child(3){border-inline-start:none;}
+  .dc-trust-i:nth-child(3), .dc-trust-i:nth-child(4){border-top:1px solid var(--line);}
+}
 .dc-trust-i{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; padding:16px 6px; font-size:12px; font-weight:700; color:var(--navy); text-align:center; border-inline-start:1px solid var(--line);}
 .dc-trust-i:first-child{border-inline-start:none;}
 .dc-trust-i svg{width:22px; height:22px; color:var(--gold-ink);}
@@ -1423,7 +1430,8 @@ footer .brand{color:#fff;}
 .bsel:focus-visible{outline:2px solid var(--navy); outline-offset:1px; border-color:var(--navy);}
 .bsel-opt{display:flex; align-items:center; gap:10px; width:100%; padding:13px 14px; margin-bottom:8px; background:#fff; border:1.5px solid var(--line); border-radius:6px; font-family:inherit; font-size:15px; font-weight:700; color:var(--navy); text-align:start;}
 .bsel-opt.sel{border-color:var(--gold); background:#FFF9EC;}
-.bsel-opt .bsel-check{margin-inline-start:auto; color:var(--gold-ink); font-weight:900;}
+.bsel-opt .bsel-check{margin-inline-start:10px; color:var(--gold-ink); font-weight:900;}
+.bsel-opt .bsel-price{margin-inline-start:auto; color:var(--ink-soft); font-weight:800; font-size:13px; white-space:nowrap;}
 .field input, .field textarea{-webkit-appearance:none; appearance:none;}
 .field input:focus, .field textarea:focus, .field select:focus{outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(23,35,61,.10);}
 @media (prefers-reduced-motion: no-preference){
@@ -1561,7 +1569,7 @@ html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
       <p>📷 <a href="https://www.instagram.com/amer__prestige/" target="_blank" rel="noopener" dir="ltr">@amer__prestige</a></p>
     </div>
     <div class="social-row" id="footerSocial" style="justify-content:center; margin-top:14px;"></div>
-    <p style="margin-top:14px;"><a href="#/returns" style="color:inherit; text-decoration:underline; font-size:13px;">سياسة الاستبدال والاسترجاع</a></p>
+    <p style="margin-top:14px;"><a href="#/shipping" style="color:inherit; text-decoration:underline; font-size:13px;">الشحن والتوصيل</a> · <a href="#/returns" style="color:inherit; text-decoration:underline; font-size:13px;">سياسة الاستبدال والاسترجاع</a></p>
     <p style="margin-top:16px; opacity:.6;">© <span id="year"></span> عامر برستيج. جميع الحقوق محفوظة.</p>
   </div>
 </footer>
@@ -1592,6 +1600,19 @@ html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
           <span class="bsel-val placeholder">اختار المحافظة</span>
           <svg class="bsel-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></div>
+      <div class="hidden" id="coAreaWrap" style="margin:0 0 12px;">
+        <div id="coAreaLbl" style="font-size:13.5px; font-weight:800; color:var(--navy); margin-bottom:8px;">داخل مدينة المنصورة ولا خارجها؟</div>
+        <label class="pay-opt" id="areaOptInside">
+          <input type="radio" name="coArea" value="inside">
+          <span class="pay-radio"></span>
+          <span class="pay-body"><b>داخل مدينة المنصورة</b><small id="areaInPrice"></small></span>
+        </label>
+        <label class="pay-opt" id="areaOptOutside">
+          <input type="radio" name="coArea" value="outside">
+          <span class="pay-radio"></span>
+          <span class="pay-body"><b>خارج المنصورة</b><small id="areaOutPrice"></small></span>
+        </label>
+      </div>
       <div class="field"><label>المدينة</label><input type="text" id="coCity"></div>
       <div class="field"><label>الشارع / الحي</label><input type="text" id="coStreet"></div>
       <div class="field"><label>ملاحظات (اختياري)</label><input type="text" id="coNotes"></div>
@@ -1631,7 +1652,8 @@ html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
     <div class="co-foot">
       <button class="btn-pill btn-whatsapp" id="coSubmit">أكد الطلب</button>
       <p>الطلب بيتسجل عندنا على طول، وهنكلمك على واتساب لتأكيد التوصيل.</p>
-      <p style="font-weight:800; color:var(--ink);" id="coShipNote">الشحن من يومين لسبع أيام حسب المحافظة</p>      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
+      <p style="font-weight:800; color:var(--ink);" id="coShipNote">مدة التوصيل: من يومين لسبع أيام حسب المحافظة</p>      <p style="font-weight:800; color:var(--ink);">الدفع: الدفع عند الاستلام أو فودافون كاش</p>
+      <p><a href="#/shipping" style="color:inherit; text-decoration:underline;">أسعار الشحن لكل المحافظات</a></p>
       <p>بإرسالك الطلب أنت موافق على <a href="#/returns" style="color:inherit; text-decoration:underline;">سياسة الاستبدال والاسترجاع</a>.</p>
     </div>
   </div>
@@ -2222,6 +2244,70 @@ function addRecentlyViewed(id){
 }
 
 /* ---------- السلة (محفوظة على الجهاز فقط) ---------- */
+/* =======================================================================
+   أسعار الشحن — شركة السكة. عدّل الأرقام من هنا وبس.
+   كل محافظة ليها سعر واحد، والدقهلية ليها اختيارين: داخل مدينة المنصورة / خارجها.
+   أي محافظة مش موجودة هنا = الطلب ممنوع من غير سعر شحن.
+   ======================================================================= */
+const SHIPPING_RATES = {
+  'القاهرة': 95,
+  'الجيزة': 95,
+  'الإسكندرية': 95,
+  'بورسعيد': 95,
+  'الإسماعيلية': 95,
+  'السويس': 95,
+  'البحيرة': 95,
+  'الدقهلية': 70,
+  'دمياط': 85,
+  'الغربية': 85,
+  'المنوفية': 85,
+  'كفر الشيخ': 85,
+  'القليوبية': 85,
+  'الشرقية': 85,
+  'المنيا': 130,
+  'الفيوم': 130,
+  'بني سويف': 130,
+  'قنا': 130,
+  'سوهاج': 130,
+  'أسيوط': 140,
+  'أسوان': 140,
+  'الأقصر': 140,
+  'مطروح': 150,
+  'البحر الأحمر': 160,
+  'الوادي الجديد': 160,
+  'جنوب سيناء': 200,
+  'شمال سيناء': 200
+};
+/* المحافظة اللي بيتسأل فيها العميل: داخل المدينة ولا خارجها */
+const SHIP_AREA_GOV = 'الدقهلية';
+const SHIP_AREAS = {
+  inside:  { label: 'داخل مدينة المنصورة', short: 'داخل المنصورة', price: 40 },
+  outside: { label: 'خارج المنصورة',       short: 'خارج المنصورة', price: 70 }
+};
+function getShip(){
+  try{
+    const v = JSON.parse(localStorage.getItem('as_ship') || 'null');
+    return (v && typeof v === 'object') ? {gov: String(v.gov||''), area: String(v.area||'')} : {gov:'', area:''};
+  }catch(e){ return {gov:'', area:''}; }
+}
+function saveShip(v){
+  try{ localStorage.setItem('as_ship', JSON.stringify({gov:String((v&&v.gov)||''), area:String((v&&v.area)||'')})); }catch(e){}
+}
+/* سعر الشحن: null يعني لسه مااختارش أو المحافظة مش في الجدول */
+function shipPrice(gov, area){
+  if(!gov) return null;
+  if(gov === SHIP_AREA_GOV){
+    const a = SHIP_AREAS[area];
+    return a ? a.price : null;
+  }
+  const r = SHIPPING_RATES[gov];
+  return (typeof r === 'number') ? r : null;
+}
+/* اسم المنطقة اللي بيتكتب في العنوان والرسالة */
+function shipAreaLabel(gov, area){
+  if(gov === SHIP_AREA_GOV){ const a = SHIP_AREAS[area]; if(a) return a.short; }
+  return gov || '';
+}
 const EGYPT_GOVERNORATES = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 document.getElementById('coGov').innerHTML = '<option value="" selected>اختار المحافظة</option>' + EGYPT_GOVERNORATES.map(g=>`<option value="${g}">${g}</option>`).join('');
 function normalizeArabicDigits(s){
@@ -2473,7 +2559,13 @@ function renderCart(){
     return `<div class="per-piece" style="margin:-2px 0 10px;">عرض ${g.pieces.toLocaleString('ar-EG')} قطع بـ${fmtPrice(g.total)}${save>0?` · وفّرت ${fmtPrice(save)}`:''}</div>`;
   }).join('');
   const perPieceLine = offerLine || (pieces > 1 ? `<div class="per-piece" style="margin:-2px 0 10px;">${fmtPrice(Math.round(total/pieces))} للقطعة · ${pieces.toLocaleString('ar-EG')} قطعة</div>` : '');
-  foot.innerHTML = `<div class="cart-total"><span>الإجمالي</span><span>${fmtPrice(total)}</span></div>
+  const _sh = getShip(), _shCost = shipPrice(_sh.gov, _sh.area);
+  const shipRow = (_shCost == null)
+    ? `<div class="cart-ship"><span>الشحن</span><span>${_sh.gov ? 'مش متاح' : 'يتحدد بعد اختيار المحافظة'}</span></div>`
+    : `<div class="cart-ship"><span>الشحن — ${esc(shipAreaLabel(_sh.gov, _sh.area))}</span><span>${fmtPrice(_shCost)}</span></div>`;
+  foot.innerHTML = `<div class="cart-sub"><span>المنتجات</span><span>${fmtPrice(total)}</span></div>
+    ${shipRow}
+    <div class="cart-total"><span>الإجمالي</span><span>${fmtPrice(total + (_shCost || 0))}</span></div>
     ${perPieceLine}
     <button class="btn-pill btn-gold" style="width:100%; justify-content:center" id="goCheckout">إتمام الطلب</button>
     <p style="font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center;">الدفع: الدفع عند الاستلام أو فودافون كاش</p>`;
@@ -2521,17 +2613,22 @@ function checkoutTotals(){
   const subtotal = cartTotalOf(lines);
   const gift = document.getElementById('coGift').checked;
   const wrap = gift ? giftWrapPrice() : 0;
-  return {lines, subtotal, gift, wrap, total: subtotal + wrap};
+  const ship = getShip();
+  const shipCost = shipPrice(ship.gov, ship.area);
+  return {lines, subtotal, gift, wrap, ship, shipCost, total: subtotal + wrap + (shipCost || 0)};
 }
 function updateCheckoutSummary(){
   const t = checkoutTotals();
   document.getElementById('coGiftPrice').textContent = giftWrapPrice() ? `+${fmtPrice(giftWrapPrice())}` : 'مجاني';
   document.getElementById('coGiftMsgWrap').classList.toggle('hidden', !t.gift);
-  const _sn = document.getElementById('coShipNote'); if(_sn) _sn.textContent = 'الشحن ' + shippingNote();
+  const _sn = document.getElementById('coShipNote'); if(_sn) _sn.textContent = 'مدة التوصيل: ' + shippingNote();
+  const shipRow = (t.shipCost == null)
+    ? `<div><span>الشحن</span><span>${t.ship.gov ? 'مش متاح للمحافظة دي' : 'اختار المحافظة'}</span></div>`
+    : `<div><span>الشحن — ${esc(shipAreaLabel(t.ship.gov, t.ship.area))}</span><span>${fmtPrice(t.shipCost)}</span></div>`;
   document.getElementById('coSummary').innerHTML =
     `<div><span>المنتجات</span><span>${fmtPrice(t.subtotal)}</span></div>` +
     (t.gift ? `<div><span>تغليف كهدية</span><span>${t.wrap ? fmtPrice(t.wrap) : 'مجاني'}</span></div>` : '') +
-    `<div><span>الشحن</span><span>${esc(shippingNote())}</span></div>` +
+    shipRow +
     `<div class="co-total"><span>الإجمالي</span><span>${fmtPrice(t.total)}</span></div>`;
 }
 document.getElementById('coGift').onchange = updateCheckoutSummary;
@@ -2588,9 +2685,10 @@ function buildOrderMessage(o){
     bd.rows.map(r=>`• ${r.name}${r.color?` (${r.color})`:''} × ${fmtNum(r.qty)} = ${fmtNum(r.list)}`).join('\n');
   if(bd.save > 0) msg += `\nخصم عرض الكمية: ${fmtPrice(bd.save)}`;
   if(o.gift) msg += `\n🎁 تغليف هدية: ${o.wrap ? fmtPrice(o.wrap) : 'مجاني'}` + (o.giftMsg ? ` — «${o.giftMsg}»` : '');
+  if(o.shipCost != null) msg += `\nالشحن (${o.shipArea || o.gov}): ${fmtPrice(o.shipCost)}`;
   msg += `\n\nالإجمالي: ${fmtPrice(o.total)}`;
   msg += `\n\nالدفع: ${o.pay || 'عند الاستلام'}` + (o.payRef ? ` · مرجع: ${o.payRef}` : '');
-  msg += `\nالشحن: ${o.shipNote || shippingNote()}`;
+  msg += `\nمدة التوصيل: ${o.shipNote || shippingNote()}`;
   msg += `\n\n${o.name} · ${o.phone}\n${o.gov} - ${o.city} - ${o.street}` + (o.notes ? `\nملاحظات: ${o.notes}` : '');
   msg += `\n\nيرجى تأكيد استلام الطلب 🙏`;
   return msg;
@@ -2639,6 +2737,17 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const notes = document.getElementById('coNotes').value.trim();
   if(!name || !phone || !city || !street || !gov){ toast('اكتب الاسم والموبايل والمحافظة والمدينة والشارع'); return; }
   if(!validEgyptPhone(phone)){ toast('رقم الموبايل مش مظبوط، اكتبه زي 01012345678'); document.getElementById('coPhone').focus(); return; }
+  /* الدقهلية: لازم يختار داخل المنصورة ولا خارجها قبل ما يكمّل */
+  const area = (gov === SHIP_AREA_GOV) ? currentArea() : '';
+  if(gov === SHIP_AREA_GOV && !area){
+    toast('اختار الأول: داخل مدينة المنصورة ولا خارجها');
+    const w = document.getElementById('coAreaWrap');
+    if(w && w.scrollIntoView) w.scrollIntoView({block:'center'});
+    return;
+  }
+  saveShip({gov, area});
+  const shipCost = shipPrice(gov, area);
+  if(shipCost == null){ toast('الشحن للمحافظة دي لسه مش متحدد، كلّمنا على واتساب ونظبطهولك'); return; }
   const {lines, gift, wrap, total} = checkoutTotals();
   if(!lines.length){ toast('السلة فاضية'); return; }
   if(!(Number(total) > 0)){ toast('في منتج سعره لسه مش متحدد، كلّمنا على واتساب ونظبطهولك'); return; }
@@ -2648,7 +2757,8 @@ document.getElementById('coSubmit').onclick = async ()=>{
   if(payMethod==='vodafone_cash' && payRef.replace(/\s/g,'').length < 6){ toast('اكتب رقم المحفظة اللي حوّلت منها أو رقم العملية'); document.getElementById('coPayRef').focus(); return; }
   const btn = document.getElementById('coSubmit'); if(btn.disabled) return;
   btn.disabled = true; btn.textContent = 'جارِ الإرسال...';
-  const address = `${gov} - ${city} - ${street}`;
+  const areaLbl = (gov === SHIP_AREA_GOV && area) ? shipAreaLabel(gov, area) : '';
+  const address = `${gov}${areaLbl ? ' (' + areaLbl + ')' : ''} - ${city} - ${street}`;
   const alAlloc = cartAlloc(lines).alloc;
   const items = lines.map((l,i)=>({id:l.p.id, name:l.p.name, color:l.color||null, qty:l.qty, price:Number(l.p.price), line_total:(alAlloc[i]!=null?alAlloc[i]:Number(l.p.price)*l.qty)}));
   const code = genOrderCode();
@@ -2669,13 +2779,16 @@ document.getElementById('coSubmit').onclick = async ()=>{
   }catch(e){ saved = false; toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
   orderGuardMark();
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
-  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'عند الاستلام'), payRef});
+  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'عند الاستلام'), payRef, shipCost, shipArea: shipAreaLabel(gov, area)});
   saveCart([]); closeModal('checkoutModal');
   document.getElementById('coGift').checked = false;
   document.getElementById('coGiftMsg').value = '';
   document.getElementById('coGiftCount').textContent = '0/200';
   ['coName','coPhone','coCity','coStreet','coNotes','coPayRef'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('coGov').value = '';
+  document.querySelectorAll('input[name="coArea"]').forEach(r=>{ r.checked = false; });
+  saveShip({gov:'', area:''});
+  syncAreaUI();
   const cod = document.querySelector('input[name="coPay"][value="cod"]'); if(cod) cod.checked = true;
   syncPayUI();
   btn.disabled = false; btn.textContent = 'أكد الطلب';
@@ -3176,6 +3289,7 @@ async function route(){
   if(path==='/admin') return showAdmin();
   if(path==='/order') return renderOrderDone(params);
   if(path==='/returns') return renderReturns();
+  if(path==='/shipping') return renderShipping();
   if(path==='/accessories'){ location.replace('#/products?cat=accessories'); return; }
   renderHome();
 }
@@ -3200,6 +3314,39 @@ function renderOrderDone(params){
             <a class="od-offers" href="#/products?offers=1">اتفرج على العروض ⟵</a>
           </div>
         </div>
+      </div>
+    </section>`;
+  window.scrollTo(0,0);
+}
+/* صفحة الشحن والتوصيل: جدول الأسعار كامل + مدة التوصيل */
+function renderShipping(){
+  const names = Object.keys(SHIPPING_RATES).sort((a,b)=> a.localeCompare(b, 'ar'));
+  const rows = names.map(g=>{
+    const isMans = (g === SHIP_AREA_GOV);
+    const priceCell = isMans
+      ? `${SHIP_AREAS.inside.short} ${fmtPrice(SHIP_AREAS.inside.price)}<br>${SHIP_AREAS.outside.short} ${fmtPrice(SHIP_AREAS.outside.price)}`
+      : fmtPrice(SHIPPING_RATES[g]);
+    return `<tr><td style="padding:10px 6px; border-bottom:1px solid var(--line); font-weight:700;">${esc(g)}</td><td style="padding:10px 6px; border-bottom:1px solid var(--line); text-align:end; font-weight:800; color:var(--navy);">${priceCell}</td></tr>`;
+  }).join('');
+  viewEl.innerHTML = `
+    <section class="wrap" style="padding-top:10px; padding-bottom:44px;">
+      <div style="max-width:680px; margin:0 auto;">
+        <h1 style="font-family:var(--font-display); font-size:26px; line-height:1.6; margin:14px 0 6px;">الشحن والتوصيل</h1>
+        <p style="color:var(--ink-soft); font-size:13px; margin-bottom:16px;">آخر تحديث: ديسمبر ٢٠٢٦</p>
+        <div style="font-size:15px; line-height:1.95; color:var(--ink);">
+          <p style="margin-bottom:12px;">بنوصّل لكل محافظات مصر. سعر الشحن بيتحدد حسب المحافظة، وبيظهر لوحده في السلة وفي الإتمام قبل ما تأكد الطلب.</p>
+          <p style="margin-bottom:12px;"><b>مدة التوصيل:</b> من يومين لسبع أيام حسب المحافظة.</p>
+          <p style="margin-bottom:10px;"><b>الدقهلية:</b> لو الطلب داخل مدينة المنصورة الشحن ${fmtPrice(SHIP_AREAS.inside.price)}، وخارج المنصورة ${fmtPrice(SHIP_AREAS.outside.price)} — بتختار واحدة منهم في الإتمام.</p>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:15px; margin:10px 0 18px;">
+          <thead><tr>
+            <th style="text-align:start; padding:10px 6px; border-bottom:2px solid var(--gold); font-size:13px; color:var(--ink-soft);">المحافظة</th>
+            <th style="text-align:end; padding:10px 6px; border-bottom:2px solid var(--gold); font-size:13px; color:var(--ink-soft);">سعر التوصيل</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p style="font-size:13.5px; color:var(--ink-soft); margin-bottom:18px;">الدفع عند الاستلام أو فودافون كاش. لو محافظتك مش موجودة أو عندك سؤال عن الشحن، كلّمنا على واتساب <a href="https://wa.me/${dcWaDigits()}" target="_blank" rel="noopener" dir="ltr" style="color:inherit;">${dcPhoneText()}</a>.</p>
+        <div style="margin-top:8px;"><a class="btn-pill btn-gold" href="#/products" style="display:inline-flex; justify-content:center;">تسوّق دلوقتي</a></div>
       </div>
     </section>`;
   window.scrollTo(0,0);
@@ -5830,7 +5977,8 @@ const DC_ICO = {
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7Z"/><path d="M3 8.5 12 14l9-5.5"/><path d="M12 14v7"/></svg>',
   cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.2"/><circle cx="12" cy="12" r="2.6"/></svg>',
   wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8A2.5 2.5 0 0 1 6 5.5h11a3 3 0 0 1 3 3V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V8Z"/><path d="M16 12h4.5"/></svg>',
-  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.5A8.4 8.4 0 1 1 20.5 11.6Z"/><path d="M8.8 8.9h.01M12 8.9h.01M15.2 8.9h.01"/></svg>'
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.5A8.4 8.4 0 1 1 20.5 11.6Z"/><path d="M8.8 8.9h.01M12 8.9h.01M15.2 8.9h.01"/></svg>',
+  truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 6.6h10.2v9.1H2.6z"/><path d="M12.8 9.7h3.6l3 3.1v2.9h-6.6z"/><circle cx="6.2" cy="17.6" r="1.7"/><circle cx="16.6" cy="17.6" r="1.7"/></svg>'
 };
 function dcWaDigits(){ return (SETTINGS.whatsapp || '+201099097240').replace(/[^0-9]/g,''); }
 function dcPhoneText(){
@@ -5889,6 +6037,7 @@ async function renderHome(){
     <section class="wrap"><div class="dc-trust">
       <div class="dc-trust-i">${DC_ICO.cash}<span>الدفع عند الاستلام</span></div>
       <div class="dc-trust-i">${DC_ICO.wallet}<span>فودافون كاش</span></div>
+      <a class="dc-trust-i" href="#/shipping">${DC_ICO.truck}<span>توصيل لكل المحافظات</span></a>
       <a class="dc-trust-i" href="https://wa.me/${dcWaDigits()}" target="_blank" rel="noopener">${DC_ICO.wa}<span>اطلب على واتساب</span></a>
     </div></section>
     <section class="wrap pd-trust home-pd-trust">
@@ -6142,8 +6291,13 @@ function openGovSheet(){
   const sel = document.getElementById('coGov');
   if(!sel) return;
   const cur = sel.value;
-  const rows = Array.from(sel.options).filter(o=>o.value).map(o=>
-    `<button type="button" class="bsel-opt ${o.value===cur?'sel':''}" data-bv="${esc(o.value)}"><span>${esc(o.textContent.trim())}</span><span class="bsel-check">${o.value===cur?'✓':''}</span></button>`).join('');
+  const rows = Array.from(sel.options).filter(o=>o.value).map(o=>{
+    const g = o.value;
+    const priceTxt = (g === SHIP_AREA_GOV)
+      ? `${fmtPrice(SHIP_AREAS.inside.price)} / ${fmtPrice(SHIP_AREAS.outside.price)}`
+      : (shipPrice(g, '') != null ? fmtPrice(shipPrice(g, '')) : '—');
+    return `<button type="button" class="bsel-opt ${g===cur?'sel':''}" data-bv="${esc(g)}"><span>${esc(o.textContent.trim())}</span><span class="bsel-price">${priceTxt}</span><span class="bsel-check">${g===cur?'✓':''}</span></button>`;
+  }).join('');
   openSheetHtml('المحافظة', `<div class="bsel-list">${rows}</div>`);
   const body = document.getElementById('gfSheetBody');
   const sheet = document.getElementById('gfSheet');
@@ -6161,7 +6315,45 @@ document.addEventListener('keydown', e=>{
   const sh = document.getElementById('gfSheet');
   if(e.key === 'Escape' && sh && sh.classList.contains('open')) closeGfSheet();
 });
-document.addEventListener('change', e=>{ if(e.target && e.target.id === 'coGov') syncGovField(); });
+document.addEventListener('change', e=>{ if(e.target && e.target.id === 'coGov'){ syncGovField(); onGovChange(); } });
+/* الدقهلية: اختيار داخل/خارج المنصورة */
+function currentArea(){
+  const r = document.querySelector('input[name="coArea"]:checked');
+  return r ? r.value : '';
+}
+function syncAreaUI(){
+  const govEl = document.getElementById('coGov');
+  const gov = govEl ? govEl.value : '';
+  const wrap = document.getElementById('coAreaWrap');
+  const isMans = (gov === SHIP_AREA_GOV);
+  if(wrap) wrap.classList.toggle('hidden', !isMans);
+  const a = currentArea();
+  const bi = document.getElementById('areaOptInside'), bo = document.getElementById('areaOptOutside');
+  if(bi) bi.classList.toggle('sel', a === 'inside');
+  if(bo) bo.classList.toggle('sel', a === 'outside');
+}
+function onGovChange(){
+  const govEl = document.getElementById('coGov');
+  const gov = govEl ? govEl.value : '';
+  if(gov !== SHIP_AREA_GOV){ document.querySelectorAll('input[name="coArea"]').forEach(r=>{ r.checked = false; }); }
+  syncAreaUI();
+  saveShip({gov, area: (gov === SHIP_AREA_GOV) ? currentArea() : ''});
+  try{ updateCheckoutSummary(); }catch(e){}
+  try{ renderCart(); }catch(e){}
+}
+document.querySelectorAll('input[name="coArea"]').forEach(r=> r.addEventListener('change', ()=>{
+  syncAreaUI();
+  const govEl = document.getElementById('coGov');
+  saveShip({gov: govEl ? govEl.value : '', area: currentArea()});
+  try{ updateCheckoutSummary(); }catch(e){}
+  try{ renderCart(); }catch(e){}
+}));
+try{
+  const _aip = document.getElementById('areaInPrice'), _aop = document.getElementById('areaOutPrice');
+  if(_aip) _aip.textContent = 'الشحن ' + fmtPrice(SHIP_AREAS.inside.price);
+  if(_aop) _aop.textContent = 'الشحن ' + fmtPrice(SHIP_AREAS.outside.price);
+}catch(e){}
+setTimeout(()=>{ try{ syncAreaUI(); }catch(e){} }, 120);
 window.addEventListener('hashchange', ()=>{
   const d = document.getElementById('cartDrawer');
   if(d && d.classList.contains('open')) closeCart();

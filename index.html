@@ -6311,6 +6311,12 @@ function openGovSheet(){
   });
 }
 document.addEventListener('click', e=>{ if(e.target.closest('#coGovBtn')){ e.preventDefault(); openGovSheet(); } });
+/* أي لينك جوه نافذة (سياسة الاسترجاع، الشحن والتوصيل) يقفل النافذة الأول عشان الصفحة تبان */
+document.addEventListener('click', e=>{
+  const a = (e.target && e.target.closest) ? e.target.closest('.modal-overlay a[href^="#/"]') : null;
+  if(!a) return;
+  document.querySelectorAll('.modal-overlay.open').forEach(m=> m.classList.remove('open'));
+});
 document.addEventListener('keydown', e=>{
   const sh = document.getElementById('gfSheet');
   if(e.key === 'Escape' && sh && sh.classList.contains('open')) closeGfSheet();

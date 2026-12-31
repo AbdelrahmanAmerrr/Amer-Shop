@@ -620,6 +620,7 @@ table th{background:var(--ivory-2); font-weight:700;}
 .gift-opt{display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px dashed var(--gold); border-radius:12px; background:#FFF9EC; font-weight:700; font-size:14px; margin-bottom:14px; cursor:pointer;}
 .gift-opt input{width:20px; height:20px; accent-color:var(--gold); flex:none;}
 .gift-opt b{color:var(--gold); margin-inline-start:auto; font-weight:800;}
+.co-city-auto{background:var(--ivory-2); color:var(--ink-soft);}
 .co-summary{margin:4px 0 14px; padding:12px 14px; border-radius:12px; background:var(--ivory-2); font-size:14px;}
 .co-summary > div{display:flex; justify-content:space-between; padding:3px 0;}
 .co-summary .co-total{border-top:1px solid var(--line); margin-top:6px; padding-top:8px; font-weight:800; font-size:16px;}
@@ -1610,7 +1611,9 @@ html.mo.scroll-dn .bottom-nav{ transform:translateY(118%); }
           <span class="pay-body"><b>خارج المنصورة</b><small id="areaOutPrice"></small></span>
         </label>
       </div>
-      <div class="field"><label>المدينة</label><input type="text" id="coCity"></div>
+      <div class="field"><label>المدينة</label><input type="text" id="coCity">
+        <div id="coCityNote" class="hidden" style="font-size:12px; color:var(--ink-soft); margin-top:4px;">المدينة معروفة من اختيارك — مفيش داعي تكتبها</div>
+      </div>
       <div class="field"><label>الشارع / الحي</label><input type="text" id="coStreet"></div>
       <div class="field"><label>ملاحظات (اختياري)</label><input type="text" id="coNotes"></div>
       <div class="hp-field" aria-hidden="true"><label for="coHpField">Extra</label><input type="text" id="coHpField" name="as_hp_field" tabindex="-1" autocomplete="off"></div>
@@ -2278,7 +2281,7 @@ const SHIPPING_RATES = {
 /* المحافظة اللي بيتسأل فيها العميل: داخل المدينة ولا خارجها */
 const SHIP_AREA_GOV = 'الدقهلية';
 const SHIP_AREAS = {
-  inside:  { label: 'داخل مدينة المنصورة', short: 'داخل المنصورة', price: 40 },
+  inside:  { label: 'داخل مدينة المنصورة', short: 'داخل المنصورة', price: 40, city: 'المنصورة' },
   outside: { label: 'خارج المنصورة',       short: 'خارج المنصورة', price: 70 }
 };
 function getShip(){
@@ -2686,7 +2689,7 @@ function buildOrderMessage(o){
   msg += `\n\nالإجمالي: ${fmtPrice(o.total)}`;
   msg += `\n\nالدفع: ${o.pay || 'عند الاستلام'}` + (o.payRef ? ` · مرجع: ${o.payRef}` : '');
   msg += `\nمدة التوصيل: ${o.shipNote || shippingNote()}`;
-  msg += `\n\n${o.name} · ${o.phone}\n${o.gov} - ${o.city} - ${o.street}` + (o.notes ? `\nملاحظات: ${o.notes}` : '');
+  msg += `\n\n${o.name} · ${o.phone}\n${o.address || (o.gov + ' - ' + o.city + ' - ' + o.street)}` + (o.notes ? `\nملاحظات: ${o.notes}` : '');
   msg += `\n\nيرجى تأكيد استلام الطلب 🙏`;
   return msg;
 }
@@ -2729,7 +2732,8 @@ document.getElementById('coSubmit').onclick = async ()=>{
   const name = document.getElementById('coName').value.trim();
   const phone = document.getElementById('coPhone').value.trim();
   const gov = document.getElementById('coGov').value;
-  const city = document.getElementById('coCity').value.trim();
+  let city = document.getElementById('coCity').value.trim();
+  if(gov === SHIP_AREA_GOV && currentArea() === 'inside' && !city){ city = SHIP_AREAS.inside.city; }
   const street = document.getElementById('coStreet').value.trim();
   const notes = document.getElementById('coNotes').value.trim();
   if(!name || !phone || !city || !street || !gov){ toast('اكتب الاسم والموبايل والمحافظة والمدينة والشارع'); return; }
@@ -2776,11 +2780,12 @@ document.getElementById('coSubmit').onclick = async ()=>{
   }catch(e){ saved = false; toast('تعذّر حفظ الطلب، هنكمل على واتساب'); }
   orderGuardMark();
   const wa = (SETTINGS.whatsapp||'').replace(/[^0-9]/g,'');
-  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'عند الاستلام'), payRef, shipCost, shipArea: shipAreaLabel(gov, area)});
+  const msg = buildOrderMessage({lines, gift, wrap, giftMsg, total, name, phone, gov, city, street, notes, code, pay:(payMethod==='vodafone_cash' ? 'فودافون كاش' : 'عند الاستلام'), payRef, shipCost, shipArea: shipAreaLabel(gov, area), address});
   saveCart([]); closeModal('checkoutModal');
   document.getElementById('coGift').checked = false;
   document.getElementById('coGiftMsg').value = '';
   document.getElementById('coGiftCount').textContent = '0/200';
+  cityAuto = false; cityPrev = '';
   ['coName','coPhone','coCity','coStreet','coNotes','coPayRef'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('coGov').value = '';
   document.querySelectorAll('input[name="coArea"]').forEach(r=>{ r.checked = false; });
@@ -6323,6 +6328,31 @@ function currentArea(){
   const r = document.querySelector('input[name="coArea"]:checked');
   return r ? r.value : '';
 }
+let cityAuto = false, cityPrev = '';
+/* داخل مدينة المنصورة: المدينة معروفة، فبتتحط لوحدها ومش مطلوبة من العميل */
+function applyCityForArea(){
+  const el = document.getElementById('coCity');
+  if(!el) return;
+  const govEl = document.getElementById('coGov');
+  const gov = govEl ? govEl.value : '';
+  const inside = (gov === SHIP_AREA_GOV && currentArea() === 'inside');
+  const note = document.getElementById('coCityNote');
+  if(inside){
+    if(!cityAuto){ cityPrev = el.value; cityAuto = true; }
+    el.value = SHIP_AREAS.inside.city;
+    el.readOnly = true;
+    el.classList.add('co-city-auto');
+    if(note) note.classList.remove('hidden');
+  }else{
+    const wasAuto = cityAuto;
+    cityAuto = false;
+    el.readOnly = false;
+    el.classList.remove('co-city-auto');
+    if(note) note.classList.add('hidden');
+    /* القيمة اللي اتحطت لوحدها تتشال، وترجع اللي العميل كان كاتبه بنفسه */
+    if(wasAuto){ el.value = cityPrev || ''; cityPrev = ''; }
+  }
+}
 function syncAreaUI(){
   const govEl = document.getElementById('coGov');
   const gov = govEl ? govEl.value : '';
@@ -6333,6 +6363,7 @@ function syncAreaUI(){
   const bi = document.getElementById('areaOptInside'), bo = document.getElementById('areaOptOutside');
   if(bi) bi.classList.toggle('sel', a === 'inside');
   if(bo) bo.classList.toggle('sel', a === 'outside');
+  applyCityForArea();
 }
 function onGovChange(){
   const govEl = document.getElementById('coGov');

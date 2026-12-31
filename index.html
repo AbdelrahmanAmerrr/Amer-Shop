@@ -5008,7 +5008,9 @@ async function renderAdminProducts(){
         ${img ? `<img class="arow-img" src="${esc(img)}" alt="" loading="lazy">` : `<div class="arow-img"></div>`}
         <div class="arow-main">
           <b>${esc(p.name)}</b>
-          <small>${esc(catName(p.category))}${(p.extra_subcategories||[]).length ? ` +${p.extra_subcategories.length} فئة` : ''} · ${fmtPrice(p.price)} · الكمية ${p.quantity??'—'}</small>
+          <small>${esc(catName(p.category))}${(p.extra_subcategories||[]).length ? ` +${p.extra_subcategories.length} فئة` : ''} · ${Number(p.price) > 0
+            ? fmtPrice(p.price) + (Number(p.old_price) > Number(p.price) ? ` · بدل ${fmtPrice(p.old_price)}` : '')
+            : '<span style="color:#C0392B; font-weight:800;">سعر مش متحدد</span>'} · الكمية: ${Number.isFinite(Number(p.quantity)) && p.quantity !== null && p.quantity !== undefined ? Number(p.quantity).toLocaleString('ar-EG') : '—'}</small>
           <span class="arow-st ${st[1]}">${st[0]}</span>${p.featured ? '<span class="arow-st star">★ مميز</span>' : ''}
         </div>
         <div class="arow-actions">

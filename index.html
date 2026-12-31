@@ -392,7 +392,7 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
 @media (max-width:400px){ .pd-trust{gap:6px;} .pd-trust-item{padding:6px 10px; font-size:12px;} }
 .home-pd-trust{justify-content:center; margin:14px auto 0; gap:7px;}
 /* شيبس الأصالة في الرئيسية: شارة كحلي بإطار ذهبي مزدوج (زي ختم ORIGINAL) */
-.home-pd-trust .pd-trust-item{
+.pd-trust-item.seal{
   height:27px; padding:0 10px; gap:6px; border-radius:6px;
   border:1px solid rgba(184,137,47,.9);
   background:var(--navy,#17233D);
@@ -401,10 +401,10 @@ footer .footer-contact a{color:#fff; text-decoration:underline; text-underline-o
   font-family:var(--font-display); font-size:9px; font-weight:700;
   letter-spacing:.1em; text-transform:uppercase; line-height:1; white-space:nowrap;
 }
-.home-pd-trust .pd-trust-item svg{width:11px; height:11px; color:var(--gold-soft,#E4C88C); stroke-width:1.6;}
+.pd-trust-item.seal svg{width:11px; height:11px; color:var(--gold-soft,#E4C88C); stroke-width:1.6;}
 @media (max-width:360px){
   .home-pd-trust{gap:5px;}
-  .home-pd-trust .pd-trust-item{height:26px; padding:0 7px; gap:5px; font-size:7.5px; letter-spacing:.07em;}
+  .pd-trust-item.seal{height:26px; padding:0 7px; gap:5px; font-size:7.5px; letter-spacing:.07em;}
 }
 .pd-ship{font-size:12.5px; font-weight:700; color:var(--ink-soft); margin:2px 0 12px;}
 /* ---------- عروض الكمية (وفّر أكتر) ---------- */
@@ -4043,12 +4043,19 @@ function bindBackBtn(){
 const TRUST_ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const TRUST_ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 const TRUST_ICON_SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M4.2 12H7M17 12h2.8M6.3 6.3l2 2M15.7 15.7l2 2M17.7 6.3l-2 2M8.3 15.7l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg>';
+/* شارات الأصالة بشكل الختم (إنجليزي) — نفس الشكل في الرئيسية وصفحة المنتج */
+const SEAL_ICON_ORIGINAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 20.6 12 12 20.6 3.4 12Z"/></svg>';
+const SEAL_ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 9.6h16.8V20H3.6z"/><path d="M2.6 6.2h18.8v3.4H2.6z"/><path d="M12 6.2V20"/></svg>';
+const SEAL_ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.2V12l3.2 1.9"/></svg>';
+const SEAL_ORIGINAL = `<span class="pd-trust-item seal">${SEAL_ICON_ORIGINAL}Original</span>`;
+const SEAL_MASTER_BOX = `<span class="pd-trust-item seal">${SEAL_ICON_BOX}Master Box</span>`;
+const SEAL_LONG_LASTING = `<span class="pd-trust-item seal">${SEAL_ICON_CLOCK}Long Lasting</span>`;
 function trustChips(p){
   if(!p || p.category !== 'perfume') return '';
   return `<div class="pd-trust">
-    ${isOriginal(p) ? `<span class="pd-trust-item">${TRUST_ICON_CHECK}أوريجينال</span>` : ''}
-    <span class="pd-trust-item">${TRUST_ICON_BOX}ماستر بوكس</span>
-    <span class="pd-trust-item">${TRUST_ICON_SPARK}ثبات عالي</span>
+    ${isOriginal(p) ? SEAL_ORIGINAL : ''}
+    ${SEAL_MASTER_BOX}
+    ${SEAL_LONG_LASTING}
   </div>`;
 }
 async function renderProductDetail(id){
@@ -6057,9 +6064,9 @@ async function renderHome(){
       <a class="dc-trust-i" href="#/shipping">${DC_ICO.truck}<span>توصيل لكل المحافظات</span></a>
     </div></section>
     <section class="wrap pd-trust home-pd-trust">
-      <span class="pd-trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 20.6 12 12 20.6 3.4 12Z"/></svg>Original</span>
-      <span class="pd-trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 9.6h16.8V20H3.6z"/><path d="M2.6 6.2h18.8v3.4H2.6z"/><path d="M12 6.2V20"/></svg>Master Box</span>
-      <span class="pd-trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.2V12l3.2 1.9"/></svg>Long Lasting</span>
+      ${SEAL_ORIGINAL}
+      ${SEAL_MASTER_BOX}
+      ${SEAL_LONG_LASTING}
     </section>
     ${ACTIVE_BANNER ? `<section class="wrap" style="margin-top:16px;">
       <a class="promo-banner" href="${esc(ACTIVE_BANNER.link || '#/products')}">
